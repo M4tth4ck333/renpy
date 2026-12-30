@@ -1,92 +1,100 @@
-Downloader for Large Games on Mobile
-====================================
+=================================================
+Downloader für große Spiele auf Mobilgeräten
+=================================================
 
-Platforms like Android and iOS have a limit on the size of an app that can
-be downloaded from their app stores. To support larger games, Ren'Py supports
-a downloader, which is a small game that downloads the main game.
+Plattformen wie Android und iOS begrenzen die Größe von Apps, die über
+ihre App-Stores heruntergeladen werden können. Um größere Spiele zu
+unterstützen, bietet Ren'Py einen Downloader – ein kleines Spiel, das
+das Hauptspiel herunterlädt.
 
-Requirements
-------------
+Voraussetzungen
+---------------
 
-To make this work, you'll need a web hosting service that is reasonably
-capable. Uploader services like mega or game hosting sites like itch.io won't work.
-The downloader has been tested with a Digital Ocean droplet that
-runs Nginx, and also with Cloudflare's R2, which is free to host 10GB on.
+Damit das funktioniert, benötigst du einen einigermaßen
+leistungsfähigen Webhosting-Dienst. Upload-Dienste wie Mega oder
+Spieleplattformen wie itch.io funktionieren nicht. Der Downloader wurde
+mit einem DigitalOcean-Droplet unter Nginx sowie mit Cloudflare R2
+getestet (wo 10 GB kostenlos gehostet werden können).
 
-Specifically, the web server needs to support downloading files, and it will
-work better if it supports many HTTP Range requests at once.
+Konkret muss der Webserver das Herunterladen von Dateien unterstützen
+und arbeitet umso besser, je besser er viele gleichzeitige HTTP-Range-Anfragen
+bedienen kann.
 
-How it Works
-------------
+Funktionsweise
+--------------
 
-To use the downloader, you'll need to build two games. The first is the
-downloader game, which contains the Ren'Py engine and the downloader,
-and is what the user will get delivered to their phone.
+Für den Downloader musst du zwei Spiele bauen. Das erste ist das
+Downloader-Spiel: Es enthält die Ren'Py-Engine sowie den Downloader und
+wird an das Smartphone des Nutzers ausgeliefert.
 
-The second is the main game, the visual novel they want to play. This
-will be downloaded by the downloader game, and will be installed onto
-the device, if present.
+Das zweite ist das Hauptspiel – die Visual Novel, die gespielt werden
+soll. Es wird vom Downloader-Spiel heruntergeladen und, falls vorhanden,
+auf dem Gerät installiert.
 
-Both need to be built with the same version of Ren'Py - if there is a
-mismatch, the downloader will update the main game. Other than that,
-it's up to the main game to update itself, which is possible now that
-the Ren'Py updater works on mobile platforms.
+Beide müssen mit derselben Ren'Py-Version gebaut werden – bei einer
+Abweichung aktualisiert der Downloader das Hauptspiel. Darüber hinaus
+liegt es am Hauptspiel, sich selbst zu aktualisieren, was inzwischen
+möglich ist, da der Ren'Py-Updater auf Mobilplattformen funktioniert.
 
-When the downloader game starts, it checks to see if the main game is
-installed. If it is, and the versions are right, the main game will
-start. Otherwise the downloader will run and prompt the player to
-download the main game.
+Beim Start prüft das Downloader-Spiel, ob das Hauptspiel installiert
+ist. Ist es vorhanden und stimmt die Version, startet das Hauptspiel.
+Andernfalls läuft der Downloader und fordert den Spieler zum
+Herunterladen des Hauptspiels auf.
 
 
-Building and Uploading the Main Game
-------------------------------------
+Hauptspiel bauen und hochladen
+------------------------------
 
-The main change you need to make to your main game is to add the line::
+Die wichtigste Änderung am Hauptspiel besteht darin, am Anfang der
+Datei ``options.rpy`` die Zeile::
 
     define build.game_only_update = True
 
-to the top of your options.rpy file. That will add a new option that shows
-up to the launcher's Build Distributions screen, "Game-Only Update for Mobile".
+hinzuzufügen. Dadurch erscheint im Launcher unter „Build Distributions“
+die neue Option „Game-Only Update for Mobile“.
 
 
-In "Build Distributions", check "Game-Only Update for Mobile". Uncheck all other
-build packages. Under "Options", make sure "Build Updates" is set, and that
-the other options are set as you like. The defaults are fine.
+Aktiviere in „Build Distributions“ die Option „Game-Only Update for
+Mobile“ und deaktiviere alle anderen Pakete. Stelle unter „Options“
+sicher, dass „Build Updates“ aktiviert ist; die übrigen Optionen können
+nach Wunsch belassen werden (die Standardwerte passen).
 
-Then run the build process.
+Starte anschließend den Build-Vorgang.
 
-When the game is finished building, you'll have everything you need. You'll
-want to upload the ``updates.json``, ``updates.ecdsa``, ``updates.mldsa``, and
-everything in the ``rpu`` directory to your web server. (Make sure that the rpu
-directory is next to the three update files, and the .rpu files are inside the
-``rpu`` directory.)
+Nach Abschluss des Builds hast du alles Nötige. Lade ``updates.json``,
+``updates.ecdsa``, ``updates.mldsa`` sowie den gesamten Inhalt des
+Verzeichnisses ``rpu`` auf deinen Webserver hoch. (Achte darauf, dass
+das Verzeichnis ``rpu`` neben den drei Update-Dateien liegt und die
+``.rpu``-Dateien im Verzeichnis ``rpu`` enthalten sind.)
 
 
-Making a Downloader Game
-------------------------
+Downloader-Spiel erstellen
+--------------------------
 
-The downloader game is a Ren'Py game, but it should stay well under 100MB
-in size. You can do anything you can in a small game - have an opening
-scene, play music, etc. You will need to make it separately, and build
-it for Android or iOS using the usual techniques.
+Das Downloader-Spiel ist ein Ren'Py-Spiel, sollte aber deutlich unter
+100 MB bleiben. Du kannst darin alles umsetzen, was in einem kleinen
+Spiel möglich ist – etwa eine Eröffnungsszene, Musik usw. Du musst es
+separat anlegen und mit den üblichen Verfahren für Android oder iOS
+bauen.
 
-At the same time, it should ask the player if they want to download, mention
-that this can cost money if they're not on WiFi, and then download the
-game.
+Zugleich sollte es den Spieler fragen, ob er herunterladen möchte, auf
+mögliche Kosten ohne WLAN hinweisen und das Spiel anschließend
+herunterladen.
 
-For the highest security, the ``public_key.pem`` and ``public_key_mldsa.pem``
-files produced by building the main game should be copied to the base directory
-of the downloader game. These are the public keys that will be used to verify
-the download. When ``public_key_mldsa.pem`` is present, the download must have a
-valid ``updates.mldsa`` signature.
+Für höchste Sicherheit sollten die beim Bauen des Hauptspiels erzeugten
+Dateien ``public_key.pem`` und ``public_key_mldsa.pem`` in das
+Basisverzeichnis des Downloader-Spiels kopiert werden. Diese öffentlichen
+Schlüssel dienen zur Verifikation des Downloads. Ist
+``public_key_mldsa.pem`` vorhanden, muss der Download eine gültige
+``updates.mldsa``-Signatur aufweisen.
 
-Here's an example script for a downloader game, using assets from the
-tutorial game::
+Hier ist ein Beispielskript für ein Downloader-Spiel mit Assets aus dem
+Tutorial-Spiel::
 
-    # The url to updates.json, on your web server.
+    # Die URL zu updates.json auf deinem Webserver.
     define URL = "https://www.domain.com/game-updates/updates.json"
 
-    # Disable saving in the downloader game.
+    # Speichern im Downloader-Spiel deaktivieren.
     define config.save = False
 
     define e = Character("Eileen", image="eileen")
@@ -113,39 +121,42 @@ tutorial game::
 
         $ updater.continue_game_download()
 
-This is pretty simple, but there are a few things. The first is that it sets
-:var:`config.save` to False. This is important, as it disables saving and
-loading, including preferences, so the downloader's saves don't influence
-the main game.
+Das ist recht einfach, doch ein paar Details sind wichtig. Zunächst wird
+:var:`config.save` auf ``False`` gesetzt. Das deaktiviert Speichern und
+Laden (einschließlich der Einstellungen), damit Spielstände des
+Downloaders das Hauptspiel nicht beeinflussen.
 
-It's also all happening in the splashscreen, to start immediately and to
-disable entering the game menu.
+Außerdem läuft alles im ``splashscreen``, um sofort zu starten und das
+Öffnen des Spielmenüs zu verhindern.
 
-Early on, the game calls :func:`updater.start_game_download`, to gather information
-about the download. After this, the game kills some time, having Eileen
-say some things as the game checks to find out the size of the download.
+Früh im Ablauf ruft das Spiel :func:`updater.start_game_download` auf,
+um Informationen über den Download zu sammeln. Danach überbrückt es Zeit,
+indem Eileen etwas sagt, während im Hintergrund die Downloadgröße
+ermittelt wird.
 
-After the player makes multiple clicks, the game may know the size of the
-download, or it may not, so we use a conditional to check the download
-size. If the real number is known, it's converted to megabytes and displayed.
-If not, more general text is displayed. (It would also hard-code an estimate
-of the download size into the game.)
+Nach mehreren Klicks des Spielers ist die Größe unter Umständen
+bekannt oder auch nicht – daher prüft eine Bedingung den Wert. Liegt
+die echte Zahl vor, wird sie in Megabyte umgerechnet und angezeigt;
+sonst erscheint ein allgemeinerer Text. (Man könnte auch eine
+Schätzung fest im Spiel hinterlegen.)
 
-Finally, :func:`updater.continue_game_download` is called, which starts the download
-process. A screen will show up, and you can't do much - but music will play,
-and ATL will keep running.
+Schließlich startet :func:`updater.continue_game_download` den
+eigentlichen Download. Es erscheint ein Screen mit eingeschränkter
+Interaktion – Musik spielt jedoch weiter und ATL läuft ebenfalls.
 
-When the download is complete, the main game will automatically start. If it
-fails, the downloader will restart, and the player will be able to try again
+Nach Abschluss des Downloads startet das Hauptspiel automatisch. Schlägt
+er fehl, startet der Downloader neu und der Spieler kann es erneut
+versuchen.
 
-Downloader Screen
+Downloader-Screen
 -----------------
 
-The downloader is a screen that shows the progress of the download. A default
-screen is in :file:`renpy/common/00updater.rpy`, and can be customized by
-creating a copy in your game directory.
+Der Downloader zeigt den Fortschritt des Downloads über einen Screen an.
+Ein Standard-Screen liegt in :file:`renpy/common/00updater.rpy` und
+lässt sich anpassen, indem du eine Kopie in deinem Spielverzeichnis
+anlegst.
 
-Here's the default::
+Hier ist die Standardfassung::
 
     screen downloader(u):
 
@@ -161,7 +172,7 @@ Here's the default::
                 text _("Downloading the game data.")
             elif u.state == u.FINISHING or u.state == u.DONE:
                 text _("The game data has been downloaded.")
-            else: # An error or unknown state.
+            else: # Ein Fehler oder unbekannter Zustand.
                 text _("An error occurred when trying to download game data:")
 
                 if u.message is not None:
@@ -200,7 +211,7 @@ Here's the default::
         xalign 0.5
 
 
-Downloader Functions
---------------------
+Downloader-Funktionen
+---------------------
 
 .. include:: inc/downloader
