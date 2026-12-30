@@ -1,26 +1,28 @@
-User Age
-========
+Alter des Benutzers (User Age)
+==============================
 
-To help you comply with regulations that may require you to restrict access to certain content based on the
-user's age, Ren'Py exposes platform functionality that gives you a rage of ages for the user. This information
-is only available on platforms that support it, and may only be available for certain jurisdictions.
+Um dir dabei zu helfen, Vorschriften einzuhalten, die eine Zugriffsbeschränkung
+auf bestimmte Inhalte basierend auf dem Alter des Benutzers vorschreiben können,
+stellt Ren'Py eine Plattformfunktionalität bereit, die dir eine Altersspanne
+für den Benutzer liefert. Diese Information ist nur auf Plattformen verfügbar,
+die sie unterstützen, und möglicherweise nur in bestimmten Rechtsräumen.
 
 .. include:: inc/age
 
 
-Example
--------
+Beispiel
+--------
 
 ::
 
     $ age_lower, age_upper = renpy.get_user_age()
 
     if age_upper < 18:
-        # The user is under 18, for sure. Deny them access.
+        # Der Benutzer ist sicher unter 18. Zugriff verweigern.
         jump under_18_screen
     elif age_lower >= 18:
-        # The user is over 18, for sure. Let them in.
+        # Der Benutzer ist sicher über 18. Einlass gewähren.
         jump bypass_age_check
     else:
-        # Ask the user their age.
+        # Den Benutzer nach seinem Alter fragen.
         jump age_check
