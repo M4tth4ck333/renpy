@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -23,43 +23,44 @@ from typing import Any
 
 def hash32(s: Any) -> int:
     """
-    Returns a stable 32-bit hash of the string `s`.
+    Macht aus `s` eine feste 32-Bit-Prüfzahl (Hash).
 
     `s`
-        A unicode string. Other types will be coerced to unicode before hashing.
+        Ein Text. Andere Dinge werden zuerst in Text umgewandelt.
     """
 
 def hash64(s: Any) -> int:
     """
-    Returns a stable 64-bit hash of the string `s`.
+    Macht aus `s` eine feste 64-Bit-Prüfzahl (Hash).
 
     `s`
-        A unicode string. Other types will be coerced to unicode before hashing.
+        Ein Text. Andere Dinge werden zuerst in Text umgewandelt.
     """
 
 PY_STRICT: int
 """
-A flag in PyExpr.py, set when a syntax error in the expression should be reported when the script loads, rather
-than when the expression is evaluated. The low bits hold the python version.
+Ein Merker für PyExpr.py. Wenn er an ist, wird ein Tippfehler im Code
+schon beim Laden gemeldet und nicht erst beim Ausführen.
+Die unteren Bits speichern die Python-Version.
 """
 
 class PyExpr(str):
     """
-    Represents a string containing python expression.
+    Ein Text, der ein Stück Python-Code darstellt.
     """
 
     filename: str
     linenumber: int
     py: int
-    "The python version the expression is written in, combined with PY_STRICT."
+    "Die Python-Version des Codes zusammen mit PY_STRICT."
     hashcode: int
     column: int
 
     @property
     def strict(self) -> bool:
         """
-        True if a syntax error in this expression is reported when the script loads. Otherwise, it's reported
-        when the expression is evaluated.
+        True: Tippfehler werden schon beim Laden gemeldet.
+        False: Tippfehler werden erst beim Ausführen gemeldet.
         """
 
     def __new__(
@@ -68,40 +69,39 @@ class PyExpr(str):
     @staticmethod
     def checkpoint() -> Any:
         """
-        Checkpoints the pyexpr list. Returns an opaque object that can be used
-        with PyExpr.revert to revert the list.
+        Speichert den aktuellen Stand der PyExpr-Liste (für späteres Zurücksetzen).
         """
 
     @staticmethod
     def revert(opaque: Any):
         """
-        Reverts the pyexpr list to the state it was in when checkpoint was called.
+        Setzt die PyExpr-Liste auf den gespeicherten Stand zurück.
         """
 
 def make_pyexpr(
     s: str, filename: str, linenumber: int, column: int, text: str, pos: int, strict: bool = False
 ) -> PyExpr:
     """
-    Used by lexer to make a pyexpr, rapidly adjusting line number and column.
+    Hilfsfunktion für den Lexer, um schnell ein PyExpr mit Zeile und Spalte zu bauen.
 
     `s`
-        The string that is the expression.
+        Der Code als Text.
 
     `filename`
-        The name of the file the expression is in.
+        Name der Datei.
 
     `linenumber`
-        The line number the logical line starts at.
+        Zeilennummer, wo die Zeile anfängt.
 
     `column`
-        The column the logical line starts at.
+        Spalte, wo die Zeile anfängt.
 
     `text`
-        The text of the line.
+        Der ganze Text der Zeile.
 
     `pos`
-        The position in the text where the expression starts.
+        Stelle in `text`, wo der Code anfängt.
 
     `strict`
-        If true, the expression is marked with PY_STRICT.
+        Wenn True, wird PY_STRICT gesetzt.
     """
