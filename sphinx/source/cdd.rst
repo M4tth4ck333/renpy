@@ -1,29 +1,30 @@
 .. _udd:
 .. _cdd:
 
-============================
-Creator-Defined Displayables
-============================
+==========================================
+Entwicklerdefinierte Displayables (UUD/CDD)
+==========================================
 
-The most complex, but most powerful, way of customizing Ren'Py's
-behavior is to use a creator-defined displayable. A creator-defined
-displayable is allowed to take arbitrary :doc:`pygame events <pygame_events>`. It can
-also render other displayables, and place them at arbitrary locations
-on the screen. This makes it suitable for creating 2D mini-games that
-cannot be expressed with the tools Ren'Py gives you. (But see also the
-section :doc:`sprites <sprites>`, which describes a higher-level way
-of accomplishing many of the same things.)
+Die komplexeste, aber zugleich mächtigste Art, das Verhalten von Ren'Py
+anzupassen, ist die Verwendung eines entwicklerdefinierten Displayables
+(Creator-Defined Displayable). Ein solches Displayable darf beliebige
+:doc:`pygame-Events <pygame_events>` entgegennehmen. Es kann außerdem
+andere Displayables rendern und sie an beliebigen Stellen auf dem
+Bildschirm platzieren. Dadurch eignet es sich für 2D-Minispiele, die sich
+mit den Standardwerkzeugen von Ren'Py nicht abbilden lassen. (Siehe aber
+auch den Abschnitt :doc:`Sprites <sprites>`, der einen höherwertigen Weg
+für viele dieser Anwendungsfälle beschreibt.)
 
-Creator-defined displayables are programmed entirely in Python, and we
-encourage you to have a reasonable degree of skill at object-oriented
-Python programming before you begin creating one.
+Entwicklerdefinierte Displayables werden vollständig in Python
+programmiert; vor dem Erstellen wird eine solide Praxis in
+objektorientierter Python-Programmierung empfohlen.
 
-Example
-=======
+Beispiel
+========
 
-Here's an example of a creator-defined displayable. This displayable
-changes renders its child with an alpha that is determined by the
-distance of the mouse pointer from the center of the child. ::
+Hier ist ein Beispiel für ein entwicklerdefiniertes Displayable. Es
+ändert das Rendering seines Kindes mit einem Alpha-Wert, der durch den
+Abstand des Mauszeigers zur Mitte des Kindes bestimmt wird. ::
 
     init python:
 
@@ -33,55 +34,54 @@ distance of the mouse pointer from the center of the child. ::
 
             def __init__(self, child, opaque_distance, transparent_distance, **kwargs):
 
-                # Pass additional properties on to the renpy.Displayable
-                # constructor.
+                # Zusätzliche Properties an den Konstruktor von
+                # renpy.Displayable weiterreichen.
                 super(Appearing, self).__init__(**kwargs)
 
-                # The child.
+                # Das Kind-Displayable.
                 self.child = renpy.displayable(child)
 
-                # The distance at which the child will become fully opaque, and
-                # where it will become fully transparent. The former must be less
-                # than the latter.
+                # Der Abstand, bei dem das Kind voll deckend bzw. voll
+                # transparent wird. Ersterer muss kleiner sein als letzterer.
                 self.opaque_distance = opaque_distance
                 self.transparent_distance = transparent_distance
 
-                # The alpha channel of the child.
+                # Der Alpha-Kanal des Kindes.
                 self.alpha = 0.0
 
-                # The width and height of us, and our child.
+                # Breite und Höhe von uns selbst und unserem Kind.
                 self.width = 0
                 self.height = 0
 
             def render(self, width, height, st, at):
 
-                # Create a transform, that can adjust the alpha channel of the
-                # child.
+                # Einen Transform erstellen, der den Alpha-Kanal des
+                # Kindes anpassen kann.
                 t = Transform(child=self.child, alpha=self.alpha)
 
-                # Create a render from the child.
+                # Ein Render vom Kind erzeugen.
                 child_render = renpy.render(t, width, height, st, at)
 
-                # Get the size of the child.
+                # Größe des Kindes ermitteln.
                 self.width, self.height = child_render.get_size()
 
-                # Create the render we will return.
+                # Das Render erzeugen, das wir zurückgeben.
                 render = renpy.Render(self.width, self.height)
 
-                # Blit (draw) the child's render to our render.
+                # Das Render des Kindes in unser Render blitten (zeichnen).
                 render.blit(child_render, (0, 0))
 
-                # Return the render.
+                # Render zurückgeben.
                 return render
 
             def event(self, ev, x, y, st):
 
-                # Compute the distance between the center of this displayable and
-                # the mouse pointer. The mouse pointer is supplied in x and y,
-                # relative to the upper-left corner of the displayable.
+                # Abstand zwischen der Mitte dieses Displayables und dem
+                # Mauszeiger berechnen. x und y liegen relativ zur oberen
+                # linken Ecke des Displayables vor.
                 distance = math.hypot(x - (self.width / 2), y - (self.height / 2))
 
-                # Base on the distance, figure out an alpha.
+                # Anhand des Abstands einen Alpha-Wert bestimmen.
                 if distance <= self.opaque_distance:
                     alpha = 1.0
                 elif distance >= self.transparent_distance:
@@ -89,19 +89,19 @@ distance of the mouse pointer from the center of the child. ::
                 else:
                     alpha = 1.0 - 1.0 * (distance - self.opaque_distance) / (self.transparent_distance - self.opaque_distance)
 
-                # If the alpha has changed, trigger a redraw event.
+                # Falls sich Alpha geändert hat, ein Neuzeichnen auslösen.
                 if alpha != self.alpha:
                     self.alpha = alpha
                     renpy.redraw(self, 0)
 
-                # Pass the event to our child.
+                # Event an unser Kind weiterreichen.
                 return self.child.event(ev, x, y, st)
 
             def visit(self):
                 return [ self.child ]
 
-To use the creator-defined displayable, we can create an instance of it,
-and add that instance to the screen. ::
+Um das entwicklerdefinierte Displayable zu nutzen, können wir eine Instanz
+davon erzeugen und sie dem Screen hinzufügen. ::
 
     screen alpha_magic:
         add Appearing("logo.png", 100, 200):
@@ -111,7 +111,7 @@ and add that instance to the screen. ::
     label start:
         show screen alpha_magic
 
-        "Can you find the logo?"
+        "Kannst du das Logo finden?"
 
         return
 
@@ -119,263 +119,273 @@ and add that instance to the screen. ::
 renpy.Displayable
 =================
 
-A creator-defined displayable is created by subclassing the
-renpy.Displayable class. A creator-defined displayable must override
-the render method, and may override other methods as well.
+Ein entwicklerdefiniertes Displayable entsteht durch Unterklassenbildung
+von ``renpy.Displayable``. Es muss die Methode ``render`` überschreiben
+und kann weitere Methoden überschreiben.
 
-A displayable object must be pickleable, which means it may not
-contain references to objects that cannot be pickled. Most notably,
-Render objects cannot be stored in a creator-defined displayable.
+Ein Displayable-Objekt muss picklable sein – es darf also keine Referenzen
+auf Objekte enthalten, die nicht gepickelt werden können. Vor allem
+dürfen ``Render``-Objekte nicht in einem entwicklerdefinierten
+Displayable gespeichert werden.
 
-Since we expect you to override the methods of the displayable
-class, we'll present them with the `self` parameter.
+Da wir erwarten, dass du die Methoden der Displayable-Klasse
+überschreibst, stellen wir sie mit dem Parameter ``self`` dar.
 
 .. class:: renpy.Displayable
 
-    Base class for creator-defined displayables.
+    Basisklasse für entwicklerdefinierte Displayables.
 
     .. method:: __init__(**properties)
 
-        A subclass may override the constructor, perhaps adding new
-        parameters. If it does, it should pass all unknown keyword
-        arguments to the renpy.Displayable constructor, with the
-        call::
+        Eine Unterklasse kann den Konstruktor überschreiben und dabei
+        gegebenenfalls neue Parameter hinzufügen. In diesem Fall sollte sie
+        alle unbekannten Schlüsselwortargumente mit folgendem Aufruf an den
+        Konstruktor von ``renpy.Displayable`` weiterreichen::
 
             super(MyDisplayable, self).__init__(**properties)
 
     .. method:: render(self, width, height, st, at)
 
-        Subclasses must override this, to return a :class:`renpy.Render`
-        object. The render object determines what, if anything, is
-        shown on the screen.
+        Unterklassen müssen diese Methode überschreiben, um ein
+        :class:`renpy.Render`-Objekt zurückzugeben. Das Render-Objekt
+        legt fest, was (falls überhaupt etwas) auf dem Bildschirm
+        angezeigt wird.
 
-        `width`, `height`
-            The amount of space available to this displayable, in
-            pixels.
+        ``width``, ``height``
+            Der für dieses Displayable verfügbare Platz in Pixeln.
 
-        `st`
-            A float, the shown timebase, in seconds. The shown
-            timebase begins when this displayable is first shown
-            on the screen.
+        ``st``
+            Ein ``float``: die gezeigte Zeitbasis (shown timebase) in
+            Sekunden. Sie beginnt, wenn dieses Displayable erstmals auf
+            dem Bildschirm angezeigt wird.
 
-        `at`
-            A float, the animation timebase, in seconds. The animation
-            timebase begins when an image with the same tag was shown,
-            without being hidden. (When the displayable is shown
-            without a tag, this is the same as the shown timebase.)
+        ``at``
+            Ein ``float``: die Animations-Zeitbasis (animation timebase) in
+            Sekunden. Sie beginnt, wenn ein Bild mit demselben Tag ohne
+            zwischenzeitliches Verbergen angezeigt wurde. (Wird das
+            Displayable ohne Tag angezeigt, entspricht dies der shown
+            timebase.)
 
-        The render method is called when the displayable is first
-        shown. It can be called again if :func:`renpy.redraw`
-        is called on this object.
+        Die Methode ``render`` wird aufgerufen, wenn das Displayable
+        erstmals angezeigt wird. Sie kann erneut aufgerufen werden, wenn
+        :func:`renpy.redraw` für dieses Objekt aufgerufen wird.
 
     .. method:: event(self, ev, x, y, st)
 
-        The event method is called to pass a pygame event to
-        the creator-defined displayable. If the event method returns
-        a value other than None, that value is returned as the result
-        of the interaction. If the event method returns None, the event
-        is passed on to other displayables.
+        Die Methode ``event`` wird aufgerufen, um ein Pygame-Event an das
+        entwicklerdefinierte Displayable zu übergeben. Gibt ``event`` einen
+        Wert ungleich ``None`` zurück, wird dieser als Ergebnis der
+        Interaktion zurückgegeben. Gibt sie ``None`` zurück, wird das Event
+        an andere Displayables weitergereicht.
 
-        To ignore the event without returning None, raise :exc:`renpy.IgnoreEvent`.
+        Um das Event zu ignorieren, ohne ``None`` zurückzugeben, löse
+        :exc:`renpy.IgnoreEvent`.
 
-        The event method exists on other displayables, allowing the
-        creator-defined displayable to pass on the event.
+        Die Methode ``event`` existiert auch auf anderen Displayables,
+        sodass das entwicklerdefinierte Displayable das Event
+        weiterreichen kann.
 
-        `ev`
-            An `event object <http://www.pygame.org/docs/ref/event.html>`_.
-            The types of event, and the fields each one has, are listed
-            in :doc:`pygame_events`.
+        ``ev``
+            Ein `Event-Objekt <http://www.pygame.org/docs/ref/event.html>`_.
+            Die Event-Typen und ihre Felder sind in
+            :doc:`pygame_events` aufgeführt.
 
-        `x`, `y`
-            The x and y coordinates of the event, relative to the
-            upper-left corner of the displayable. These should
-            be used in preference to position information
-            found in the pygame event objects.
+        ``x``, ``y``
+            Die x- und y-Koordinaten des Events relativ zur oberen linken
+            Ecke des Displayables. Diese sollten Positionsangaben aus den
+            Pygame-Event-Objekten vorgezogen werden.
 
-        `st`
-            A float, the shown timebase, in seconds.
+        ``st``
+            Ein ``float``: die gezeigte Zeitbasis in Sekunden.
 
-        An event is generated at the start of each interaction, and
-        :func:`renpy.timeout` can be used to cause another event to
-        occur.
+        Zu Beginn jeder Interaktion wird ein Event erzeugt; mit
+        :func:`renpy.timeout` lässt sich ein weiteres Event auslösen.
 
     .. method:: per_interact(self)
 
-        This method is called at the start of each interaction. It
-        can be used to trigger a redraw, and probably should be used
-        to trigger a redraw if the object participates in rollback.
+        Diese Methode wird zu Beginn jeder Interaktion aufgerufen. Sie kann
+        zum Auslösen eines Neuzeichnens genutzt werden und sollte das
+        vermutlich auch tun, wenn das Objekt am Rollback teilnimmt.
 
     .. method:: _get_mouse(self)
 
-        Returns the name of the mouse cursor to use when this displayable
-        has focus, or None to use the next available cursor. The default
-        implementation returns the displayable's :propref:`mouse` style
-        property.
+        Gibt den Namen des Mauszeigers zurück, der verwendet werden soll,
+        wenn dieses Displayable den Fokus hat, oder ``None``, um den
+        nächsten verfügbaren Cursor zu nutzen. Die Standardimplementierung
+        gibt die Style-Eigenschaft :propref:`mouse` des Displayables
+        zurück.
 
     .. method:: visit(self)
 
-        If the displayable has child displayables, this method should
-        be overridden to return a list of those displayables. This
-        ensures that the per_interact methods of those displayables
-        are called, and also allows images used by those displayables
-        to be predicted.
+        Hat das Displayable Kind-Displayables, sollte diese Methode
+        überschrieben werden, um eine Liste dieser Displayables
+        zurückzugeben. Das stellt sicher, dass deren ``per_interact``-
+        Methoden aufgerufen werden, und erlaubt zudem die Vorhersage
+        (Prediction) der von ihnen verwendeten Bilder.
 
     .. method:: place(self, dest, x, y, width, height, surf, main=True)
 
-        This places a render (which must be of this displayable)
-        within a bounding area. Returns an (x, y) tuple giving the location
-        the displayable was placed at.
+        Platziert ein Render (das zu diesem Displayable gehören muss)
+        innerhalb eines Begrenzungsbereichs. Gibt ein Tupel ``(x, y)``
+        mit der Position zurück, an der das Displayable platziert wurde.
 
-        `dest`
-            If not None, the `surf` will be blitted to `dest` at the
-            computed coordinates.
+        ``dest``
+            Falls nicht ``None``, wird ``surf`` an den berechneten
+            Koordinaten auf ``dest`` geblittet.
 
-        `x`, `y`, `width`, `height`
-            The bounding area.
+        ``x``, ``y``, ``width``, ``height``
+            Der Begrenzungsbereich.
 
-        `surf`
-            The render to place.
+        ``surf``
+            Das zu platzierende Render.
 
-        `main`
-            This is passed to Render.blit().
+        ``main``
+            Wird an ``Render.blit()`` übergeben.
 
 renpy.Render
 ============
 
-Creator-defined displayables work with renpy.Render objects. Render
-objects are returned by calling the :func:`renpy.render` function on a
-displayable. A creator-defined displayable should create a Render object
-by calling :class:`renpy.Render` from its render method.
+Entwicklerdefinierte Displayables arbeiten mit ``renpy.Render``-Objekten.
+Render-Objekte werden durch Aufruf der Funktion :func:`renpy.render` auf
+einem Displayable zurückgegeben. Ein entwicklerdefiniertes Displayable
+sollte in seiner ``render``-Methode ein Render-Objekt durch Aufruf von
+:class:`renpy.Render` erzeugen.
 
-Since the render object isn't intended to be subclassed, we will omit
-the implicit `self` parameter.
+Da das Render-Objekt nicht für Unterklassenbildung vorgesehen ist, lassen
+wir den impliziten Parameter ``self`` weg.
 
 .. class:: renpy.Render(width, height)
 
-    Creates a new Render object.
+    Erzeugt ein neues ``Render``-Objekt.
 
-    `width`, `height`
-        The width and height of the render object, in pixels.
+    ``width``, ``height``
+        Breite und Höhe des Render-Objekts in Pixeln.
 
 
     .. method:: blit(source, pos, main=True)
 
-        Draws another render object into this render object.
+        Zeichnet ein anderes Render-Objekt in dieses Render-Objekt.
 
-        `source`
-            The render object to draw.
+        ``source``
+            Das zu zeichnende Render-Objekt.
 
-        `pos`
-            The location to draw into. This is an (x, y) tuple
-            with the coordinates being pixels relative to the
-            upper-left corner of the target render.
+        ``pos``
+            Die Zielposition als Tupel ``(x, y)`` in Pixeln relativ zur
+            oberen linken Ecke des Ziel-Renders.
 
-        `main`
-            A keyword-only parameter. If true, `source` will be displayed
-            in the style inspector.
+        ``main``
+            Ein reiner Schlüsselwortparameter (keyword-only). Ist er
+            ``True``, wird ``source`` im Style-Inspektor angezeigt.
 
     .. method:: place(d, x=0, y=0, width=None, height=None, st=None, at=None, render=None, main=True)
 
-        Renders `d`, a displayable, and places it into the rectangle defined by the `x`, `y`,
-        `width`, and `height`, using Ren'Py's standard placement algorithm.
-        Returns an (x, y) tuple giving the location
-        the displayable was placed at. Location is computed
-        by calling Displayable.place() method.
+        Rendert das Displayable ``d`` und platziert es mit Ren'Pys
+        Standard-Platzierungsalgorithmus in dem Rechteck aus ``x``, ``y``,
+        ``width`` und ``height``. Gibt ein Tupel ``(x, y)`` mit der
+        Position zurück, an der das Displayable platziert wurde. Die
+        Position wird durch Aufruf von ``Displayable.place()`` berechnet.
 
-        `x`, `y`, `width`, `height`
-            The rectangle to place in. If `width` or `height`, when None,
-            are the width and height of this render, respectively.
+        ``x``, ``y``, ``width``, ``height``
+            Das Zielrechteck. Sind ``width`` oder ``height`` ``None``,
+            gelten Breite bzw. Höhe dieses Renders.
 
-        `st`, `at`
-            The times passed to Render. If None, defaults to the times
-            passed to the render method calling this method.
+        ``st``, ``at``
+            Die an ``Render`` übergebenen Zeiten. Bei ``None`` werden die
+            Zeiten verwendet, die an die aufrufende ``render``-Methode
+            übergeben wurden.
 
-        `render`
-            If not None, this is used instead of rendering `d`.
+        ``render``
+            Falls nicht ``None``, wird dies anstelle des Renderns von ``d``
+            verwendet.
 
-        `main`
-            As for .blit().
+        ``main``
+            Wie bei ``.blit()``.
 
     .. method:: canvas()
 
-       Returns a canvas object. A canvas object has methods
-       corresponding to the
-       `pygame.draw <http://www.pygame.org/docs/ref/draw.html>`_
-       functions, with the first parameter (the surface) omitted.
+       Gibt ein Canvas-Objekt zurück. Ein Canvas-Objekt besitzt Methoden,
+       die den `pygame.draw <http://www.pygame.org/docs/ref/draw.html>`_-
+       Funktionen entsprechen – ohne den ersten Parameter (die Surface).
 
-       In Ren'Py, the arc and ellipse functions aren't implemented.
+       In Ren'Py sind die Funktionen ``arc`` und ``ellipse`` nicht
+       implementiert.
 
-       Canvas objects also have a get_surface() method that returns the
-       pygame Surface underlying the canvas.
+       Canvas-Objekte haben außerdem eine Methode ``get_surface()``, die
+       die zugrunde liegende Pygame-Surface zurückgibt.
 
     .. method:: get_size()
 
-        Returns a (width, height) tuple giving the size of
-        this render.
+        Gibt ein Tupel ``(width, height)`` mit der Größe dieses Renders
+        zurück.
 
     .. method:: subsurface(rect)
 
-        Returns a render consisting of a rectangle cut out of this
-        render.
+        Gibt ein Render zurück, das aus einem ausgeschnittenen Rechteck
+        dieses Renders besteht.
 
-        `rect`
-            A (x, y, width, height) tuple.
+        ``rect``
+            Ein Tupel ``(x, y, width, height)``.
 
     .. method:: zoom(xzoom, yzoom)
 
-        Sets the zoom level of the children of this displayable in the
-        horizontal and vertical axes. Only the children of the displayable
-        are zoomed – the width, height, and blit coordinates are not zoomed.
+        Legt den Zoomfaktor der Kinder dieses Displayables auf horizontaler
+        und vertikaler Achse fest. Gezoomt werden nur die Kinder des
+        Displayables – Breite, Höhe und Blit-Koordinaten werden nicht
+        gezoomt.
 
-    The following attributes and methods are only used when model-based rendering
-    is enabled:
+    Die folgenden Attribute und Methoden werden nur verwendet, wenn das
+    modellbasierte Rendering aktiviert ist:
 
     .. attribute:: mesh
 
-        This field enables model-based rendering for this Render. If true:
+        Aktiviert das modellbasierte Rendering für dieses ``Render``. Wenn
+        ``True``:
 
-        If set to True:
+        Wenn auf ``True`` gesetzt:
 
-        * All of the children of this displayable are rendered to textures.
-        * A mesh the size of the first child is associated with this displayable.
-        * A model is created with the mesh, shaders, uniforms, and properties
-          associated with this Render.
+- Alle Kinder dieses Displayables werden in Texturen gerendert.
+- Ein Mesh in der Größe des ersten Kindes wird diesem Displayable
+          zugeordnet.
+- Aus dem Mesh, den Shadern, Uniforms und Properties dieses ``Render``
+          wird ein Model erzeugt.
 
-        The model will then be drawn in a single operation.
+        Das Model wird anschließend in einem einzigen Vorgang gezeichnet.
 
     .. method:: add_shader(shader)
 
-        This causes the shader part `shader` to be used when this Render
-        or its children are drawn. The part should be a string, or can be a
-        string beginning with "-" to prevent a shader from being drawn.
+        Bewirkt, dass der Shader-Teil ``shader`` beim Zeichnen dieses
+        Renders oder seiner Kinder verwendet wird. Der Teil sollte ein
+        String sein oder mit ``"-"`` beginnen, um das Zeichnen eines
+        Shaders zu verhindern.
 
     .. method:: add_uniform(name, value)
 
-        Causes the uniform `name` to have `value` when this Render or
-        its children are drawn.
+        Bewirkt, dass das Uniform ``name`` beim Zeichnen dieses Renders oder
+        seiner Kinder den Wert ``value`` hat.
 
     .. method:: add_property(name, value)
 
-        Causes the GL property `name` to have `value` when this Render or
-        one of its children are drawn.
+        Bewirkt, dass die GL-Property ``name`` beim Zeichnen dieses Renders
+        oder eines seiner Kinder den Wert ``value`` hat.
 
 
 
-Utility Functions and Classes
+Hilfsfunktionen und -klassen
 =============================
 
 .. include:: inc/udd_utility
 
 .. function:: renpy.redraw(d, when)
 
-    Causes the displayable `d` to be redrawn (the render method called)
-    when `when` seconds have elapsed. The displayable may be redrawn before
-    that time (for example, when a child is redrawn), in which case a pending
-    redraw is forgotten.
+    Veranlasst, dass das Displayable ``d`` neu gezeichnet wird (die
+    ``render``-Methode aufgerufen wird), sobald ``when`` Sekunden
+    vergangen sind. Das Displayable kann schon vorher neu gezeichnet
+    werden (z. B. wenn ein Kind neu gezeichnet wird); in diesem Fall
+    wird ein ausstehendes Neuzeichnen verworfen.
 
 .. exception:: renpy.IgnoreEvent
 
-    This is an exception that, if raised, causes Ren'Py to ignore the
-    event. To raise this inside the event method, write::
+    Eine Exception, die – wenn ausgelöst – Ren'Py dazu veranlasst, das
+    Event zu ignorieren. Schreibe innerhalb der ``event``-Methode::
 
         raise renpy.IgnoreEvent()
