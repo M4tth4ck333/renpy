@@ -17,6 +17,9 @@
 # FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
 # ODER SONSTIGE HAFTUNG.
 
+# Diese Datei enthält Hilfsfunktionen zum Debuggen von Speicherlecks. Sie werden
+# nicht standardmäßig aufgerufen, können aber bei Problemen genutzt werden.
+
 from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
 from renpy.compat import PY2, basestring, bchr, bord, chr, open, pystr, range, round, str, tobytes, unicode  # *
 
