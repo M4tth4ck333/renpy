@@ -1,27 +1,31 @@
 from __future__ import print_function, unicode_literals
 
-import inspect
-import re
 import collections
-import keyword
-import renpy.sl2
-import shutil
+import hashlib
+import inspect
 import io
+import keyword
 import os
-import textwrap
 import pprint
+import re
+import shutil
+import sqlite3
+import textwrap
+
+import renpy.sl2
 
 try:
     import builtins
 except ImportError:
     import __builtin__ as builtins
 
+DB_PATH = "docs.sqlite3"
 
-# A list of action names. This is updated as this file runs.
+# Eine Liste von Aktionsnamen. Wird beim Ausführen aktualisiert.
 actions = set()
 
 
-# Additional keywords in the Ren'Py script language.
+# Zusätzliche Schlüsselwörter in der Ren'Py-Skriptsprache.
 SCRIPT_KEYWORDS = """\
 $
 as
@@ -38,7 +42,7 @@ old
 new
 """
 
-# ATL Keywords.
+# ATL-Schlüsselwörter.
 ATL_KEYWORDS = """\
 repeat
 block
@@ -58,14 +62,14 @@ knot
 warp
 """
 
-# SL2 Keywords (that aren't statements).
+# SL2-Schlüsselwörter (keine Statements).
 SL2_KEYWORDS = """\
 tag
 has
 index
 """
 
-# LayerImage keywords
+# LayerImage-Schlüsselwörter.
 LI_KEYWORDS = """\
 layeredimage
 attribute
@@ -74,10 +78,58 @@ always
 """
 
 
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class DocHashDB:
+    """Schlanke SQLite-Ablage für Hashes generierter Doku- und Keyword-Dateien."""
+
+    def __init__(self, db_path=DB_PATH):
+        self.conn = sqlite3.connect(db_path)
+        self.conn.row_factory = sqlite3.Row
+
+    def init_schema(self):
+        with self.conn:
+            self.conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS doc_artifacts (
+                    path TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+
+    def record(self, path, kind, digest):
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT INTO doc_artifacts (path, kind, sha256)
+                VALUES (?, ?, ?)
+                ON CONFLICT(path) DO UPDATE SET
+                    kind = excluded.kind,
+                    sha256 = excluded.sha256,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (path, kind, digest),
+            )
+
+    def close(self):
+        self.conn.close()
+
+
 def script_keywords():
-
     tries = [renpy.parser.statements]
-
     rv = set()
 
     while tries:
@@ -86,48 +138,36 @@ def script_keywords():
             rv.add(k)
             tries.append(v)
 
-    rv.remove("layer")
-
+    rv.discard("layer")
     return rv
 
 
-script_keywords()
-
-
 def sl2_keywords():
-
     rv = set()
 
     for i in sorted(renpy.sl2.slparser.statements):
-        # Statements beginning with _ are internal to Ren'Py.
         if i.startswith("_"):
             continue
-
         rv.add(i)
 
-    rv.remove("icon")
-    rv.remove("iconbutton")
-
+    rv.discard("icon")
+    rv.discard("iconbutton")
     return rv
 
 
 def sl2_regexps():
-
     rv = []
-
     groups = collections.defaultdict(set)
     has_style = {}
 
     for k, v in renpy.sl2.slparser.properties.items():
         prefix, style = k
-
         has_style[prefix] = style
 
         if prefix == "icon_":
             continue
 
         props = tuple(sorted(v))
-
         groups[props, style].add(prefix)
 
     style_part2 = "(?:" + "|".join(sorted(renpy.sl2.slparser.STYLE_PREFIXES)) + ")"
@@ -137,48 +177,28 @@ def sl2_regexps():
 
     for k, prefixes in items:
         names, style = k
-
-        if len(prefixes) > 1:
-            part1 = "(?:" + "|".join(sorted(prefixes)) + ")"
-        else:
-            part1 = tuple(prefixes)[0]
-
-        if style:
-            part2 = style_part2
-        else:
-            part2 = ""
-
+        part1 = "(?:" + "|".join(sorted(prefixes)) + ")" if len(prefixes) > 1 else next(iter(prefixes))
+        part2 = style_part2 if style else ""
         part3 = "(?:" + "|".join(sorted(names)) + ")"
-
-        re = part1 + part2 + part3
-        rv.append(re)
+        rv.append(part1 + part2 + part3)
 
     return rv
 
 
 def expanded_sl2_properties():
-
     rv = set()
 
     for k, v in renpy.sl2.slparser.properties.items():
         prefix, style = k
-
         if prefix == "icon_":
             continue
 
-        if style:
-            style_prefixes = renpy.sl2.slparser.STYLE_PREFIXES
-        else:
-            style_prefixes = [""]
-
+        style_prefixes = renpy.sl2.slparser.STYLE_PREFIXES if style else [""]
         for i in style_prefixes:
             for j in v:
                 rv.add(prefix + i + j)
 
-    rv = list(rv)
-    rv.sort()
-
-    return rv
+    return sorted(rv)
 
 
 def style_property_regex():
@@ -190,7 +210,7 @@ def atl_property_regex():
     return "(?:" + "|".join(sorted(renpy.atl.PROPERTIES)) + ")"
 
 
-def write_keywords(srcdir="source"):
+def write_keywords(srcdir="source", db_path=DB_PATH):
     outf = os.path.join(srcdir, "keywords.py")
 
     kwlist = set(keyword.kwlist)
@@ -201,60 +221,63 @@ def write_keywords(srcdir="source"):
     kwlist |= set(SL2_KEYWORDS.split())
     kwlist |= set(LI_KEYWORDS.split())
 
-    kwlist = list(kwlist)
+    kwlist = sorted(kwlist)
 
-    kwlist.sort()
+    keyword_regex = [re.escape(i) for i in kwlist]
+    properties = [i for i in expanded_sl2_properties() if i not in kwlist]
+
+    content = (
+        "keywords = %s\n" % pprint.pformat(kwlist)
+        + "keyword_regex = %s\n" % pprint.pformat(keyword_regex)
+        + "keyword_regex = '|'.join(keyword_regex)\n"
+        + "properties = %s\n" % pprint.pformat(properties)
+        + "property_regexes = %s\n" % pprint.pformat(sl2_regexps())
+        + "style_property_regex = %s\n" % pprint.pformat(style_property_regex())
+        + "atl_property_regex = %s\n" % pprint.pformat(atl_property_regex())
+    )
 
     with open(outf, "w") as f:
-        keyword_regex = [re.escape(i) for i in kwlist]
+        f.write(content)
 
-        f.write("keywords = %s\n" % pprint.pformat(kwlist))
-        f.write("keyword_regex = %s\n" % pprint.pformat(keyword_regex))
-        f.write("keyword_regex = '|'.join(keyword_regex)\n")
+    tutorial_dest = os.path.join(srcdir, "../../tutorial/game/keywords.py")
+    shutil.copy(outf, tutorial_dest)
 
-        properties = [i for i in expanded_sl2_properties() if i not in kwlist]
+    db = DocHashDB(db_path)
+    db.init_schema()
+    try:
+        digest = sha256_text(content)
+        db.record(outf, "keywords", digest)
+        db.record(tutorial_dest, "keywords_copy", digest)
+    finally:
+        db.close()
 
-        f.write("properties = %s\n" % pprint.pformat(properties))
-        f.write("property_regexes = %s\n" % pprint.pformat(sl2_regexps()))
-        f.write("style_property_regex = %s\n" % pprint.pformat(style_property_regex()))
-        f.write("atl_property_regex = %s\n" % pprint.pformat(atl_property_regex()))
 
-    shutil.copy(outf, os.path.join(srcdir, "../../tutorial/game/keywords.py"))
-
-
-# A map from filename to a list of lines that are supposed to go into
-# that file.
+# Puffer und Deduplizierung (für IPython3-Wiederholungen per reset_state() leerbar).
 line_buffer = collections.defaultdict(list)
-
-# A map from id(o) to the names it's documented under.
 documented = collections.defaultdict(list)
-
-# This keeps all objectsd we see alive, to prevent duplicates in documented.
 documented_list = []
+name_kind = collections.defaultdict(str)
+
+
+def reset_state():
+    actions.clear()
+    line_buffer.clear()
+    documented.clear()
+    documented_list.clear()
+    name_kind.clear()
 
 
 def getdoc(o):
-    """
-    Returns the docstring for `o`, but unlike inspect.getdoc, does not get
-    values from base classes if absent (and it's faster too).
-    Will still get the inherited docstring for a non-overridden method in a
-    subclass (because the method object is the same as the base classe's).
-    """
-
     doc = getattr(o, "__doc__", None)
-
     if not doc:
         return None
-
     return inspect.cleandoc(doc)
 
 
-# The docstring for object.__init__ - which we don't want to pass for one of our classes's
 objinidoc = getdoc(object.__init__)
 
 
 def scan(name, o, prefix="", inclass=False):
-
     if inspect.isclass(o):
         if issubclass(o, renpy.store.Action):
             doc_type = "action"
@@ -267,42 +290,29 @@ def scan(name, o, prefix="", inclass=False):
     else:
         doc_type = "function"
 
-    # The section it's going into.
     section = None
-
-    # The formatted arguments.
     args = None
 
-    # Get the callable's docstring.
     doc = getdoc(o)
-
     if not doc:
         return
 
     if doc[0] == " ":
         print("Bad docstring for ", name, repr(doc))
 
-    # Cython-generated docstrings start with the function and arguments.
     if re.match(r"[\w\.]+\(", doc):
-        orig = doc
-
         sig, _, doc = doc.partition("\n\n")
         doc = textwrap.dedent(doc)
-
         if "(" in sig:
             args = "(" + sig.partition("(")[2]
 
-    # Break up the doc string, scan it for specials.
     lines = []
-
     for l in doc.split("\n"):
         m = re.match(r":doc: *(\w+) *(\w+)?", l)
         if m:
             section = m.group(1)
-
             if m.group(2):
                 doc_type = m.group(2)
-
             continue
 
         m = re.match(r":args: *(.*)", l)
@@ -322,18 +332,15 @@ def scan(name, o, prefix="", inclass=False):
         return
 
     if args is None:
-        # Get the arguments.
         if inspect.isclass(o):
             init = getattr(o, "__init__", None)
             if not init:
                 return
 
             init_doc = getdoc(init)
-
             if init_doc and re.match(r"[\w\.]+\(", init_doc):
-                sig, _, init_doc = doc.partition("\n\n")
+                sig, _, init_doc = init_doc.partition("\n\n")
                 init_doc = textwrap.dedent(init_doc)
-
                 if "(" in sig:
                     args = "(" + sig.partition("(")[2]
 
@@ -341,27 +348,22 @@ def scan(name, o, prefix="", inclass=False):
                 lines.append("")
                 lines.extend(init_doc.split("\n"))
 
-            if init != object.__init__:  # we don't want that signature either
+            if init != object.__init__:
                 try:
                     args = inspect.signature(init)
                 except Exception:
                     args = None
-
         elif inspect.isfunction(o) or inspect.ismethod(o):
             args = inspect.signature(o)
-
         else:
             print("Warning: %s has section but not args." % name)
-
             return
 
-        # Format the arguments.
         if args is not None:
             if args.parameters and next(iter(args.parameters)) == "self":
                 pars = iter(args.parameters.values())
                 next(pars)
                 args = args.replace(parameters=pars)
-
             args = str(args)
         else:
             args = "()"
@@ -370,14 +372,10 @@ def scan(name, o, prefix="", inclass=False):
         actions.add(name)
         doc_type = "function"
 
-    # Put it into the line buffer.
     lb = line_buffer[section]
-
     lb.append(prefix + ".. %s:: %s%s" % (doc_type, name, args))
-
     for l in lines:
         lb.append(prefix + "    " + l)
-
     lb.append(prefix + "")
 
     if inspect.isclass(o):
@@ -393,58 +391,47 @@ def scan(name, o, prefix="", inclass=False):
 
 
 def scan_section(name, o):
-    """
-    Scans object o. Assumes it has the name name.
-    """
-
     for n in dir(o):
         scan(name + n, getattr(o, n))
 
 
-def write_line_buffer(incdir="source/inc"):
+def write_line_buffer(incdir="source/inc", db_path=DB_PATH):
+    db = DocHashDB(db_path)
+    db.init_schema()
+    try:
+        for k, v in line_buffer.items():
+            f = io.StringIO()
+            print(".. Automatically generated file - do not modify.", file=f)
+            print("", file=f)
+            for l in v:
+                print(l, file=f)
 
-    for k, v in line_buffer.items():
-        f = io.StringIO()
+            s = f.getvalue()
+            digest = sha256_text(s)
+            fname = os.path.join(incdir, k)
 
-        print(".. Automatically generated file - do not modify.", file=f)
-        print("", file=f)
+            if os.path.exists(fname):
+                with open(fname) as existing:
+                    if existing.read() == s:
+                        print("Retaining", k)
+                        db.record(fname, "inc", digest)
+                        continue
 
-        for l in v:
-            print(l, file=f)
-
-        s = f.getvalue()
-
-        fname = os.path.join(incdir, k)
-        if os.path.exists(fname):
-            with open(fname) as f:
-                if f.read() == s:
-                    print("Retaining", k)
-                    continue
-
-        print("Generating", k)
-
-        with open(fname, "w") as f:
-            f.write(s)
-
-
-name_kind = collections.defaultdict(str)
+            print("Generating", k)
+            with open(fname, "w") as out:
+                out.write(s)
+            db.record(fname, "inc", digest)
+    finally:
+        db.close()
 
 
 def scan_docs(srcdir="source", incdir="source/inc"):
-    """
-    Scans the documentation for functions, classes, and variables.
-    """
-
     def scan_file(fn):
-        f = open(fn)
-
-        for l in f:
-            m = re.search(r"\.\. (\w+):: ([.\w+]+)", l)
-
-            if not m:
-                continue
-
-            name_kind[m.group(2)] = m.group(1)
+        with open(fn) as f:
+            for l in f:
+                m = re.search(r"\.\. (\w+):: ([.\w+]+)", l)
+                if m:
+                    name_kind[m.group(2)] = m.group(1)
 
     for i in os.listdir(srcdir):
         if i.endswith(".rst"):
@@ -455,40 +442,28 @@ def scan_docs(srcdir="source", incdir="source/inc"):
 
 
 def format_name(name):
-
     if name_kind[name] == "function":
-        name = ":func:`{}`".format(name)
-    elif name_kind[name] == "class":
-        name = ":class:`{}`".format(name)
-    elif name_kind[name] == "var":
-        name = ":var:`{}`".format(name)
-
+        return ":func:`{}`".format(name)
+    if name_kind[name] == "class":
+        return ":class:`{}`".format(name)
+    if name_kind[name] == "var":
+        return ":var:`{}`".format(name)
     return name
 
 
 def write_reserved(module, dest, ignore_builtins):
-
     with open(dest, "w") as f:
         for i in sorted(dir(module)):
-            if i == "doc":
+            if i == "doc" or i.startswith("_"):
                 continue
-
-            if i.startswith("_"):
-                continue
-
             if ignore_builtins and hasattr(builtins, i):
                 continue
-
             f.write("* " + format_name(i) + "\n")
 
 
 def write_pure_const(incdir="source/inc"):
-
     def write_set(f, s):
-        l = list(s)
-        l.sort()
-
-        for i in l:
+        for i in sorted(s):
             f.write("* " + format_name(i) + "\n")
 
     pure = renpy.pyanalysis.pure_functions  # @UndefinedVariable
@@ -502,27 +477,21 @@ def write_pure_const(incdir="source/inc"):
 
 
 def write_easings(ns, incdir="source/inc"):
-
     with open(os.path.join(incdir, "easings"), "w") as f:
         f.write(".. csv-table::\n")
         f.write('    :header: "Ren\'Py Name", "easings.net Name"\n')
         f.write("\n")
 
         for name in sorted(dir(ns)):
-            if not name.startswith("ease"):
+            if not name.startswith("ease") or "_" not in name:
                 continue
-            if not "_" in name:
-                continue
-
             stdname = name.replace("ease_", "easeInOut_").replace("easein_", "easeOut_").replace("easeout_", "easeIn_")
             f.write('    "{}", "{}"\n'.format(name, stdname))
 
 
 def tq_script(name, srcdir="source"):
-
     with open(os.path.join(srcdir, "../../the_question/game", name), "r") as f:
-        lines = f.readlines()
-        lines = [("    " + i).rstrip() for i in lines]
+        lines = [("    " + i).rstrip() for i in f.readlines()]
         return "\n".join(lines)
 
 
@@ -537,15 +506,13 @@ def write_tq(srcdir="source"):
         f.write(template.format(script=script, options=options))
 
 
-def check_dups():
-
+def check_dups(raise_exit=True):
     duplicates = False
-
     for v in documented.values():
         if len(v) >= 2:
             duplicates = True
-
             print(" and ".join(v), "are duplicate.")
 
-    if duplicates:
+    if duplicates and raise_exit:
         raise SystemExit(1)
+    return duplicates
