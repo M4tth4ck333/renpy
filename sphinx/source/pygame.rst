@@ -2,86 +2,87 @@
 pygame
 ======
 
-A lot of Ren'Py internals depend on a vendored reimplementation of the
-pygame API, built on top of SDL. It is accessible as the ``renpy.pygame``
-package::
+Viele Internas von Ren'Py hängen von einer mitgelieferten Neuimplementierung
+der pygame-API ab, die auf SDL aufbaut. Sie ist über das Paket
+``renpy.pygame`` zugänglich::
 
     from renpy import pygame
 
-When Ren'Py starts, this package is also registered under the ``pygame``
-and ``pygame_sdl2`` names, so ``import pygame`` also works inside game
-code.
+Beim Start von Ren'Py wird dieses Paket außerdem unter den Namen ``pygame``
+und ``pygame_sdl2`` registriert, sodass ``import pygame`` auch im
+Spielcode funktioniert.
 
-Compatibility
--------------
+Kompatibilität (Compatibility)
+------------------------------
 
-Ren'Py's pygame tries to be compatible with the non-deprecated public API
-of the `pygame-ce <https://github.com/pygame-community/pygame-ce>`_
-project. If some things are missing, you can file a feature request to
-have them added.
+Ren'Pys pygame versucht, mit der nicht veralteten öffentlichen API des
+Projekts `pygame-ce <https://github.com/pygame-community/pygame-ce>`_
+kompatibel zu sein. Falls etwas fehlt, kannst du einen Feature-Request
+stellen, um es hinzufügen zu lassen.
 
-At the same time, Ren'Py's pygame adds extra things beyond the pygame
-API, but those are considered an implementation detail. If you need some
-non-standard API to be accessible, you can file a feature request to have
-it exposed through the ``renpy`` namespace.
+Gleichzeitig ergänzt Ren'Pys pygame zusätzliche Funktionen über die
+pygame-API hinaus – diese gelten jedoch als Implementierungsdetail. Falls du
+Zugriff auf eine nicht standardisierte API benötigst, kannst du einen
+Feature-Request stellen, um sie über den ``renpy``-Namensraum
+bereitzustellen.
 
-Submodules
-----------
+Untermodule (Submodules)
+------------------------
 
-The following submodules are available. Note that the ``Surface`` and
-``Rect`` classes are also available directly from the package root.
+Die folgenden Untermodule sind verfügbar. Beachte, dass die Klassen
+``Surface`` und ``Rect`` auch direkt im Paket-Root verfügbar sind.
 
 ``color``
-    The Color class and named colors.
+    Die Klasse ``Color`` sowie benannte Farben.
 
 ``constants``
-    Event types and other constants. The same constants are also available
-    as ``locals``, and directly in the ``renpy.pygame`` namespace.
+    Event-Typen und weitere Konstanten. Dieselben Konstanten sind auch als
+    ``locals`` sowie direkt im Namensraum ``renpy.pygame`` verfügbar.
 
 ``controller``
-    Game controller support.
+    Unterstützung für Game-Controller.
 
 ``display``
-    Display and window initialization and management.
+    Initialisierung und Verwaltung von Anzeige und Fenster.
 
 ``draw``
-    Drawing shapes, such as rectangles, polygons, circles and lines, onto
-    surfaces.
+    Zeichnen von Formen – wie Rechtecken, Polygonen, Kreisen und Linien –
+    auf Surfaces.
 
 ``event``
-    Access to the event queue. The events and their attributes are listed
-    in :doc:`pygame_events`.
+    Zugriff auf die Event-Queue. Die Events und ihre Attribute sind unter
+    :doc:`pygame_events` aufgeführt.
 
 ``gfxdraw``
-    Antialiased drawing primitives.
+    Kantengeglättete (antialiased) Zeichen-Primitives.
 
 ``image``
-    Loading and saving images. For example, ``pygame.image.save`` can save
-    a surface to a PNG file.
+    Laden und Speichern von Bildern. Beispielsweise kann ``pygame.image.save``
+    eine Surface als PNG-Datei speichern.
 
 ``joystick``
-    Joystick support.
+    Joystick-Unterstützung.
 
 ``key``
-    Keyboard state.
+    Tastaturzustand.
 
 ``mouse``
-    Mouse state.
+    Mauszustand.
 
 ``power``
-    Power state information.
+    Informationen zum Energiezustand.
 
 ``rect``
-    The Rect class.
+    Die Klasse ``Rect``.
 
 ``scrap``
-    Clipboard access.
+    Zugriff auf die Zwischenablage.
 
 ``surface``
-    The Surface class.
+    Die Klasse ``Surface``.
 
 ``time``
-    Time-related functions, including the ``Clock`` class.
+    Zeitbezogene Funktionen, einschließlich der Klasse ``Clock``.
 
 ``transform``
-    Surface transformations, such as scaling, rotation and flipping.
+    Surface-Transformationen wie Skalieren, Drehen und Spiegeln.
