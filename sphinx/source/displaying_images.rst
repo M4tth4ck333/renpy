@@ -1,180 +1,197 @@
 .. _displaying-images:
 
-=================
-Displaying Images
-=================
+======================
+Bilder anzeigen (Displaying Images)
+======================
 
-The defining aspect of a visual novel, lending its name to the form, are
-the visuals. Ren'Py contains four statements that control the display of
-images, and a model that determines the order in which the images are
-displayed. This makes it convenient to display images in a manner that
-is suitable for use in visual novels and other storytelling games.
+Der prägende Aspekt einer Visual Novel – der ihr auch ihren Namen
+verleiht – ist die visuelle Darstellung. Ren'Py enthält vier
+Anweisungen zur Steuerung der Bildanzeige sowie ein Modell, das die
+Reihenfolge festlegt, in der Bilder angezeigt werden. Dadurch lassen
+sich Bilder auf eine Weise darstellen, die für Visual Novels und andere
+storybasierte Spiele geeignet ist.
 
-The four statements that work with images are:
+Die vier Anweisungen für Bilder sind:
 
-* ``image`` - defines a new image.
-* ``show`` - shows an image on a layer.
-* ``scene`` - clears a layer, and optionally shows an image on that layer.
-* ``hide`` - removes an image from a layer.
+- ``image`` – definiert ein neues Bild.
+- ``show`` – zeigt ein Bild auf einem Layer an.
+- ``scene`` – leert einen Layer und zeigt optional ein Bild auf diesem
+  Layer an.
+- ``hide`` – entfernt ein Bild von einem Layer.
 
-As abrupt changes of image can be disconcerting to the user, Ren'Py
-has the ``with`` statement, which allows effects to be applied
-when the scene is changed.
+Da abrupte Bildwechsel für den Nutzer irritierend sein können, bietet
+Ren'Py die ``with``-Anweisung, mit der sich beim Wechsel der Szene
+Effekte anwenden lassen.
 
-Most (if not all) of the statements listed in this page are checked by
-:ref:`lint`, which is not the case for their python equivalents.
+Die meisten (wenn nicht alle) auf dieser Seite aufgeführten Anweisungen
+werden durch :ref:`lint` geprüft, was bei ihren Python-Entsprechungen
+nicht der Fall ist.
 
 
-Concepts
+Konzepte
 ========
 
 .. _concept-image:
 
-Image
------
+Bild (Image)
+------------
 
-An image is something that can be show to the screen using the show
-statement. An image consists of a name and a displayable. When the
-image is shown on a layer, the displayable associated with it is
-displayed on that layer.
+Ein Bild ist etwas, das mit der ``show``-Anweisung auf dem Bildschirm
+angezeigt werden kann. Es besteht aus einem Namen und einem
+Displayable. Wird das Bild auf einem Layer angezeigt, wird das ihm
+zugeordnete Displayable auf diesem Layer dargestellt.
 
-An :dfn:`image name` consists of one or more names, separated by
-spaces. The first component of the image name is called the :dfn:`image
-tag`. The second and later components of the name are the :dfn:`image
-attributes`.
+Ein :dfn:`Bildname` (image name) besteht aus einem oder mehreren durch
+Leerzeichen getrennten Namen. Der erste Bestandteil des Bildnamens
+heißt :dfn:`Image-Tag` (image tag). Der zweite und alle weiteren
+Bestandteile des Namens sind die :dfn:`Image-Attribute` (image
+attributes).
 
-For example, take the image name ``mary beach night happy``. The image
-tag is ``mary``, while the image attributes are ``beach``, ``night``,
-and ``happy``.
+Betrachte zum Beispiel den Bildnamen ``mary beach night happy``. Der
+Image-Tag ist ``mary``, während die Image-Attribute ``beach``,
+``night`` und ``happy`` sind.
 
-A displayable is something that can be shown on the screen. The most
-common thing to show is a static image, which can be specified by
-giving the filename of the image, as a string. In the example above,
-we might use :file:`mary_beach_night_happy.png` as the filename.
-However, an image may refer to :doc:`any displayable Ren'Py supports
-<displayables>`, not just static images. Thus, the same statements
-that are used to display images can also be used for animations, solid
-colors, and the other types of displayables.
+Ein Displayable ist etwas, das auf dem Bildschirm angezeigt werden kann.
+Am häufigsten wird ein statisches Bild angezeigt, das als String mit dem
+Dateinamen angegeben werden kann. Im obigen Beispiel könnten wir
+:file:`mary_beach_night_happy.png` als Dateinamen verwenden. Ein Bild
+kann jedoch auf :doc:`jedes von Ren'Py unterstützte Displayable
+<displayables>` verweisen, nicht nur auf statische Bilder. Dieselben
+Anweisungen, die Bilder anzeigen, lassen sich daher auch für
+Animationen, einfarbige Flächen und andere Displayable-Typen nutzen.
 
 Layer
 -----
 
-A layer is a list of displayables that are shown on the screen. Ren'Py
-supports multiple layers, including user-defined layers. The order of
-the layers is fixed within a game (controlled by the
-:var:`config.layers` variable), while the order of displayables within
-a layer is controlled by the order in which the scene and show
-statements are called, and the properties given to those statements.
+Ein Layer ist eine Liste von Displayables, die auf dem Bildschirm
+angezeigt werden. Ren'Py unterstützt mehrere Layer, einschließlich
+nutzerdefinierter Layer. Die Reihenfolge der Layer ist innerhalb eines
+Spiels fest (gesteuert über die Variable :var:`config.layers`),
+während die Reihenfolge der Displayables innerhalb eines Layers durch die
+Reihenfolge der ``scene``- und ``show``-Aufrufe sowie die diesen
+Anweisungen übergebenen Eigenschaften bestimmt wird.
 
-The following layers are defined as part of Ren'Py:
+Die folgenden Layer sind als Teil von Ren'Py definiert:
 
 master
-    This is the default layer that is used by the scene, show, and
-    hide statements. It's generally used for backgrounds and
-    character sprites.
+    Der Standard-Layer für die Anweisungen ``scene``, ``show`` und
+    ``hide``. Er wird in der Regel für Hintergründe und
+    Charakter-Sprites verwendet.
 
 transient
-    The default layer used by ui functions. This layer is cleared at
-    the end of each interaction.
+    Der Standard-Layer für ``ui``-Funktionen. Dieser Layer wird am Ende
+    jeder Interaktion geleert.
 
 screens
-    This layer is used by the screen system.
+    Dieser Layer wird vom Screen-System verwendet.
 
 overlay
-    The default layer used when a ui function is called from within
-    an overlay function. This layer is cleared when an interaction is
-    restarted.
+    Der Standard-Layer, wenn eine ``ui``-Funktion aus einer
+    Overlay-Funktion heraus aufgerufen wird. Dieser Layer wird geleert,
+    wenn eine Interaktion neu gestartet wird.
 
-Additional layers can be defined by calling :func:`renpy.add_layer`, and
-using the various layer-related :doc:`configuration variables <config>`.
-Using the :ref:`camera statement <camera>`, one or more transforms can be
-applied to a layer.
+Zusätzliche Layer lassen sich über :func:`renpy.add_layer` und die
+verschiedenen layerbezogenen :doc:`Konfigurationsvariablen <config>`
+definieren. Mit der :ref:`camera-Anweisung <camera>` lassen sich ein
+oder mehrere Transforms auf einen Layer anwenden.
 
 .. _defining-images:
 
-Defining Images
-===============
+Bilder definieren
+=================
 
-There are two ways to define images. You can either place an image file
-in the image directory, or an image can be defined using the image statement.
-The former is simple, as it involves placing properly named files in a directory,
-while the latter a allows more control over how the image is defined, and allows
-images that are not image files.
+Es gibt zwei Möglichkeiten, Bilder zu definieren: Entweder legst du
+eine Bilddatei im Bilderverzeichnis ab, oder du definierst ein Bild mit
+der ``image``-Anweisung. Ersteres ist einfach, da nur passend benannte
+Dateien in einem Verzeichnis abgelegt werden müssen; letzteres bietet
+mehr Kontrolle über die Definition und erlaubt auch Bilder, die keine
+klassischen Bilddateien sind.
 
-Images defined using the image statement take precedence over those defined
-by the image directory.
+Bilder, die mit der ``image``-Anweisung definiert wurden, haben
+Vorrang vor denen aus dem Bilderverzeichnis.
 
 .. _image-directory:
 .. _images-directory:
 
-Images Directory
-----------------
+Bilderverzeichnis (Images Directory)
+------------------------------------
 
-The image directory is named "images", and is placed under the game directory.
-When a file with a .jpg, .jpeg, .png, .webp, .avif, or .svg extension is placed underneath this directory,
-the extension is stripped, the rest of the filename is forced to lowercase,
-and the resulting filename is used as the image name if an image with that
-name has not been previously defined.
+Das Bilderverzeichnis heißt ``images`` und liegt unterhalb des
+``game``-Verzeichnisses. Wird dort eine Datei mit der Endung ``.jpg``,
+``.jpeg``, ``.png``, ``.webp``, ``.avif`` oder ``.svg`` abgelegt, wird
+die Endung entfernt, der restliche Dateiname in Kleinbuchstaben
+umgewandelt und das Ergebnis als Bildname verwendet – sofern noch kein
+Bild mit diesem Namen definiert wurde.
 
-This process takes place in all directories underneath the image directory. For
-example, all of these files will define the image ``eileen happy``::
+Dieser Vorgang läuft in allen Unterverzeichnissen des
+Bilderverzeichnisses ab. Beispielsweise definieren alle folgenden
+Dateien das Bild ``eileen happy``::
 
     game/images/eileen happy.png
     game/images/Eileen Happy.jpg
     game/images/eileen/eileen happy.png
 
-When an image filename is given, and the image is not found, the images directory
-is searched.
+Wird ein Bilddateiname angegeben und das Bild nicht gefunden, wird das
+Bilderverzeichnis durchsucht.
 
-The images directory can be customized with :var:`config.image_directories` and
-:var:`config.image_extensions`. The directories in :var:`config.image_directories` are
-also searched when an image filename is given.
+Das Bilderverzeichnis lässt sich mit :var:`config.image_directories`
+und :var:`config.image_extensions` anpassen. Die Verzeichnisse in
+:var:`config.image_directories` werden ebenfalls durchsucht, wenn ein
+Bilddateiname angegeben wird.
 
 .. _oversampling:
 
 Oversampling
 ------------
 
-By default, the pixel size of an image defines the size it will take up
-when displayed. For example, if an image is 1920x1080 pixels, and the
-game is configured, using :func:`gui.init`, to run at 1920x1080, the
-image will fill the entire screen.
+Standardmäßig bestimmt die Pixelgröße eines Bildes die Größe, die es
+bei der Anzeige einnimmt. Ist ein Bild beispielsweise 1920×1080 Pixel
+groß und das Spiel über :func:`gui.init` auf 1920×1080 konfiguriert,
+füllt das Bild den gesamten Bildschirm.
 
-When oversampling is enabled, the size that the image is displayed at is
-smaller than the image size would imply. For example, if an image is 3480x2160,
-and has an oversample of 2, then each axis will be halved, and the image would
-fill the same 1920x1080 window.
+Ist Oversampling aktiviert, ist die Anzeigengröße kleiner, als die
+Bildgröße vermuten ließe. Hat ein Bild etwa 3480×2160 Pixel und ein
+Oversampling von 2, wird jede Achse halbiert und das Bild füllt
+dasselbe 1920×1080-Fenster.
 
-This is useful when the image might be zoomed in on, and the extra detail is
-required. Oversampling is also useful in conjunction with :var:`config.physical_width`
-and :var:`config.physical_height` to allow a game to be remade with higher
-resolution graphics.
+Das ist nützlich, wenn in ein Bild hineingezoomt werden soll und
+zusätzliche Details benötigt werden. Oversampling eignet sich auch in
+Kombination mit :var:`config.physical_width` und
+:var:`config.physical_height`, um ein Spiel mit höher aufgelösten
+Grafiken neu aufzulegen.
 
-Oversampling is automatically enabled if the image ends with an '@' followed
-by a number, before the extension. For example, :file:`eileen happy@2.png` is
-2x oversampled, and :file:`eileen happy@3.png` will be 3x oversampled. Oversampling
-can also be enabled by giving the `oversample` keyword argument to :func:`Image`.
+Oversampling wird automatisch aktiviert, wenn der Bildname vor der
+Endung auf ein ``@`` gefolgt von einer Zahl endet. So ist etwa
+:file:`eileen happy@2.png` 2-fach überabgetastet und
+:file:`eileen happy@3.png` 3-fach. Alternativ lässt sich Oversampling
+über das Schlüsselwortargument ``oversample`` von :func:`Image`
+aktivieren.
 
-A directory can also specify how much to oversample images inside it. For example,
-:file:`images/@2/eileen happy.png` will be oversampled 2x.
+Auch ein Verzeichnis kann festlegen, wie stark die darin liegenden
+Bilder überabgetastet werden. Beispielsweise wird
+:file:`images/@2/eileen happy.png` 2-fach überabgetastet.
 
 .. _automatic-oversampling:
 
-If no oversampling is applied to an image, Ren'Py will attempt to automatically find
-oversampled images to use. For example, if the game is scaled by more than 1x and less than or exactly 2x,
-Ren'Py loading :file:`eileen happy.png` will look for :file:`eileen happy@2.png`, and use that if it exists. If the scaling
-is greater than 2x, Ren'Py will look for :file:`eileen happy @4.png`, :file:`eileen happy@3.png`, and :file:`eileen happy@2.png`,
-and use the first one that it finds, or :file:`eileen happy.png` if none of them exist.
+Ist auf ein Bild kein Oversampling angewendet, versucht Ren'Py
+automatisch, überabgetastete Varianten zu finden. Wird das Spiel
+beispielsweise mit einem Faktor größer als 1× und kleiner oder gleich
+2× skaliert, sucht Ren'Py beim Laden von :file:`eileen happy.png` nach
+:file:`eileen happy@2.png` und nutzt diese Datei, falls vorhanden. Bei
+einer Skalierung größer als 2× sucht Ren'Py nach
+:file:`eileen happy@4.png`, :file:`eileen happy@3.png` und
+:file:`eileen happy@2.png`, nutzt den ersten Treffer und fällt sonst auf
+:file:`eileen happy.png` zurück.
 
 .. _image-statement:
 
-Image Statement
+Image-Anweisung
 ---------------
 
-The ``image`` statement is used to define an image. An image statement
-consists of a single logical line beginning with the keyword ``image``,
-followed by an image name, an equals sign ``=``, and a
-displayable. For example::
+Die ``image``-Anweisung definiert ein Bild. Sie besteht aus einer
+einzigen logischen Zeile, die mit dem Schlüsselwort ``image`` beginnt,
+gefolgt von einem Bildnamen, einem Gleichheitszeichen ``=`` und einem
+Displayable. Zum Beispiel::
 
     image eileen happy = "eileen_happy.png"
     image black = "#000"
@@ -185,242 +202,237 @@ displayable. For example::
         "eileen_happy.png",
         )
 
-When an image file is not directly in the game directory, you'll need to
-give the directories underneath it. For example, if the image is at
-:file:`game/eileen/happy.png`, then you can write::
+Liegt eine Bilddatei nicht direkt im ``game``-Verzeichnis, musst du die
+darunterliegenden Verzeichnisse angeben. Befindet sich das Bild etwa
+unter :file:`game/eileen/happy.png`, schreibst du::
 
     image eileen happy = "eileen/happy.png"
 
-The image statement is run at init time, before the menus are shown
-or the start label runs. When not contained inside an ``init`` block,
-image statements are run as if they were placed inside an ``init`` block of
-priority 500.
+Die ``image``-Anweisung wird zur Init-Zeit ausgeführt, bevor Menüs
+angezeigt werden oder das ``start``-Label läuft. Steht sie nicht in
+einem ``init``-Block, verhält sie sich wie ein ``init``-Block mit der
+Priorität ``500``.
 
-See also the :ref:`ATL variant of the image statement. <atl-image-statement>`
+Siehe auch die :ref:`ATL-Variante der image-Anweisung <atl-image-statement>`.
 
 
 .. _show-statement:
 
-Show Statement
+Show-Anweisung
 ==============
 
-The ``show`` statement is used to display an image on a layer. A show
-statement consists of a single logical line beginning with the
-keyword ``show``, followed by an image name, followed by zero or
-more properties.
+Die ``show``-Anweisung zeigt ein Bild auf einem Layer an. Sie besteht
+aus einer einzigen logischen Zeile, die mit dem Schlüsselwort ``show``
+beginnt, gefolgt von einem Bildnamen sowie null oder mehr
+Eigenschaften.
 
-If the show statement is given the exact name of an existing image,
-that image is the one that is shown. Otherwise, Ren'Py will attempt to
-find a unique image that:
+Stimmt der Name exakt mit einem vorhandenen Bild überein, wird dieses
+angezeigt. Andernfalls versucht Ren'Py, ein eindeutiges Bild zu finden,
+das:
 
-* Has the same tag as the one specified in the show statement.
-* Has all of the attributes given in the show statement.
-* If an image with the same tag is already showing, shares the largest
-  number of attributes with that image.
+- denselben Tag wie in der ``show``-Anweisung hat,
+- alle angegebenen Attribute besitzt und
+- – falls bereits ein Bild mit demselben Tag angezeigt wird – die
+  größte Anzahl gemeinsamer Attribute mit diesem Bild teilt.
 
-If a unique image cannot be found, an exception occurs.
+Lässt sich kein eindeutiges Bild finden, tritt eine Exception auf.
 
-If an image with the same image tag is already showing on the layer,
-the new image replaces it. Otherwise, the image is placed above all
-other images in the layer. (That is, closest to the user.) This order
-may be modified by the ``zorder`` and ``behind`` properties.
+Wird bereits ein Bild mit demselben Image-Tag auf dem Layer angezeigt,
+ersetzt das neue Bild es. Andernfalls wird es über allen anderen
+Bildern des Layers platziert (also am nächsten zum Nutzer). Diese
+Reihenfolge lässt sich über ``zorder`` und ``behind`` ändern.
 
-The show statement does not cause an interaction to occur. For the
-image to actually be displayed to the user, a statement that causes an
-interaction (like the say, menu, pause, and with statements) must be
-run.
+Die ``show``-Anweisung löst keine Interaktion aus. Damit das Bild dem
+Nutzer tatsächlich angezeigt wird, muss eine Anweisung mit Interaktion
+ausgeführt werden (wie ``say``, ``menu``, ``pause`` oder ``with``).
 
-The show statement takes the following properties:
+Die ``show``-Anweisung akzeptiert folgende Eigenschaften:
 
 ``as``
-    The ``as`` property takes a name. This name is used in place of the
-    image tag when the image is shown. This allows the same image
-    to be on the screen twice.
+    Nimmt einen Namen entgegen. Dieser Name wird anstelle des
+    Image-Tags verwendet, wenn das Bild angezeigt wird. Dadurch kann
+    dasselbe Bild zweimal auf dem Bildschirm erscheinen.
 
 ``at``
-    The ``at`` property takes one or more comma-separated
-    simple expressions. Each expression must evaluate to a
-    transform. The transforms are applied to the image in
-    left-to-right order.
+    Nimmt ein oder mehrere durch Komma getrennte einfache Ausdrücke
+    entgegen. Jeder Ausdruck muss zu einem Transform ausgewertet werden.
+    Die Transforms werden von links nach rechts auf das Bild angewendet.
 
-    If no at clause is given, Ren'Py will retain any existing
-    transform that has been applied to the image, if they were
-    created with ATL or with :class:`Transform`. If no transform
-    is specified, the image will be displayed using the :var:`default`
-    transform.
+    Fehlt eine ``at``-Klausel, behält Ren'Py bereits angewendete
+    Transforms bei, sofern sie mit ATL oder :class:`Transform` erstellt
+    wurden. Ist kein Transform angegeben, wird das Bild mit dem
+    :var:`default`-Transform angezeigt.
 
-    See the section on :ref:`replacing transforms <replacing-transforms>`
-    for information about how replacing the transforms associated with
-    a tag can change the transform properties.
+    Siehe :ref:`Ersetzen von Transforms <replacing-transforms>`, wie
+    das Ersetzen der einem Tag zugeordneten Transforms die
+    Transform-Eigenschaften verändern kann.
 
 ``behind``
-    Takes a comma-separated list of one or more names. Each name is
-    taken as an image tag. The image is shown behind all images with
-    the given tags that are currently being shown.
+    Nimmt eine durch Komma getrennte Liste aus einem oder mehreren
+    Namen entgegen, die als Image-Tags interpretiert werden. Das Bild
+    wird hinter allen aktuell angezeigten Bildern mit diesen Tags
+    platziert.
 
 ``onlayer``
-    Takes a name. Shows the image on the named layer.
+    Nimmt einen Namen entgegen und zeigt das Bild auf dem angegebenen
+    Layer an.
 
 ``zorder``
-    Takes an integer. The integer specifies the relative ordering of
-    images within a layer, with larger numbers being closer to the
-    user. This isn't generally used by Ren'Py games, but can be useful
-    when porting visual novels from other engines. This can also be
-    useful for displaying an image that will be above any zorder-less
-    image displayed afterwards, without the burden of placing it on
-    another layer.
+    Nimmt eine Ganzzahl entgegen. Sie legt die relative Reihenfolge der
+    Bilder innerhalb eines Layers fest (größere Zahlen liegen näher am
+    Nutzer). In Ren'Py-Spielen wird dies selten benötigt, kann aber beim
+    Portieren aus anderen Engines oder für ein Bild über späteren Bildern
+    ohne ``zorder`` hilfreich sein.
 
-Assuming we have the following images defined::
+Angenommen, folgende Bilder sind definiert::
 
     image mary night happy = "mary_night_happy.png"
     image mary night sad = "mary_night_sad.png"
     image moon = "moon.png"
 
-Some example show statements are::
+Beispiele für ``show``-Anweisungen::
 
-    # Basic show.
+    # Einfaches show.
     show mary night sad
 
-    # Since 'mary night sad' is showing, the following statement is
-    # equivalent to:
+    # Da 'mary night sad' angezeigt wird, entspricht die folgende
+    # Anweisung:
     # show mary night happy
     show mary happy
 
-    # Show an image on the right side of the screen.
+    # Bild auf der rechten Bildschirmseite anzeigen.
     show mary night happy at right
 
-    # Show the same image twice.
+    # Dasselbe Bild zweimal anzeigen.
     show mary night sad as mary2 at left
 
-    # Show an image behind another.
+    # Ein Bild hinter anderen anzeigen.
     show moon behind mary, mary2
 
-    # Show an image on a user-defined layer.
+    # Ein Bild auf einem nutzerdefinierten Layer anzeigen.
     show moon onlayer user_layer
 
-Attributes management
----------------------
+Attributverwaltung
+------------------
 
-As shown above, attributes can be set, added and replaced.
+Wie oben gezeigt, lassen sich Attribute setzen, hinzufügen und
+ersetzen.
 
-They can also be removed using the minus sign::
+Mit einem Minuszeichen können sie auch entfernt werden::
 
-    # show susan being neutral
+    # susan neutral anzeigen
     show susan
 
-    # show susan being happy
+    # susan fröhlich anzeigen
     show susan happy
 
-    # show susan being neutral again
+    # susan wieder neutral anzeigen
     show susan -happy
 
 .. _show-expression-statement:
 
-Show expression
----------------
+Show mit Ausdruck (Show expression)
+-----------------------------------
 
-A variant of the show statement replaces the image name with the
-keyword ``expression``, followed by a simple expression. The
-expression must evaluate to a displayable, and the displayable
-is shown on the layer. To hide the displayable, a tag must be
-given with the as statement.
+Eine Variante der ``show``-Anweisung ersetzt den Bildnamen durch das
+Schlüsselwort ``expression``, gefolgt von einem einfachen Ausdruck.
+Dieser muss zu einem Displayable ausgewertet werden. Um es zu
+verbergen, muss mit ``as`` ein Tag angegeben werden.
 
-For example::
+Zum Beispiel::
 
     show expression "moon.png" as moon
 
 Show Layer
 ----------
 
-The ``show layer`` statement is discussed alongside the :ref:`camera statement <camera>`,
-below.
+Die ``show layer``-Anweisung wird zusammen mit der
+:ref:`camera-Anweisung <camera>` weiter unten behandelt.
 
 .. _scene-statement:
 
-Scene Statement
+Scene-Anweisung
 ===============
 
-The ``scene`` statement removes all displayables from a layer, and then
-shows an image on that layer. It consists of the keyword ``scene``,
-followed by an image name, followed by zero or more properties. The
-image is shown in the same way as in the show statement, and the scene
-statement takes the same properties as the show statement.
+Die ``scene``-Anweisung entfernt alle Displayables von einem Layer und
+zeigt anschließend ein Bild auf diesem Layer an. Sie besteht aus dem
+Schlüsselwort ``scene``, einem Bildnamen sowie null oder mehr
+Eigenschaften. Das Bild wird wie bei ``show`` angezeigt und akzeptiert
+dieselben Eigenschaften.
 
-The scene statement is often used to show an image on the background
-layer. For example::
+``scene`` wird häufig genutzt, um ein Bild auf dem Hintergrund-Layer
+anzuzeigen. Zum Beispiel::
 
     scene bg beach
 
-**Scene Expression.**
-Like the show statement, the scene statement can take expressions
-instead of image names.
+**Scene-Ausdruck.**
+Wie ``show`` kann auch ``scene`` Ausdrücke anstelle von Bildnamen
+entgegennehmen.
 
-**Clearing a layer.**
-When the image name is omitted entirely, the scene statement clears
-all displayables from a layer without showing another
-displayable.
+**Layer leeren.**
+Wird der Bildname vollständig weggelassen, leert ``scene`` alle
+Displayables eines Layers, ohne ein anderes Displayable anzuzeigen.
 
 .. _hide-statement:
 
-Hide Statement
+Hide-Anweisung
 ==============
 
-The ``hide`` statement removes an image from a layer. It consists of the
-keyword ``hide``, followed by an image name, followed by an optional
-property. The hide statement takes the image tag from the image name,
-and then hides any image on the layer with that tag.
+Die ``hide``-Anweisung entfernt ein Bild von einem Layer. Sie besteht
+aus dem Schlüsselwort ``hide``, einem Bildnamen sowie einer optionalen
+Eigenschaft. Sie entnimmt dem Bildnamen den Image-Tag und verbirgt jedes
+Bild auf dem Layer mit diesem Tag.
 
-Hide statements are rarely necessary. If a sprite represents a
-character, then a hide statement is only necessary when the character
-leaves the scene. When the character changes her emotion, it is
-preferable to use the show statement instead, as the show statement
-will automatically replace an image with the same tag.
+``hide``-Anweisungen sind selten nötig. Steht ein Sprite für einen
+Charakter, wird ``hide`` nur benötigt, wenn der Charakter die Szene
+verlässt. Ändert sich nur die Emotion, ist ``show`` vorzuziehen, da es
+ein Bild mit demselben Tag automatisch ersetzt.
 
-The hide statement takes the following property:
+Die ``hide``-Anweisung akzeptiert folgende Eigenschaft:
 
 ``onlayer``
-    Takes a name. Hides the image from the named layer.
+    Nimmt einen Namen entgegen und verbirgt das Bild auf dem angegebenen
+    Layer.
 
-For example::
+Zum Beispiel::
 
     e "I'm out of here."
 
     hide eileen
 
-You should never write::
+Du solltest niemals schreiben::
 
     hide eileen
     show eileen happy
 
-Instead, just write::
+Schreibe stattdessen einfach::
 
     show eileen happy
 
 
 .. _with-statement:
 
-With Statement
+With-Anweisung
 ==============
 
-The ``with`` statement is used to apply a transition effect when the scene
-is changed, making showing and hiding images less abrupt. The with
-statement consists of the keyword ``with``, followed by a simple
-expression that evaluates either to a transition object or the special
-value ``None``.
+Die ``with``-Anweisung wendet beim Wechsel der Szene einen
+Übergangseffekt an, sodass das Ein- und Ausblenden von Bildern weniger
+abrupt wirkt. Sie besteht aus dem Schlüsselwort ``with``, gefolgt von
+einem einfachen Ausdruck, der zu einem Transition-Objekt oder dem
+Sonderwert ``None`` ausgewertet wird.
 
-The transition effect is applied between the contents of the screen at
-the end of the previous interaction (with transient screens and
-displayables hidden), and the current contents of the scene, after the
-show and hide statements have executed.
+Der Übergangseffekt wirkt zwischen dem Bildschirminhalt am Ende der
+vorherigen Interaktion (ohne temporäre Screens und Displayables) und
+dem aktuellen Szeneninhalt nach Ausführung der ``show``- und
+``hide``-Anweisungen.
 
-The with statement causes an interaction to occur. The duration of
-this interaction is controlled by the user, and the user can cause it
-to terminate early.
+Die ``with``-Anweisung löst eine Interaktion aus. Deren Dauer wird vom
+Nutzer gesteuert und kann vorzeitig beendet werden.
 
-For a full list of transitions that can be used, see the chapter on
-:doc:`transitions <transitions>`.
+Eine vollständige Liste verwendbarer Übergänge findest du im Kapitel
+:doc:`Übergänge <transitions>`.
 
-An example of the with statement is::
+Ein Beispiel für die ``with``-Anweisung::
 
     show bg washington
     with dissolve
@@ -429,34 +441,31 @@ An example of the with statement is::
     show lucy mad at right
     with dissolve
 
-This causes two transitions to occur. The first with statement uses
-the ``dissolve`` transition to change the screen from what was
-previously shown to the washington background. (The ``dissolve``
-transition is, by default, defined as a .5 second dissolve.)
+Das löst zwei Übergänge aus. Der erste nutzt ``dissolve``, um vom
+vorherigen Bild auf den Washington-Hintergrund zu wechseln (standardmäßig
+ein 0,5-Sekunden-Dissolve).
 
-The second transition occurs after the Eileen and Lucy images are
-shown. It causes a dissolve from the scene consisting solely of the
-background to the scene consisting of all three images – the result is
-that the two new images appear to dissolve in simultaneously.
+Der zweite Übergang folgt, nachdem Eileen und Lucy angezeigt wurden. Er
+blendet vom reinen Hintergrund in die Szene mit allen drei Bildern über
+– sodass beide neuen Figuren gleichzeitig einzublenden scheinen.
 
 .. _with-none:
 
 With None
 ---------
 
-In the above example, there are two dissolves. But what if we wanted
-the background to appear instantly, followed by a dissolve of the two
-characters? Simply omitting the first with statement would cause all
-three images to dissolve in – we need a way to say that the first
-should be show instantly.
+Im obigen Beispiel gibt es zwei Dissolves. Was aber, wenn der
+Hintergrund sofort erscheinen soll und danach nur die beiden
+Charaktere einblenden? Das bloße Weglassen des ersten ``with`` würde
+alle drei Bilder gemeinsam einblenden – wir brauchen also einen Weg, das
+sofortige Erscheinen auszudrücken.
 
-The with statement changes behavior when given the special value
-``None``. The ``with None`` statement causes an abbreviated
-interaction to occur, without changing what the user sees. When the
-next transition occurs, it will start from the scene as it appears at
-the end of this abbreviated interaction.
+Bei dem Sonderwert ``None`` ändert ``with`` sein Verhalten:
+``with None`` löst eine verkürzte Interaktion aus, ohne das sichtbare
+Bild zu verändern. Der nächste Übergang startet dann ab dem Zustand am
+Ende dieser verkürzten Interaktion.
 
-For example, in::
+Im Beispiel::
 
     show bg washington
     with None
@@ -465,26 +474,25 @@ For example, in::
     show lucy mad at right
     with dissolve
 
-Only a single transition occurs, from the washington background to the
-scene consisting of all three images.
+findet nur ein einziger Übergang statt – vom Washington-Hintergrund zur
+Szene mit allen drei Bildern.
 
-With Clause of Scene, Show, and Hide Statements
------------------------------------------------
+With-Klausel von Scene-, Show- und Hide-Anweisungen
+---------------------------------------------------
 
-The show, scene, and hide statements can take an optional ``with`` clause,
-which allows a transition to be combined with showing or hiding an
-image. This clause follows the statements at the end of the same
-logical line. It begins with the keyword ``with``, followed by a
-simple expression.
+``show``, ``scene`` und ``hide`` akzeptieren eine optionale
+``with``-Klausel am Ende derselben logischen Zeile, um einen Übergang
+mit dem Ein- oder Ausblenden zu kombinieren. Sie beginnt mit ``with``,
+gefolgt von einem einfachen Ausdruck.
 
-The with clause is equivalent to preceding the line with a ``with
-None`` statement, and following it by a :ref:`with statement <with-statement>` containing the
-text of the with clause. For example::
+Die Klausel entspricht einem vorangestellten ``with None`` gefolgt von
+einer :ref:`with-Anweisung <with-statement>` mit dem Text der Klausel.
+Zum Beispiel entspricht::
 
     show eileen happy at left with dissolve
     show lucy mad at right with dissolve
 
-is equivalent to::
+diesem Code::
 
     with None
     show eileen happy at left
@@ -494,19 +502,20 @@ is equivalent to::
     show lucy mad at right
     with dissolve
 
-Note that even though this applies to the :ref:`show-screen-statement`
-and :ref:`hide-screen-statement` statements too,
-:ref:`call-screen-statement` differently.
+Beachte, dass dies zwar auch für :ref:`show-screen-statement` und
+:ref:`hide-screen-statement` gilt, :ref:`call-screen-statement` sich
+aber anders verhält.
 
 .. _camera:
 
-Camera and Show Layer Statements
-================================
+Camera- und Show-Layer-Anweisungen
+==================================
 
-The ``camera`` statement allows one to apply a transform or ATL transform to an
-entire layer (such as "master"), using syntax like::
+Die ``camera``-Anweisung erlaubt es, einen Transform oder
+ATL-Transform auf einen gesamten Layer (etwa ``"master"``) anzuwenden,
+mit einer Syntax wie::
 
-    # The flip transform needs to be defined once, at the start of the game.
+    # Der flip-Transform muss einmal zu Spielbeginn definiert werden.
     transform flip:
         xzoom -1 yzoom -1
 
@@ -514,53 +523,53 @@ entire layer (such as "master"), using syntax like::
 
     camera at flip
 
-or::
+oder::
 
     camera:
         xalign 0.5 yalign 0.5 rotate 180
 
-To stop applying transforms to the layer, use::
+Um Transforms von dem Layer zu entfernen, verwende::
 
     camera
 
-The camera statement takes an optional layer name, between ``camera`` and
-``at`` or ``:``. ::
+Die ``camera``-Anweisung akzeptiert einen optionalen Layernamen
+zwischen ``camera`` und ``at`` bzw. ``:``::
 
     camera mylayer at flip
 
-The ``show layer`` statement is an older version of ``camera``, with some
-differences, that is still useful. ::
+Die ``show layer``-Anweisung ist eine ältere Version von ``camera`` mit
+einigen Unterschieden, aber weiterhin nützlich::
 
     show layer master:
         blur 10
 
-The differences are:
+Die Unterschiede sind:
 
-* Camera propagates transform state, while show layer resets transform state.
+- ``camera`` propagiert den Transform-Zustand, während ``show layer``
+  ihn zurücksetzt.
 
-* The transforms applied with ``show layer`` are cleared at the
-  next ``scene`` statement, while ``camera`` transforms last until
-  explicitly cleared.
+- Transforms aus ``show layer`` werden bei der nächsten
+  ``scene``-Anweisung gelöscht, während ``camera``-Transforms bis zum
+  expliziten Löschen erhalten bleiben.
 
-* ``show layer`` requires a layer name, while ``camera`` defaults to the
-  master layer.
+- ``show layer`` erfordert einen Layernamen, während ``camera``
+  standardmäßig den ``master``-Layer verwendet.
 
 
-Hide and Show Window
-====================
+Fenster verbergen und anzeigen
+==============================
 
-The ``window`` statement is used to control if a window is shown when a character
-is not speaking (for example, during transitions and pauses). The ``window show``
-statement causes the window to be shown, while the ``window hide`` statement hides
-the window.
+Die ``window``-Anweisung steuert, ob ein Fenster angezeigt wird, wenn
+kein Charakter spricht (etwa bei Übergängen und Pausen). ``window show``
+blendet das Fenster ein, ``window hide`` blendet es aus.
 
-If the optional transition is given, it's used to show and hide the window.
-If not given, it defaults to :var:`config.window_show_transition` and
-:var:`config.window_hide_transition`. Giving None as the transition prevents
-it from occurring.
+Wird der optionale Übergang angegeben, wird er zum Ein- bzw. Ausblenden
+genutzt; sonst gelten :var:`config.window_show_transition` und
+:var:`config.window_hide_transition`. ``None`` als Übergang verhindert
+den Übergang.
 
-The window itself is displayed by calling :var:`config.empty_window`. It defaults to
-having the narrator say an empty string. ::
+Das Fenster selbst wird über :var:`config.empty_window` angezeigt;
+standardmäßig lässt dies den Erzähler einen leeren String sagen::
 
     show bg washington
     show eileen happy
@@ -577,15 +586,16 @@ having the narrator say an empty string. ::
 
     window hide dissolve
 
-Image Functions
-===============
+Bildfunktionen (Image Functions)
+================================
 
 .. include:: inc/image_func
 
-See also
-========
+Siehe auch
+==========
 
-:doc:`statement_equivalents` : how to use most of the features described here in a
-python context.
+:doc:`statement_equivalents` : Wie sich die meisten hier beschriebenen
+Funktionen in einem Python-Kontext nutzen lassen.
 
-:doc:`displayables` : other objects to display, more diverse than basic images.
+:doc:`displayables` : Weitere Objekte zur Anzeige, vielfältiger als
+einfache Bilder.
