@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -34,24 +34,24 @@ import importlib.resources.abc
 from renpy.loader import TreeEntry
 
 PREFER_LOADER: bool = False
-"This can be set to True to prefer the Ren'Py loader for Python imports, for testing purposes."
+"Kann auf True gesetzt werden, um für Tests den Ren'Py-Loader für Python-Imports zu bevorzugen."
 
 if PREFER_LOADER:
     print("Using Ren'Py loader for Python imports.")
 
-# Package Resources
+# Paket-Ressourcen
 
 
 class RenpyPath(importlib.resources.abc.Traversable):
     """
-    A class that represents a traversable resource in a Ren'Py package.
+    Klasse für eine durchsuchbare Ressource in einem Ren'Py-Paket.
     """
 
     path: str
-    "The path to the resource, relative to the game directory."
+    "Pfad zur Ressource relativ zum Spielverzeichnis."
 
     tree: TreeEntry | None
-    "The tree structure of the resource, or None if it is a file."
+    "Baumstruktur der Ressource oder None, wenn es eine Datei ist."
 
     def __init__(self, path: str, tree: TreeEntry | None):
         self.path = path
@@ -93,7 +93,7 @@ class RenpyPath(importlib.resources.abc.Traversable):
 
     def open(self, mode: str = "r", *args, **kwargs) -> io.BufferedReader | io.TextIOWrapper:  # type:ignore[reportIncompatibleMethodOverride]
         """
-        Opens the resource for reading.
+        Öffnet die Ressource zum Lesen.
         """
         if not self.is_file():
             raise NotADirectoryError(f"Not a file: {self.path}")
@@ -122,7 +122,7 @@ class RenpyResourceReader(importlib.resources.abc.TraversableResources):
 
     def files(self) -> importlib.resources.abc.Traversable:
         """
-        Returns a Traversable object representing the resource.
+        Gibt ein Traversable-Objekt für die Ressource zurück.
         """
 
         if not self.path.startswith("$game/"):
@@ -138,21 +138,21 @@ class RenpyResourceReader(importlib.resources.abc.TraversableResources):
         return rv
 
 
-# Module Loading
+# Modul-Laden
 class RenpyImporter(importlib.abc.MetaPathFinder, importlib.abc.InspectLoader):
     """
-    A meta-path importer, that tries to load pure Python modules from the places
-    where Ren'Py searches for data files.
+    Meta-Path-Importer, der reine Python-Module dort lädt, wo Ren'Py
+    nach Datendateien sucht.
     """
 
     def __init__(self):
         self.prefixes: list[str] = []
-        "List of prefixes where modules can be found."
+        "Liste der Präfixe, in denen Module gesucht werden."
 
         self._finder_cache: dict[str, RenpyImporter._ModuleInfo] | None = None
         """
-        A dict from module name to module info of that module for all paths that
-        can be loaded with this importer.
+        Dict von Modulnamen auf Modul-Infos für alle Pfade, die mit diesem
+        Importer geladen werden können.
         """
 
     def add_prefix(self, prefix: str):
@@ -233,7 +233,7 @@ class RenpyImporter(importlib.abc.MetaPathFinder, importlib.abc.InspectLoader):
 
         return None
 
-    # MetaPathFinder interface
+    # MetaPathFinder-Schnittstelle
     def invalidate_caches(self):
         self._finder_cache = None
 
@@ -280,11 +280,11 @@ class RenpyImporter(importlib.abc.MetaPathFinder, importlib.abc.InspectLoader):
             if module_info.is_namespace:
                 return RenpyResourceReader(filename)
             else:
-                # For non-namespace modules, we return a reader for the package directory.
+                # Für Nicht-Namespace-Module den Reader für das Paketverzeichnis zurückgeben.
                 package_dir = filename.rpartition("/")[0]
                 return RenpyResourceReader(package_dir)
 
-    # InspectLoader interface
+    # InspectLoader-Schnittstelle
     def is_package(self, fullname: str) -> bool:
         if module_info := self._get_module_info(fullname):
             return module_info.is_package
@@ -312,7 +312,7 @@ class RenpyImporter(importlib.abc.MetaPathFinder, importlib.abc.InspectLoader):
         if module_info.is_namespace:
             return compile("", module_info.filename, "exec", dont_inherit=True)
 
-        # TODO: add bytecode handling?
+        # TODO: Bytecode-Handling ergänzen?
 
         with renpy.loader.load(module_info.filename, tl=False) as f:
             source = f.read()
@@ -342,9 +342,9 @@ def add_python_directory(path: str):
     """
     :doc: other
 
-    Adds `path` to the list of paths searched for Python modules and packages.
-    The path should be a string relative to the game directory. This must be
-    called before an import statement.
+    Fügt `path` zur Liste der Pfade hinzu, die nach Python-Modulen und
+    Paketen durchsucht werden. Der Pfad muss relativ zum Spielverzeichnis
+    angegeben werden und vor dem Import stehen.
     """
 
     for importer in sys.meta_path:
