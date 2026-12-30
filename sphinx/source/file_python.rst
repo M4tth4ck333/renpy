@@ -1,14 +1,15 @@
-File Access
-===========
+Dateizugriff (File Access)
+==========================
 
-These Python functions allow you to access asset files, which may be found
-in the game directory, RPA archives, or as Android assets.
+Diese Python-Funktionen ermöglichen den Zugriff auf Asset-Dateien, die
+sich im Spielverzeichnis, in RPA-Archiven oder als Android-Assets
+befinden können.
 
 .. include:: inc/file
 
-Rarely Used
------------
+Selten verwendet
+----------------
 
-These functions are used more rarely.
+Diese Funktionen werden seltener verwendet.
 
 .. include:: inc/file_rare
