@@ -54,7 +54,10 @@ def get_release_notes(short_version):
     return "See https://www.renpy.org/release/" + short_version
 
 
-ap = argparse.ArgumentParser()
+if "get_ipython" in globals() and get_ipython() is not None:
+    args, _ = ap.parse_known_args([])
+else:
+    args = ap.parse_args()
 
 ap.add_argument("--release", action="store_true")
 ap.add_argument("--prerelease", action="store_true")
