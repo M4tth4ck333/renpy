@@ -1,117 +1,150 @@
 :orphan:
 
-Namespaces
-==========
+Namensräume (Namespaces)
+========================
 
-Ren'Py uses namespaces to organize variables and methods. This file contains descriptions of some of the
-namespaces Ren'Py uses, primarily to help editors provide autocompletion and documentation.
+Ren'Py verwendet Namensräume (Namespaces), um Variablen und Methoden zu
+organisieren. Diese Datei enthält Beschreibungen einiger Namensräume, die
+Ren'Py nutzt – in erster Linie, um Editoren bei Autovervollständigung und
+Dokumentation zu unterstützen.
 
 .. var:: achievement
 
-    A namespace that contains functions that grant and manage :doc:`achievements <achievement>`. This also contains much of
-    the Steamworks integration.
+    Ein Namensraum mit Funktionen zum Gewähren und Verwalten von
+    :doc:`Achievements <achievement>`. Er enthält außerdem einen Großteil
+    der Steamworks-Integration.
 
 .. var:: bubble:
 
-    A namespace that contains variables that control the display of :doc:`dialogue bubbles <bubble>`.
+    Ein Namensraum mit Variablen zur Steuerung der Anzeige von
+    :doc:`Dialogblasen (Dialogue Bubbles) <bubble>`.
 
 .. var:: build:
 
-    A namespace that contains variables that control the :doc:`build process <build>`.
+    Ein Namensraum mit Variablen zur Steuerung des
+    :doc:`Build-Prozesses <build>`.
 
 .. var:: config:
 
-    A namespace that contains variables that control the :doc:`configuration <config>` of Ren'Py. These variables should
-    be set at init time (in ``init python`` blocks or with the ``define``) and should not be changed once the game
-    has started.
+    Ein Namensraum mit Variablen zur Steuerung der
+    :doc:`Konfiguration <config>` von Ren'Py. Diese Variablen sollten zur
+    Init-Zeit (in ``init python``-Blöcken oder mit ``define``) gesetzt und
+    nach dem Start des Spiels nicht mehr geändert werden.
 
 .. var:: define:
 
-    The define namespace contains functions that define new variables, such as families of transitions.
+    Der Namensraum ``define`` enthält Funktionen zum Definieren neuer
+    Variablen, etwa von Transition-Familien.
 
 .. var:: director:
 
-    The director namespace contains functions that control the :doc:`interactive director <director>`, which
-    lets you insert images and music into the game interactively.
+    Der Namensraum ``director`` enthält Funktionen zur Steuerung des
+    :doc:`interaktiven Directors <director>`, mit dem sich Bilder und Musik
+    interaktiv in das Spiel einfügen lassen.
 
 .. var:: gui
 
-    The gui namespace contains functions that control the :doc:`default GUI system <gui>`. These variables only matter
-    if you are using the default GUI system, and may not be used if you've replaced it. Define statements that
-    affect the gui namespace are re-run when the translaton changes.
+    Der Namensraum ``gui`` enthält Funktionen zur Steuerung des
+    :doc:`Standard-GUI-Systems <gui>`. Diese Variablen sind nur relevant,
+    wenn das Standard-GUI-System verwendet wird, und werden unter Umständen
+    nicht genutzt, wenn es ersetzt wurde. ``define``-Anweisungen, die den
+    Namensraum ``gui`` betreffen, werden beim Wechsel der Übersetzung erneut
+    ausgeführt.
 
 .. var:: iap
 
-    The iap namespace contains functions that control the :doc:`in-app purchase system <iap>`.
+    Der Namensraum ``iap`` enthält Funktionen zur Steuerung des
+    :doc:`In-App-Kauf-Systems <iap>`.
 
 .. var:: im
 
-    **Note: Most functions in the im namespace are deprecated.**
+    **Hinweis: Die meisten Funktionen im Namensraum ``im`` sind veraltet
+    (deprecated).**
 
-    The im namespace contains image manipulators, which load or manipulate images on the CPU. Most functions here
-    can be accomplished on the GPU using :class:`Transform`.
+    Der Namensraum ``im`` enthält Bildmanipulatoren (Image Manipulators),
+    die Bilder auf der CPU laden oder bearbeiten. Die meisten Funktionen hier
+    lassen sich auf der GPU mit :class:`Transform` umsetzen.
 
 .. var:: layeredimage
 
-    :doc:`Layered images <layeredimage>` are a way to combine multiple images into a single image, using attributes
-    and conditions to control which images are shown. The layeredimage namespace contains classes that allow you
-    to create and manipulate layered images from Python, the equivalent of the ``layeredimage`` statement.
+    :doc:`Layered Images <layeredimage>` ermöglichen es, mehrere Bilder
+    mithilfe von Attributen und Bedingungen, die steuern, welche Bilder
+    angezeigt werden, zu einem einzigen Bild zu kombinieren. Der Namensraum
+    ``layeredimage`` enthält Klassen, mit denen sich Layered Images aus
+    Python heraus erstellen und manipulieren lassen – als Äquivalent zur
+    ``layeredimage``-Anweisung.
 
 .. var:: persistent
 
-    The persistent namespace contains :doc:`persistent` data. Fields on this object start as None, and retain
-    their values between runs of the game, even when not loading a save slot.
+    Der Namensraum ``persistent`` enthält :doc:`persistente Daten <persistent>`.
+    Felder auf diesem Objekt beginnen als ``None`` und behalten ihre Werte
+    zwischen Spielstarts bei – selbst ohne Laden eines Spielstands.
 
-    The values of fields on the persistent object should be of Python-supplied types, like booleans, numbers,
-    strings, lists, tuples, dicts, and sets. Classes you define should not be assigned to the persistent object.
+    Die Werte der Felder auf dem ``persistent``-Objekt sollten von
+    Python-Standardtypen sein, etwa Booleans, Zahlen, Zeichenketten, Listen,
+    Tupeln, Dicts und Sets. Selbst definierte Klassen sollten dem
+    ``persistent``-Objekt nicht zugewiesen werden.
 
 .. var:: preferences
 
-    The :doc:`preferences` namespace contains variables that contain preferences. While these can be read and set,
-    the most common use is with the ``default`` statement, using syntax like::
+    Der Namensraum :doc:`preferences` enthält Variablen mit Einstellungen.
+    Sie können zwar gelesen und gesetzt werden, am häufigsten werden sie
+    jedoch mit der ``default``-Anweisung verwendet, etwa mit der Syntax::
 
         default preferences.fullscreen = True
 
 .. var:: preferences.volume
 
-    The :doc:`preferences` namespace contains variables that set the default volumes for each mixer. These should
-    be set using the ``default`` statement, like::
+    Der Namensraum :doc:`preferences` enthält Variablen, die die
+    Standardlautstärke für jeden Mixer festlegen. Sie sollten mit der
+    ``default``-Anweisung gesetzt werden, etwa so::
 
         default preferences.volume.music = 0.5
 
 .. var:: renpy
 
-    The renpy namespace contains function and classes that are part of the Ren'Py engine itself. These can be the
-    equivalent of Ren'Py language statements, or can introduce functionality that does not merit a dedicated statement.
+    Der Namensraum ``renpy`` enthält Funktionen und Klassen, die Teil der
+    Ren'Py-Engine selbst sind. Sie können das Äquivalent von
+    Ren'Py-Sprachanweisungen sein oder Funktionen bereitstellen, für die
+    keine eigene Anweisung sinnvoll ist.
 
 .. var:: renpy.audio.filter
 
-    The renpy.audio.filter namespace contains classes and functions that create :doc:`audio filters <audio_filters>`.
+    Der Namensraum ``renpy.audio.filter`` enthält Klassen und Funktionen zum
+    Erstellen von :doc:`Audiofiltern <audio_filters>`.
 
 .. var:: renpy.music
 
-    The renpy.audio.music namespace contains functions that control the :doc:`audio system <audio>`. These functions
-    work with the music channel by default.
+    Der Namensraum ``renpy.audio.music`` enthält Funktionen zur Steuerung
+    des :doc:`Audiosystems <audio>`. Standardmäßig arbeiten diese Funktionen
+    mit dem ``music``-Kanal.
 
 .. var:: renpy.sound
 
-    The renpy.audio.sound namespace contains functions that control the :doc:`audio system <audio>`. These functions
-    work with the sound channel by default. Most functions are documented under their renpy.music equivalents.
+    Der Namensraum ``renpy.audio.sound`` enthält Funktionen zur Steuerung
+    des :doc:`Audiosystems <audio>`. Standardmäßig arbeiten diese Funktionen
+    mit dem ``sound``-Kanal. Die meisten Funktionen sind unter ihren
+    ``renpy.music``-Äquivalenten dokumentiert.
 
 .. var:: style
 
-    The style namespace contains styles and functions that manipulate styles. Styles are used to control the appearance
-    of text, images, and other elements in Ren'Py. Using the ``style`` statement is preferred to using the style
-    namespace directly.
+    Der Namensraum ``style`` enthält Styles und Funktionen zur Manipulation
+    von Styles. Styles werden verwendet, um das Erscheinungsbild von Text,
+    Bildern und anderen Elementen in Ren'Py zu steuern. Die Verwendung der
+    ``style``-Anweisung wird der direkten Nutzung des ``style``-Namensraums
+    vorgezogen.
 
 .. var:: ui
 
-    **Note: Most functions in the ui namespace are deprecated.**
+    **Hinweis: Die meisten Funktionen im Namensraum ``ui`` sind veraltet
+    (deprecated).**
 
-    The ui namespace contains older functions and classes used to display user interface elements. With the exception
-    of ui.adjustment, ui.interact, ui.callsinnewcontext, and ui.invokesinnewcontext, these functions are
-    obsolete.
+    Der Namensraum ``ui`` enthält ältere Funktionen und Klassen zur Anzeige
+    von Benutzeroberflächenelementen. Mit Ausnahme von ``ui.adjustment``,
+    ``ui.interact``, ``ui.callsinnewcontext`` und
+    ``ui.invokesinnewcontext`` sind diese Funktionen obsolet.
 
 .. var:: updater
 
-    The updater namespace contains functions, classes, and variables that control the :doc:`HTTP/HTTPS <updater>`.
+    Der Namensraum ``updater`` enthält Funktionen, Klassen und Variablen zur
+    Steuerung von :doc:`HTTP/HTTPS-Updates <updater>`.
