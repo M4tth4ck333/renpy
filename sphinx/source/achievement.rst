@@ -1,48 +1,51 @@
 .. _achievement:
 
-Achievements
-============
+Errungenschaften (Achievements)
+===============================
 
-The Achievement module allows the developer to grant achievements to the
-player, to clear achievements, and to determine if an achievement has been
-granted. It also allows the recording of progress towards an achievement.
+Das Achievement-Modul ermöglicht es Entwicklern, dem Spieler Errungenschaften
+zu verleihen, Errungenschaften zurückzusetzen und zu überprüfen, ob eine
+Errungenschaft bereits freigeschaltet wurde. Zudem erlaubt es das Erfassen
+des Fortschritts in Richtung einer Errungenschaft.
 
-By default, the achievement stores information in the persistent file. If
-Steam support is available and enabled, achievement information is
-automatically synchronized with Steam.
+Standardmäßig speichert das Modul diese Informationen in der persistenten
+Datei (persistent file). Wenn die Steam-Unterstützung verfügbar und aktiviert
+ist, werden die Errungenschaften automatisch mit Steam synchronisiert.
 
-Steam support must be added to Ren'Py, to ensure that it is only distributed
-by creators that have been accepted to the Steam partner program. To install
-it, choose "preferences", "Install libraries", "Install Steam Support".
+Die Steam-Unterstützung muss manuell zu Ren'Py hinzugefügt werden, um
+sicherzustellen, dass sie nur von Entwicklern verbreitet wird, die in das
+Steam-Partnerprogramm aufgenommen wurden. Zur Installation wähle
+"preferences", "Install libraries", "Install Steam Support".
 
 
 .. include:: inc/achievement
 
 
-Variables that control achievements are:
+Variablen zur Steuerung von Errungenschaften sind:
 
 .. var:: achievement.steam_position = None
 
-    If not None, this sets the position of the steam notification popup.
-    This must be a string, one of "top left", "top right", "bottom left",
-    or "bottom right".
+    Wenn nicht None, legt dies die Position des Steam-Benachrichtigungs-Popups fest.
+    Dies muss ein String sein, einer der Werte "top left", "top right", "bottom left"
+    oder "bottom right".
 
 .. var:: config.steam_appid = None
 
-    If not None, this should be the Steam appid. Ren'Py will automatically
-    set this appid when it starts. This needs to be set using the define
-    statement::
+    Wenn nicht None, sollte dies die Steam-AppID sein. Ren'Py setzt diese
+    AppID beim Start automatisch. Sie muss mithilfe der define-Anweisung
+    festgelegt werden::
 
         define config.steam_appid = 12345
 
 .. var:: config.automatic_steam_timeline = True
 
-    If true, when run under Steam, the game will automatically update the Steam Timeline.
+    Wenn True und das Spiel unter Steam läuft, aktualisiert Ren'Py automatisch
+    die Steam Timeline.
 
-    This currently consists of:
+    Dies besteht derzeit aus:
 
-    * Updating the game phase to match :var:`save_name`, if that variable is set.
-    * Updating the game mode to reflect when the player is inside a menu.
+- Aktualisieren der Spielphase passend zu :var:`save_name`, falls diese Variable gesetzt ist.
+- Aktualisieren des Spielmodus, um anzuzeigen, wenn sich der Spieler in einem Menü befindet.
 
 
 Steamworks API
@@ -50,18 +53,20 @@ Steamworks API
 
 .. include:: third-party
 
-When Steam is available, a ctypes-based binding to the Steamworks API is
-available as ``achievement.steamapi``. The binding is an instance of the
-steamapi module, as found `here <https://github.com/renpy/renpy-build/blob/master/steamapi/steamapi.py>`_,
-and represents a machine translation of the C++ Steamworks API to Python.
+Wenn Steam verfügbar ist, steht unter ``achievement.steamapi`` ein auf ctypes
+basierendes Binding zur Steamworks-API zur Verfügung. Das Binding ist eine
+Instanz des steamapi-Moduls, zu finden `hier <https://github.com/renpy/renpy-build/blob/master/steamapi/steamapi.py>`_,
+und stellt eine maschinelle Übersetzung der C++-Steamworks-API nach Python dar.
 
-In addition, a large number of functions are available in the achievement.steam object, if and only
-if the Steamworks API is available.
+Zusätzlich steht eine große Anzahl von Funktionen im Objekt achievement.steam
+zur Verfügung – jedoch ausschließlich dann, wenn die Steamworks-API verfügbar ist.
 
 .. var:: achievement.steam
 
-    If Steam initialized successfully, this is a namespace with high-level Steam methods. If Steam did not
-    initialize, this is None. Always check that this is not None before calling a method.
+    Wenn Steam erfolgreich initialisiert wurde, ist dies ein Namensraum mit
+    High-Level-Steam-Methoden. Wenn Steam nicht initialisiert wurde, ist dieser
+    Wert None. Prüfe immer, ob dieser Wert nicht None ist, bevor du eine Methode
+    aufrufst.
 
 Steam Apps
 ^^^^^^^^^^
