@@ -1,23 +1,21 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
 from typing import Callable, Literal
 
@@ -38,13 +36,13 @@ from renpy.compat.pickle import loads
 from renpy.webloader import DownloadNeeded
 
 
-# Physical Paths
+# Physische Pfade
 def get_path(fn):
     """
-    Returns the path to `fn` relative to the gamedir. If any of the directories
-    leading to `fn` do not exist, tries to create them.
+    Gibt den Pfad zu `fn` relativ zum `gamedir` zurück. Falls übergeordnete
+    Verzeichnisse nicht existieren, wird versucht, sie anzulegen.
 
-    This always returns a path, but the path may or may not be writable.
+    Liefert immer einen Pfad, der aber nicht zwingend schreibbar ist.
     """
 
     fn = os.path.join(renpy.config.gamedir, fn)
@@ -59,7 +57,7 @@ def get_path(fn):
     return fn
 
 
-# Asset Loading
+# Asset-Laden
 
 apks = []
 game_apks = []
@@ -68,8 +66,8 @@ split_apks = []
 
 def find_apks() -> None:
     """
-    Finds APKs to load data from, and adds them to apks, game_apks, and
-    split_apks.
+    Sucht nach APKs zum Laden von Daten und ergänzt `apks`, `game_apks`
+    sowie `split_apks`.
     """
 
     if apks:
@@ -84,7 +82,7 @@ def find_apks() -> None:
     ]
 
     if renpy.config.renpy_base == renpy.config.basedir:
-        # Read the game data from the APKs.
+        # Spieldaten aus den APKs lesen.
 
         apks.append(android.apk.APK(prefix="assets/x-game/"))
         game_apks.append(apks[-1])
@@ -99,11 +97,11 @@ def find_apks() -> None:
         split_apks.append(apks[-1])
 
 
-# Files on disk should be checked before archives. Otherwise, among
-# other things, using a new version of bytecode.rpyb will break.
+# Dateien auf der Festplatte sollen vor Archiven geprüft werden, damit z. B.
+# ein aktuelles bytecode.rpyb nicht ausgehebelt wird.
 archives = []
 
-# A map from lower-case filename to regular-case filename.
+# Zuordnung von Kleinbuchstaben-Dateinamen auf den Originalnamen.
 lower_map: dict[str, str] = {}
 
 
@@ -130,13 +128,13 @@ class ArchiveHandlers:
         return self.peek[ext], self.exts[ext]
 
 
-# A list containing archive handlers.
+# Liste registrierter Archiv-Handler.
 archive_handlers = ArchiveHandlers()
 
 
 class RPAv3ArchiveHandler(object):
     """
-    Archive handler handling RPAv3 archives.
+    Archiv-Handler für RPAv3-Archive.
     """
 
     archive_extension = ".rpa"
@@ -157,7 +155,7 @@ class RPAv3ArchiveHandler(object):
         infile.seek(offset)
         index = loads(zlib.decompress(infile.read()))
 
-        # Deobfuscate the index.
+        # Index deobfuskieren.
         for k in index.keys():
             if len(index[k][0]) == 2:
                 index[k] = [(offset ^ key, dlen ^ key) for offset, dlen in index[k]]
@@ -183,7 +181,7 @@ archive_handlers.append(RPAv3ArchiveHandler)
 
 class RPAv2ArchiveHandler(object):
     """
-    Archive handler handling RPAv2 archives.
+    Archiv-Handler für RPAv2-Archive.
     """
 
     archive_extension = ".rpa"
@@ -211,7 +209,7 @@ archive_handlers.append(RPAv2ArchiveHandler)
 
 class RPAv1ArchiveHandler(object):
     """
-    Archive handler handling RPAv1 archives.
+    Archiv-Handler für RPAv1-Archive.
     """
 
     archive_extension = ".rpa"
@@ -234,7 +232,7 @@ archive_handlers.append(RPAv1ArchiveHandler)
 
 def index_files():
     """
-    Bootstraps the various file indexes.
+    Initialisiert die verschiedenen Datei-Indizes.
     """
 
     arc_files.clear()
@@ -254,7 +252,7 @@ def index_files():
 
 def index_archives():
     """
-    Loads in the indexes for the archive files.
+    Lädt die Indizes aller erkannten Archivdateien.
     """
 
     arc_files.sort(reverse=True)
@@ -281,7 +279,7 @@ def index_archives():
 
 def walkdir(path, elide=None):
     if elide is None:
-        # Only existence check the top level for speed.
+        # Aus Performancegründen nur die oberste Ebene auf Existenz prüfen.
         if not os.path.exists(path) and not renpy.config.developer:
             return
 
@@ -298,36 +296,35 @@ def walkdir(path, elide=None):
             yield de.path[elide:].replace("\\", "/")
 
 
-# A list of files that are recognised as archives.
+# Liste der als Archive erkannten Dateien.
 arc_files = []
 
-# A list of files that are in the common directory.
+# Liste der Dateien im common-Verzeichnis.
 common_files: list[tuple[str, str]] = []
 
-# A list of files that make up the game.
+# Liste der Spieldateien.
 game_files: list[tuple[str, str]] = []
 
-# A map from filename to if the file is loadable.
+# Cache, ob eine Datei ladbar ist.
 loadable_cache = {}
 
-# A map from filename to if the file is downloadable.
+# Cache/Metadaten für herunterladbare Remote-Dateien.
 remote_files = {}
 
 
-# A list of callbacks to fill out the lists above.
+# Callbacks zum Befüllen der obigen Listen.
 scandirfiles_callbacks = []
 
 
 type TreeEntry = dict[str, "TreeEntry"] | Literal[True]
 tree: TreeEntry = {}
-"""This is a tree of files and directories, used to allow resource traversal. directories are represented as
-   dicts, and files as True."""
+"""Baumstruktur aus Dateien und Verzeichnissen für die Traversierung; Verzeichnisse sind Dicts, Dateien True."""
 
 
 def scandirfiles():
     """
-    Scans directories, archives, and apks and fills out game_files and
-    common_files.
+    Scannt Verzeichnisse, Archive und APKs und füllt `game_files` sowie
+    `common_files`.
     """
 
     seen = set()
@@ -348,7 +345,7 @@ def scandirfiles():
         seen.add(fn)
         loadable_cache[unicodedata.normalize("NFC", fn.lower())] = True
 
-        # Build the tree used to traverse files.
+        # Dateibaum für Ressourcen-Traversierung aufbauen.
 
         parts = fn.split("/")
         rest = parts[-1]
@@ -372,7 +369,7 @@ def scandirfiles():
 
 def scandirfiles_from_apk(add, seen):
     """
-    Scans apks and fills out game_files and common_files.
+    Scannt APKs und füllt `game_files` sowie `common_files`.
     """
 
     for apk in apks:
@@ -382,8 +379,7 @@ def scandirfiles_from_apk(add, seen):
             files = game_files
 
         for f in apk.list():
-            # Strip off the "x-" in front of each filename, which is there
-            # to ensure that aapt actually includes every file.
+            # Führendes „x-“ entfernen, mit dem aapt Dateien einschließt.
             if apk not in split_apks:
                 f = "/".join(i[2:] for i in f.split("/"))
 
@@ -396,10 +392,10 @@ if renpy.android:
 
 def scandirfiles_from_remote_file(add, seen):
     """
-    Fills out game_files from renpyweb_remote_files.txt.
+    Füllt `game_files` aus `renpyweb_remote_files.txt`.
     """
 
-    # HTML5 remote files
+    # HTML5-Remote-Dateien
     index_filename = os.path.join(renpy.config.gamedir, "renpyweb_remote_files.txt")
     if os.path.exists(index_filename):
         files = game_files
@@ -407,7 +403,7 @@ def scandirfiles_from_remote_file(add, seen):
             while True:
                 f = remote_index.readline()
                 metadata = remote_index.readline()
-                if f == "" or metadata == "":  # end of file
+                if f == "" or metadata == "":  # Dateiende
                     break
 
                 f = f.rstrip("\r\n")
@@ -426,7 +422,7 @@ if renpy.emscripten or os.environ.get("RENPY_SIMULATE_DOWNLOAD", False):
 
 def scandirfiles_from_filesystem(add, seen):
     """
-    Scans directories and fills out arc_files, game_files, and common_files.
+    Scannt Verzeichnisse und füllt `arc_files`, `game_files` sowie `common_files`.
     """
 
     exts = archive_handlers.exts
@@ -440,7 +436,7 @@ def scandirfiles_from_filesystem(add, seen):
         i = os.path.join(renpy.config.basedir, i)
 
         for j in walkdir(i):
-            # Use rpartition as much faster than pathlib and splitext.
+            # rpartition ist deutlich schneller als pathlib und splitext.
             stem, _, ext = j.rpartition(".")
             ext = "." + ext
 
@@ -455,7 +451,7 @@ scandirfiles_callbacks.append(scandirfiles_from_filesystem)
 
 def scandirfiles_from_archives(add, seen):
     """
-    Scans archives and fills out game_files.
+    Scannt Archive und füllt `game_files`.
     """
 
     if arc_files and not archives:
@@ -473,8 +469,8 @@ scandirfiles_callbacks.append(scandirfiles_from_archives)
 
 def listdirfiles(common=True, game=True):
     """
-    Returns a list of directory, file tuples known to the system. If
-    the file is in an archive, the directory is None.
+    Gibt eine Liste von `(Verzeichnis, Datei)`-Tupeln zurück. Bei Dateien aus
+    Archiven ist das Verzeichnis `None`.
     """
 
     if (not game_files) and (not common_files):
@@ -493,13 +489,13 @@ def listdirfiles(common=True, game=True):
 open_file: Callable[[str | os.PathLike, Literal["rb", "wb"]], io.RawIOBase] = IOPath
 
 
-# A list of callbacks to open an open python file object of the given type.
+# Callbacks zum Öffnen eines Python-Dateiobjekts.
 file_open_callbacks = []
 
 
 def load_core(name):
     """
-    Returns an open python file object of the given type.
+    Gibt ein geöffnetes Python-Dateiobjekt für `name` zurück.
     """
 
     name = lower_map.get(unicodedata.normalize("NFC", name.lower()), name)
@@ -517,7 +513,7 @@ def load_core(name):
 
 def load_from_file_open_callback(name):
     """
-    Returns an open python file object of the given type from the file open callback.
+    Öffnet die Datei über `config.file_open_callback`, falls gesetzt.
     """
 
     if renpy.config.file_open_callback:
@@ -531,7 +527,7 @@ file_open_callbacks.append(load_from_file_open_callback)
 
 def load_from_filesystem(name):
     """
-    Returns an open python file object of the given type from the filesystem.
+    Öffnet die Datei direkt aus dem Dateisystem.
     """
 
     if not renpy.config.force_archives:
@@ -549,21 +545,21 @@ file_open_callbacks.append(load_from_filesystem)
 
 def load_from_archive(name):
     """
-    Returns an open python file object of the given type from an archive file.
+    Öffnet die Datei aus einem Archiv.
     """
 
     for afn, index in archives:
         if name not in index:
             continue
 
-        # Direct path.
+        # Direkter Pfad.
         if len(index[name]) == 1 and len(index[name][0]) == 2:
             offset, dlen = index[name][0]
 
             stream = IOSubFile(afn, base=offset, length=dlen, name=name)
             return io.BufferedReader(stream)
 
-        # Compatibility path.
+        # Kompatibilitätspfad für zerstückelte Einträge.
         parts: list[bytes] = []
         with open(afn, "rb") as f:
             for t in index[name]:
@@ -584,7 +580,7 @@ file_open_callbacks.append(load_from_archive)
 
 def load_from_apk(name):
     """
-    Returns an open python file object of the given type from the apk.
+    Öffnet die Datei aus einem APK.
     """
 
     for apk in apks:
@@ -606,7 +602,7 @@ if renpy.android:
 
 def load_from_remote_file(name):
     """
-    Defer loading a file if it has not been downloaded yet but exists on the remote server.
+    Verzögert das Laden einer Remote-Datei, bis sie heruntergeladen wurde.
     """
 
     if name in remote_files:
@@ -621,23 +617,22 @@ if renpy.emscripten or os.environ.get("RENPY_SIMULATE_DOWNLOAD", False):
 
 def check_name(name):
     """
-    Checks the name to see if it violates any of Ren'Py's rules.
+    Prüft, ob `name` gegen die Pfadregeln von Ren'Py verstößt.
     """
 
     if renpy.config.reject_backslash and "\\" in name:
-        raise Exception("Backslash in filename, use '/' instead: %r" % name)
+        raise Exception("Backslash im Dateinamen; nutze stattdessen '/': %r" % name)
 
     if renpy.config.reject_relative:
         split = name.split("/")
 
         if ("." in split) or (".." in split):
-            raise Exception("Filenames may not contain relative directories like '.' and '..': %r" % name)
+            raise Exception("Dateinamen dürfen keine relativen Verzeichnisse wie '.' und '..' enthalten: %r" % name)
 
 
 def get_translate_path(name):
     """
-    Returns the translated path mapped from `name`, or None if `name` is not
-    covered by a translation path mapping.
+    Gibt den übersetzten Pfad zu `name` zurück oder `None`, falls kein Mapping greift.
     """
 
     paths = getattr(renpy.game.preferences, "resource_path_translations", {})
@@ -674,9 +669,7 @@ def get_translate_path(name):
 
 def get_special_directories(directory):
     """
-    Returns the directories to search for a file loaded with the special directory name `directory`. These are the
-    directories in config.special_directory_map, followed by those in config.audio_directories or
-    config.image_directories, if one applies and config.add_to_special_directories is True.
+    Liefert die Suchverzeichnisse für einen Spezialnamen wie `audio` oder `images`.
     """
 
     rv = list(renpy.config.special_directory_map.get(directory, [directory]))
@@ -702,7 +695,7 @@ def get_special_directories(directory):
 
 def get_prefixes(tl=True, directory=None):
     """
-    Returns a list of prefixes to search for files.
+    Gibt eine Liste von Präfixen zurück, in denen nach Dateien gesucht wird.
     """
 
     rv = []
@@ -732,10 +725,10 @@ def load(name, directory=None, tl=True):
     if renpy.display.predict.predicting:
         if threading.current_thread().name == "MainThread":
             if not (renpy.emscripten or os.environ.get("RENPY_SIMULATE_DOWNLOAD", False)):
-                raise Exception("Refusing to open {} while predicting.".format(name))
+                raise Exception("Öffnen von {} während der Vorhersage (predict) verweigert.".format(name))
 
     if renpy.config.reject_backslash and "\\" in name:
-        raise Exception("Backslash in filename, use '/' instead: %r" % name)
+        raise Exception("Backslash im Dateinamen; nutze stattdessen '/': %r" % name)
 
     while "//" in name:
         name = name.replace("//", "/")
@@ -756,12 +749,12 @@ def load(name, directory=None, tl=True):
         if rv is not None:
             return rv
 
-    raise FileNotFoundError("Couldn't find file '%s'." % name)
+    raise FileNotFoundError("Datei '%s' konnte nicht gefunden werden." % name)
 
 
 def loadable_core(name):
     """
-    Returns True if the name is loadable with load, False if it is not.
+    Gibt True zurück, wenn `name` mit `load` ladbar ist, sonst False.
     """
 
     name = lower_map.get(unicodedata.normalize("NFC", name.lower()), name)
@@ -823,8 +816,8 @@ def loadable(name, tl=True, directory=None):
 
 def transpath(path: str) -> str | None:
     """
-    Translates `path` to a name that exists in one of the searched directories,
-    or to None if it does not exist.
+    Übersetzt `path` in einen existierenden Pfad in den Suchverzeichnissen
+    oder gibt `None` zurück.
     """
 
     path = path.lstrip("/")
@@ -839,15 +832,15 @@ def transpath(path: str) -> str | None:
 
 def transfn(name: bytes | str) -> str:
     """
-    Tries to translate the name to a file that exists in one of the
-    searched directories.
+    Versucht, `name` in eine existierende Datei in den Suchverzeichnissen
+    aufzulösen.
     """
 
     if isinstance(name, bytes):
         name = name.decode("utf-8")
 
     if renpy.config.reject_backslash and "\\" in name:
-        raise Exception("Backslash in filename, use '/' instead: %r" % name)
+        raise Exception("Backslash im Dateinamen; nutze stattdessen '/': %r" % name)
 
     path = transpath(name)
 
@@ -855,7 +848,7 @@ def transfn(name: bytes | str) -> str:
         add_auto(path)
         return path
 
-    raise Exception("Couldn't find file '%s'." % name)
+    raise Exception("Datei '%s' konnte nicht gefunden werden." % name)
 
 
 hash_cache = {}
@@ -863,8 +856,7 @@ hash_cache = {}
 
 def get_hash(name):  # type: (str) -> int
     """
-    Returns the time the file m was last modified, or 0 if it
-    doesn't exist or is archived.
+    Liefert den Adler-32-Hash des Dateiinhalts oder 0 bei Fehler/Archiv.
     """
 
     rv = hash_cache.get(name, None)
@@ -895,28 +887,28 @@ def get_hash(name):  # type: (str) -> int
 # Auto-Reload
 
 
-# A list of files for which autoreload is needed.
+# Dateien, für die ein Neuladen nötig ist.
 needs_autoreload = set()
 
-# A map from filename to mtime, or None if the file doesn't exist.
+# Zuordnung von Dateinamen auf mtime (oder None, falls nicht vorhanden).
 auto_mtimes = {}
 
-# The thread used for autoreload.
+# Thread für das Auto-Reload.
 auto_thread = None
 
-# True if auto_thread should run. False if it should quit.
+# True, wenn `auto_thread` laufen soll; False zum Beenden.
 auto_quit_flag = True
 
-# The lock used by auto_thread.
+# Lock für den Auto-Reload-Thread.
 auto_lock = threading.Condition()
 
-# Used to indicate that this file is blacklisted.
+# Markierung für auf der Blacklist stehende Dateien.
 auto_blacklisted = renpy.object.Sentinel("auto_blacklisted")
 
 
 def auto_mtime(fn):
     """
-    Gets the mtime of fn, or None if the file does not exist.
+    Ermittelt die mtime von `fn` oder `None`.
     """
 
     try:
@@ -927,8 +919,7 @@ def auto_mtime(fn):
 
 def add_auto(fn, force=False):
     """
-    Adds fn as a file we watch for changes. If it's mtime changes or the file
-    stops existing, we trigger a reload.
+    Registriert `fn` zur Überwachung auf Änderungen.
     """
 
     if not renpy.autoreload:
@@ -959,7 +950,7 @@ max_mtime = 0
 
 def auto_thread_function():
     """
-    This thread sets need_autoreload when necessary.
+    Thread-Funktion, die `needs_autoreload` bei Änderungen aktualisiert.
     """
 
     global max_mtime
@@ -990,7 +981,7 @@ def auto_thread_function():
 
 def check_git_index_lock():
     """
-    Checks to see if the git index lock is present.
+    Prüft, ob eine Git-Index-Lock-Datei (`.git/index.lock`) vorliegt.
     """
 
     to_check = set(os.path.dirname(i) for i in needs_autoreload)
@@ -1010,13 +1001,13 @@ def check_git_index_lock():
     return False
 
 
-# Are we actively reloading?
+# Flag, ob gerade neu geladen wird.
 reloading = False
 
 
 def check_autoreload():
     """
-    Checks to see if autoreload is required.
+    Prüft, ob ein Auto-Reload ausgelöst werden soll.
     """
 
     global reloading
@@ -1024,7 +1015,7 @@ def check_autoreload():
     if reloading:
         return
 
-    # Defer loading while the git index lock is present.
+    # Neuladen verzögern, solange die Git-Index-Lock-Datei existiert.
     if needs_autoreload and check_git_index_lock():
         return
 
@@ -1054,7 +1045,7 @@ def check_autoreload():
 
 def auto_init():
     """
-    Starts the autoreload thread.
+    Startet den Auto-Reload-Thread.
     """
 
     global auto_thread
@@ -1076,7 +1067,7 @@ def auto_init():
 
 def auto_quit():
     """
-    Terminates the autoreload thread.
+    Beendet den Auto-Reload-Thread.
     """
     global auto_quit_flag
 
