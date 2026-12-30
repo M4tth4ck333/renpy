@@ -1,50 +1,80 @@
-Raspberry Pi
-============
+Raspberry Pi und andere SBCs (Raspberry Pi and Other SBCs)
+==========================================================
 
-Ren'Py has limited support for running on the Raspberry Pi. It's been
-demonstrated to run on the Raspberry Pi 3B, but may run on other models.
+Ren'Py bietet eingeschränkte Unterstützung für die Ausführung auf dem
+Raspberry Pi sowie auf anderen Single-Board-Computern (SBCs). Der Betrieb
+wurde unter anderem auf dem Raspberry Pi 3B gezeigt, kann aber auch auf
+anderen Modellen – etwa neueren Raspberry-Pi-Generationen oder vergleichbaren
+ARM-/RISC-V-SBCs – funktionieren.
 
-It's important to realize that the Raspberry Pi is a very limited system,
-even compared to iOS and Android smartphones. As a result, not every Ren'Py
-game will run well – or at all – on a Raspberry Pi. What's more, it's possible
-to crash Ren'Py by allowing a game to use more RAM than the system has available
-to it.
+Wichtig ist, dass der Raspberry Pi und viele andere SBCs selbst im Vergleich
+zu iOS- und Android-Smartphones stark ressourcenbeschränkt sind. Daher läuft
+nicht jedes Ren'Py-Spiel gut – oder überhaupt – auf einem SBC. Zudem kann
+Ren'Py abstürzen, wenn ein Spiel mehr RAM anfordert, als dem System zur
+Verfügung steht.
 
-When the Raspberry Pi is configured correctly, Ren'Py should run using the
-device's hardware OpenGL ES. This means that it has the same limitations as
-the Android and iOS platforms, with respect to :propref:`focus_mask` not working.
+Ist der SBC korrekt konfiguriert, sollte Ren'Py über die hardwareseitige
+OpenGL-ES-Unterstützung des Geräts laufen. Dadurch gelten dieselben
+Einschränkungen wie auf Android und iOS, insbesondere dass
+:propref:`focus_mask` nicht funktioniert.
 
 
-Configuring the Raspberry Pi
-----------------------------
+Konfiguration von Raspberry Pi und SBCs
+---------------------------------------
 
-Before Ren'Py is used, the Raspberry Pi should be reconfigured, using the
-raspi-config tool. These settings are under advanced options.
+Vor dem Start von Ren'Py sollte der Raspberry Pi über ``raspi-config``
+angepasst werden (die genannten Optionen liegen je nach Firmware-Stand unter
+den erweiterten bzw. Anzeige-Optionen):
 
-* Memory Split: 256 MB
-* Resolution: 1280x720 or smaller
-* GL Driver: GL (Fake KMS)
+- Memory Split: ``256 MB``
+- Auflösung (Resolution): ``1280x720`` oder kleiner
+- GL Driver: ``GL (Fake KMS)`` (auf aktuellen Kerneln/Images ggf. KMS bzw.
+  der Standard-Mesa-Treiber des jeweiligen Boards)
 
-After changing the settings, reboot the Raspberry Pi.
+Nach dem Ändern der Einstellungen den SBC neu starten.
 
-Configuring Ren'Py
-------------------
+Auf SBCs ohne ``raspi-config`` (etwa anderen ARM- oder RISC-V-Boards unter
+Linux) gelten dieselben Zielwerte sinngemäß:
 
-Running on a Raspberry Pi requires the Arm Linux SDK. This version of
-Ren'Py includes support for all other platforms, and can be downloaded
-from the downloads pages for Ren'Py 7.5 and later.
+- Ausreichend Grafikspeicher bzw. CMA/DRM-Buffer bereitstellen (z. B. über
+  Device-Tree-/Kernel-Parameter),
+- Ausgabeauflösung auf ``1280x720`` oder darunter begrenzen,
+- funktionierende Mesa-/OpenGL-ES-Treiber (z. B. Panfrost, Lima, Freedreno
+  oder VC4/V3D) sicherstellen.
 
-Once you have the ARM-Linux SDK, untar it, and change in to the newly-created
-directory.
 
-Running a Game
---------------
+Ren'Py konfigurieren
+--------------------
 
-As the Raspberry Pi is a resource-limited platform, we recommend avoiding
-the Ren'Py launcher. Instead, we suggest using renpy.sh directly to launch
-the project, using a command like::
+Für den Betrieb auf einem Raspberry Pi wird das ARM-Linux-SDK benötigt.
+Diese Ren'Py-Variante enthält Unterstützung für alle übrigen Plattformen und
+kann ab Ren'Py 7.5 über die Download-Seiten bezogen werden.
+
+Nach dem Herunterladen das ARM-Linux-SDK entpacken und in das neu
+erstellte Verzeichnis wechseln.
+
+Auf anderen SBCs hängt die Lauffähigkeit von Architektur und
+C-Bibliothek ab:
+
+- **ARM64 / AArch64-SBCs:** Das ARM-Linux-SDK nutzen, sofern die
+  Laufzeitumgebung 32-Bit-/64-Bit-Kompatibilität bereitstellt; auf
+  abweichenden Distributionen können fehlende Shared Libraries oder
+  SDL-/EGL-Abhängigkeiten auftreten.
+- **32-Bit-ARMv7-SBCs:** Nur einsetzen, wenn das jeweilige SDK-Build für
+  ``armhf``/ARMv7 ausgelegt ist.
+- **RISC-V- oder Nicht-Linux-SBCs:** Offizielle Ren'Py-Binaries decken
+  diese Zielarchitekturen in der Regel nicht nativ ab; dort sind eigene
+  Builds oder alternative Laufzeitpfade erforderlich.
+
+
+Ein Spiel starten
+-----------------
+
+Da der Raspberry Pi – und vergleichbare SBCs – nur begrenzte Ressourcen
+besitzt, empfiehlt es sich, auf den Ren'Py-Launcher zu verzichten. Starte
+das Projekt stattdessen direkt über ``renpy.sh``::
 
     ./renpy.sh /path/to/project
 
-This same approach can be used to play Ren'Py games that do not directly
-support the Raspberry Pi.
+Derselbe Ansatz lässt sich verwenden, um Ren'Py-Spiele auszuführen, die den
+Raspberry Pi oder den jeweiligen SBC nicht direkt unterstützen.
