@@ -26,6 +26,7 @@
 
 from __future__ import print_function, absolute_import
 
+from contextlib import contextmanager
 import os
 import sys
 import warnings
@@ -114,8 +115,10 @@ def path_to_saves(gamedir, save_directory=None):  # type: (str, str|None) -> str
     def test_writable(d):
         try:
             fn = os.path.join(d, "test.txt")
-            open(fn, "w").close()
-            open(fn, "r").close()
+            with open(fn, "w"):
+                pass
+            with open(fn, "r"):
+                pass
             os.unlink(fn)
             return True
         except Exception:
@@ -281,27 +284,40 @@ def predefined_searchpath(commondir):
 android = "ANDROID_PRIVATE" in os.environ
 
 
+@contextmanager
+def sys_path_entry(path):
+    """Temporarily appends `path` to `sys.path` and removes it on exit if newly added."""
+    added = False
+    if path not in sys.path:
+        sys.path.append(path)
+        added = True
+    try:
+        yield
+    finally:
+        if added and path in sys.path:
+            sys.path.remove(path)
+
+
 def main():
 
     renpy_base = path_to_renpy_base()
 
-    sys.path.append(renpy_base)
+    with sys_path_entry(renpy_base):
+        # Ignore warnings.
+        warnings.simplefilter("ignore", DeprecationWarning)
 
-    # Ignore warnings.
-    warnings.simplefilter("ignore", DeprecationWarning)
+        # Start Ren'Py proper.
+        try:
+            import renpy.bootstrap
+        except ImportError:
+            print("Could not import renpy.bootstrap. Please ensure you decompressed Ren'Py", file=sys.stderr)
+            print("correctly, preserving the directory structure.", file=sys.stderr)
+            raise
 
-    # Start Ren'Py proper.
-    try:
-        import renpy.bootstrap
-    except ImportError:
-        print("Could not import renpy.bootstrap. Please ensure you decompressed Ren'Py", file=sys.stderr)
-        print("correctly, preserving the directory structure.", file=sys.stderr)
-        raise
+        # Set renpy.__main__ to this module.
+        renpy.__main__ = sys.modules[__name__]  # type: ignore
 
-    # Set renpy.__main__ to this module.
-    renpy.__main__ = sys.modules[__name__]  # type: ignore
-
-    renpy.bootstrap.bootstrap(renpy_base)
+        renpy.bootstrap.bootstrap(renpy_base)
 
 
 if __name__ == "__main__":
