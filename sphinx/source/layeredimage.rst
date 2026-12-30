@@ -2,32 +2,37 @@
 Layered Images
 ==============
 
-When a sprite-set gets to a certain level of complexity, defining every
-possible combination may become unwieldy. For example, a character with
-4 outfits, 4 hairstyles, and 6 emotions already has 96 possible
-combinations. Creating static images for each possible combination would
-consume a lot of disk space and programmer time.
+Wenn ein Sprite-Set einen gewissen Komplexitätsgrad erreicht, kann es
+unhandlich werden, jede mögliche Kombination zu definieren. Ein
+Charakter mit 4 Outfits, 4 Frisuren und 6 Emotionen hat bereits 96
+mögliche Kombinationen. Für jede einzelne Kombination statische
+Bilder anzulegen, würde viel Speicherplatz und Programmierzeit
+verbrauchen.
 
-To address this use case, Ren'Py introduces a way of defining an image
-consisting of multiple sprites, organized in layers. (For the purpose of this,
-consider layers to be the layers in a paint program like Photoshop or the GIMP,
-and not the layers used elsewhere in Ren'Py.) Elements of these layers can be
-selected by :ref:`attributes <concept-image>` provided to the image, or by
-conditions that are evaluated at runtime.
+Um diesen Anwendungsfall abzudecken, bietet Ren'Py eine Möglichkeit,
+ein Bild aus mehreren Sprites zu definieren, die in Ebenen
+(Layers) organisiert sind. (Gemeint sind hier Ebenen wie in einem
+Bildbearbeitungsprogramm wie Photoshop oder GIMP – nicht die Ebenen,
+die an anderer Stelle in Ren'Py verwendet werden.) Elemente dieser
+Ebenen lassen sich über :ref:`Attribute <concept-image>` auswählen,
+die dem Bild übergeben werden, oder über Bedingungen, die zur
+Laufzeit ausgewertet werden.
 
-These images can be declared using the ``layeredimage`` statement, using a
-specific language. The :func:`LayeredImage` object is its Python alternative,
-it's not a :doc:`displayable <displayables>` but can be assigned to an image
-statement and used like one.
+Solche Bilder lassen sich über die ``layeredimage``-Anweisung in einer
+eigenen Syntax deklarieren. Das Objekt :func:`LayeredImage` ist die
+Python-Alternative dazu; es ist kein :doc:`Displayable <displayables>`,
+kann aber einer ``image``-Anweisung zugewiesen und wie ein solches
+verwendet werden.
 
-The bottom of this page contains advice and examples of use.
+Am Ende dieser Seite finden sich Hinweise und Anwendungsbeispiele.
 
-Defining Layered Images
-=======================
+Layered Images definieren
+=========================
 
-The language used to define layered images consists of only a few statements,
-to introduce the layers. Here is an example which, while not making much
-practical sense, is technically correct and outlines the layeredimage syntax::
+Die Sprache zum Definieren von Layered Images besteht nur aus wenigen
+Anweisungen für die Ebenen. Das folgende Beispiel ist zwar wenig
+praxisnah, aber technisch korrekt und umreißt die
+``layeredimage``-Syntax::
 
     layeredimage augustina:
         zoom 1.4
@@ -69,92 +74,100 @@ practical sense, is technically correct and outlines the layeredimage syntax::
 Layeredimage
 ------------
 
-The ``layeredimage`` statements opens the show. The statement is part of the
-Ren'Py script language, and runs at :ref:`init time <init-phase>`. Like the
-:ref:`atl-image-statement`, it takes an image name and opens a block, although
-what's in the block differs greatly. The image name may contain spaces, just
-like any other image name in Ren'Py.
+Die ``layeredimage``-Anweisung eröffnet den Reigen. Sie ist Teil der
+Ren'Py-Skriptsprache und läuft zur :ref:`Init-Zeit <init-phase>`.
+Wie die :ref:`ATL-Image-Anweisung <atl-image-statement>` nimmt sie
+einen Bildnamen entgegen und öffnet einen Block, dessen Inhalt sich
+allerdings stark unterscheidet. Der Bildname darf wie jeder andere
+Bildname in Ren'Py Leerzeichen enthalten.
 
-Inside the block will fit the statements described further down, as well as the
-following optional properties.
+In den Block passen die weiter unten beschriebenen Anweisungen sowie
+die folgenden optionalen Eigenschaften:
 
 `image_format`
-    When a given image is a string, and this is supplied, the image name
-    is interpolated into `image_format` to make an image file. For example,
-    "sprites/eileen/{image}.png" will look for the image in a subdirectory
-    of sprites. (This is not used by auto groups, which look for defined images
-    and not for image files.)
+    Ist ein angegebenes Bild ein String und wird diese Eigenschaft
+    übergeben, wird der Bildname in ``image_format`` interpoliert, um
+    eine Bilddatei zu bilden. ``"sprites/eileen/{image}.png"`` sucht
+    das Bild beispielsweise in einem Unterverzeichnis von ``sprites``.
+    (Wird nicht von ``auto``-Gruppen verwendet, da diese nach
+    definierten Bildern und nicht nach Bilddateien suchen.)
 
 `format_function`
-    A function that is used instead of :func:`layeredimage.format_function` to
-    format the image information into a displayable, during the image definition
-    at init time.
+    Eine Funktion, die anstelle von
+    :func:`layeredimage.format_function` genutzt wird, um die
+    Bildinformationen bei der Bilddefinition zur Init-Zeit in ein
+    Displayable zu formatieren.
 
 `attribute_function`
-    A function or callable that is used to tweak what attributes end up being
-    displayed. It is called with a set of attributes supplied to the image, and
-    should return the set of attributes that should be used to select layers.
-    It can be used to express complex dependencies between attributes, or to
-    select attributes at random. See :ref:`attribute-selection-process` for more
-    information about when and how this is called.
+    Eine Funktion oder ein Callable, mit dem sich anpassen lässt,
+    welche Attribute am Ende angezeigt werden. Sie wird mit der Menge
+    der an das Bild übergebenen Attribute aufgerufen und soll die
+    Menge der Attribute zurückgeben, die zur Ebenenauswahl genutzt
+    werden soll. Damit lassen sich komplexe Abhängigkeiten zwischen
+    Attributen ausdrücken oder Attribute zufällig wählen. Siehe
+    :ref:`attribute-selection-process` für Details dazu, wann und wie
+    sie aufgerufen wird.
 
 `at`
-    A transform or list of transforms that are applied to the layered image.
-    It can also be used in the form of ``at transform:`` followed by an ATL block,
-    to define an ATL transform which will be applied to the layeredimage.
+    Ein Transform oder eine Liste von Transforms, die auf das
+    Layered Image angewendet werden. Kann auch als ``at transform:``
+    gefolgt von einem ATL-Block verwendet werden, um ein
+    ATL-Transform für das Layered Image zu definieren.
 
-:ref:`transform properties <transform-properties>`
-    If given, these are used to construct a transform that is applied to the
-    displayable.
+:ref:`Transform-Eigenschaften <transform-properties>`
+    Falls angegeben, wird daraus ein Transform konstruiert und auf das
+    Displayable angewendet.
 
 `offer_screen`
-    If this is True, the layeredimage will place its children, and size its
-    children with variable size, like it was given an area matching the whole
-    screen of the game. If it is False, the said behaviors will be done while
-    taking into account the available area, which for example will be smaller
-    in an hbox containing other elements, and the display of the layeredimage
-    will not be consistent every time it is shown.
+    Ist dies ``True``, platziert und skaliert das Layered Image seine
+    Kinder mit variabler Größe so, als stünde ihm die gesamte
+    Bildschirmfläche des Spiels zur Verfügung. Ist es ``False``,
+    berücksichtigt es die tatsächlich verfügbare Fläche (die etwa in
+    einer ``hbox`` mit anderen Elementen kleiner ist), sodass die
+    Darstellung nicht bei jedem Anzeigen identisch ist.
 
-    If None, the default, falls back to :var:`config.layeredimage_offer_screen`,
-    which defaults to True.
+    Bei ``None`` (Standard) greift der Wert auf
+    :var:`config.layeredimage_offer_screen` zurück (standardmäßig
+    ``True``).
 
 Always
 ------
 
-The ``always`` statement declares an image that is always shown inside the
-layeredimage, and which will not be attached to an attribute. It
-must be supplied a displayable, and can also take properties. Both can
-be placed on the same line or inside a block. The displayable may be declared
-using the word ``image:`` followed by an ATL block, which is similar to the
-:ref:`atl-image-statement`.
+Die ``always``-Anweisung deklariert ein Bild, das innerhalb des
+Layered Images immer angezeigt wird und keinem Attribut zugeordnet
+ist. Sie muss ein Displayable erhalten und kann zusätzlich
+Eigenschaften annehmen. Beide können in derselben Zeile oder in einem
+Block stehen. Das Displayable lässt sich über das Schlüsselwort
+``image:`` gefolgt von einem ATL-Block deklarieren (ähnlich der
+:ref:`ATL-Image-Anweisung <atl-image-statement>`).
 
-The ``always`` statement takes the following properties:
+Die ``always``-Anweisung akzeptiert folgende Eigenschaften:
 
 `when`
-    An :ref:`when` expression in parentheses. If this is given, this layer is
-    only displayed if the set of attributes that are called on the layeredimage
-    satisfy the when expression.
+    Ein :ref:`when`-Ausdruck in Klammern. Falls angegeben, wird diese
+    Ebene nur angezeigt, wenn die für das Layered Image aufgerufenen
+    Attribute den ``when``-Ausdruck erfüllen.
 
-:ref:`transform properties <transform-properties>`
-    If given, these are used to construct a transform that is applied
-    to the displayable.
+:ref:`Transform-Eigenschaften <transform-properties>`
+    Falls angegeben, wird daraus ein Transform konstruiert und auf das
+    Displayable angewendet.
 
 `at`
-    A transform or list of transforms that are applied to the provided
-    displayable.
-    It can also be used in the form of ``at transform:`` followed by an ATL block,
-    to define an ATL transform which will be applied to the displayable.
+    Ein Transform oder eine Liste von Transforms, die auf das
+    angegebene Displayable angewendet werden. Kann auch als
+    ``at transform:`` gefolgt von einem ATL-Block verwendet werden.
 
 If
 ^^
 
-The ``if`` statement (or more fully the if-elif-else statement) allows you
-to supply one or more conditions that are evaluated at runtime. Each
-condition is associated with a displayable, with the first true condition
-being the one that is shown. If no condition is true, the ``else`` layer
-is shown if given.
+Die ``if``-Anweisung (bzw. ``if``-``elif``-``else``) erlaubt es,
+eine oder mehrere Bedingungen anzugeben, die zur Laufzeit
+ausgewertet werden. Jeder Bedingung ist ein Displayable zugeordnet;
+es wird das Displayable der ersten wahren Bedingung angezeigt. Ist
+keine Bedingung wahr, wird – falls angegeben – die ``else``-Ebene
+angezeigt.
 
-A more complete example of an ``if`` statement might look like::
+Ein vollständigeres Beispiel für eine ``if``-Anweisung::
 
     if glasses == "evil":
         "augustina_glasses_evil"
@@ -165,162 +178,157 @@ A more complete example of an ``if`` statement might look like::
     else:
         "augustina_nose_mark"
 
-Each clause must be given a displayable, which can be done with the ``image:``
-syntax described earlier. It can also be given these properties:
+Jeder Zweig muss ein Displayable erhalten (optional mit der oben
+beschriebenen ``image:``-Syntax) und kann folgende Eigenschaften
+annehmen:
 
 `when`
-    An :ref:`when` expression in parentheses. If this is given, this condition is
-    only displayed if the set of attributes that are called on the layeredimage
-    satisfy the when expression.
+    Ein :ref:`when`-Ausdruck in Klammern.
 
-:ref:`transform properties <transform-properties>`
-    If present, these are used to construct a transform that is applied
-    to the displayable.
+:ref:`Transform-Eigenschaften <transform-properties>`
+    Falls vorhanden, wird daraus ein Transform konstruiert und auf das
+    Displayable angewendet.
 
 `at`
-    A transform or list of transforms that are applied to the displayable.
-    It can also be used in the form of ``at transform:`` followed by an ATL block,
-    to define an ATL transform which will be applied to the displayable.
+    Ein Transform oder eine Liste von Transforms, die auf das
+    Displayable angewendet werden.
 
-The ``if`` statement is transformed to a :func:`ConditionSwitch` when the
-``layeredimage`` statement runs.
+Beim Ausführen der ``layeredimage``-Anweisung wird die
+``if``-Anweisung in ein :func:`ConditionSwitch` umgewandelt.
 
 .. var:: layeredimage.predict_all = None
 
-    Sets the value of `predict_all` for the ConditionSwitches produced
-    by layeredimages' ``if`` statements.
+    Legt den Wert von ``predict_all`` für die ``ConditionSwitch``-Objekte
+    fest, die aus ``if``-Anweisungen in Layered Images entstehen.
 
-When ``predict_all`` is not true, changing the condition of the if statement
-should be avoided while the layered image is shown or about to be shown,
-as it would lead to an unpredicted image load. It's intended for use for
-character customization options that don't change often.
+Solange ``predict_all`` nicht wahr ist, sollte die Bedingung der
+``if``-Anweisung nicht geändert werden, während das Layered Image
+angezeigt wird oder gleich angezeigt werden soll, da dies zu einem
+nicht vorhergesagten Bildladen führt. Gedacht ist dies für
+Charakter-Anpassungen, die sich selten ändern.
 
 Attribute
 ---------
 
-The ``attribute`` statement adds a displayable that is part of the resulting
-image when the given attribute is used to display it. For example, using the
-previous example, calling ``show augustina dress`` will cause the
-"augustina_dress" to be shown as part of the "augustina" image.
+Die ``attribute``-Anweisung fügt ein Displayable hinzu, das Teil des
+entstehenden Bildes ist, wenn das angegebene Attribut zum Anzeigen
+verwendet wird. Im obigen Beispiel sorgt ``show augustina dress``
+dafür, dass ``"augustina_dress"`` als Teil von ``"augustina"``
+angezeigt wird.
 
-An ``attribute`` clause takes an attribute name, which is one word (more precisely,
-one image name component, see :ref:`elements-of-statements`). It can also
-take two keywords. The ``default`` keyword indicates that the attribute should
-be present by default unless an attribute in the same group is called. The
-``null`` keyword prevents this clause from getting attached a displayable, which
-can be useful for bookkeeping and to build conditional display conditions using
-`when`, `attribute_function`,
-:var:`config.adjust_attributes` or :var:`config.default_attribute_callbacks`.
+Eine ``attribute``-Klausel nimmt einen Attributnamen entgegen (ein
+Wort bzw. eine Bildnamenskomponente, siehe
+:ref:`elements-of-statements`). Sie kann außerdem zwei
+Schlüsselwörter enthalten: ``default`` gibt an, dass das Attribut
+standardmäßig aktiv ist, sofern kein Attribut derselben Gruppe
+aufgerufen wird. ``null`` verhindert, dass der Klausel ein
+Displayable zugewiesen wird – nützlich für Buchführung und
+bedingte Anzeige über ``when``, ``attribute_function``,
+:var:`config.adjust_attributes` oder
+:var:`config.default_attribute_callbacks`.
 
-The same attribute name
-can be used in multiple ``attribute`` clauses (and in auto-defined attributes as
-part of ``auto`` groups, more about that later), with all the corresponding
-displayables being shown at the same time (the `when` property can tweak this).
+Derselbe Attributname kann in mehreren ``attribute``-Klauseln (sowie
+in automatisch definierten Attributen von ``auto``-Gruppen)
+verwendet werden; alle zugehörigen Displayables werden dann
+gleichzeitig angezeigt (steuern lässt sich das über ``when``).
 
-A displayable can be given, optionally using the ``image:`` syntax described
-earlier. If no displayable is explicitly given, it will be computed from the
-name of the layeredimage, the group (if any), the group's or the attribute's
-variant (if any), and the attribute. See the
-:ref:`pattern <layeredimage-pattern>` section for more details.
+Ein Displayable kann (optional mit ``image:``) angegeben werden. Wird
+keines explizit genannt, wird es aus dem Namen des Layered Images,
+der Gruppe (falls vorhanden), der Variante der Gruppe oder des
+Attributs (falls vorhanden) und dem Attribut berechnet. Siehe
+:ref:`pattern <layeredimage-pattern>`.
 
-The attribute statement takes the following properties:
+Die ``attribute``-Anweisung akzeptiert folgende Eigenschaften:
 
 `when`
-    An :ref:`when` expression in parentheses. If this is given, this layer is
-    only displayed if the set of attributes that are called on the layeredimage
-    satisfy the when expression.
+    Ein :ref:`when`-Ausdruck in Klammern.
 
-:ref:`transform properties <transform-properties>`
-    If present, these are used to construct a transform that is applied
-    to the layer.
+:ref:`Transform-Eigenschaften <transform-properties>`
+    Falls vorhanden, wird daraus ein Transform konstruiert und auf die
+    Ebene angewendet.
 
 `at`
-    A transform or list of transforms that are applied to the layer.
-    It can also be used in the form of ``at transform:`` followed by an ATL block,
-    to define an ATL transform which will be applied to the layer.
+    Ein Transform oder eine Liste von Transforms, die auf die Ebene
+    angewendet werden.
 
 `variant`
-    A word that is prepended to the attribute name (with an underscore) when looking
-    for a displayable for that attribute. This property is only valid for attributes
-    with no given displayable, and which are not already in a group with a variant.
+    Ein Wort, das bei der Suche nach einem Displayable für das
+    Attribut (mit Unterstrich) vorangestellt wird. Nur gültig für
+    Attribute ohne eigenes Displayable, die nicht bereits in einer
+    Gruppe mit Variante liegen.
 
-The `when` clause's test is based upon the list of attributes of the resulting
-image, as explained :ref:`here <concept-image>`, but it **does not change** that
-list. ::
+Die Prüfung der ``when``-Klausel basiert auf der Attributliste des
+resultierenden Bildes (wie :ref:`hier <concept-image>` erläutert),
+**verändert diese Liste aber nicht**::
 
     layeredimage eileen:
         attribute a
         attribute b default when not a
         attribute c default when not b
 
-In this example, the ``b`` and ``c`` attributes are *always* part of the attributes
-list (because of their ``default`` clause). When calling ``show eileen a``, the
-``a`` attribute will be displayed as requested, and the ``b`` attribute will not,
-due to its ``when`` property. But even if not displayed, the ``b`` attribute will
-still be part of the attributes list, which means the ``c`` attribute will still not
-display.
+Hier sind ``b`` und ``c`` *immer* Teil der Attributliste (durch
+``default``). Bei ``show eileen a`` wird ``a`` angezeigt und ``b``
+wegen ``when`` nicht – ``b`` bleibt aber in der Attributliste,
+sodass auch ``c`` nicht angezeigt wird.
 
 Group
 -----
 
-The ``group`` statement groups attributes together, making them mutually
-exclusive. When attributes `a` and `b` are in the same group, it is an error to
-include both of the attributes at the same time, with ``show eileen a b`` for
-example, except when the group is ``multiple``. In the same example, calling
-attribute `a` will hide attribute `b`, and vice versa. However, note that it's
-fine for several ``attribute`` clauses to be passed the same name, *even within
-the same group*. In that case, they will be considered as one attribute
-containing several sprites - more about that at the end of this section.
+Die ``group``-Anweisung fasst Attribute zusammen und macht sie
+gegenseitig ausschließend. Stehen ``a`` und ``b`` in derselben
+Gruppe, ist es ein Fehler, beide gleichzeitig anzugeben (z. B.
+``show eileen a b``), außer die Gruppe ist ``multiple``. Beim
+Aufruf von ``a`` wird ``b`` ausgeblendet und umgekehrt. Mehrere
+``attribute``-Klauseln mit demselben Namen sind jedoch *auch
+innerhalb derselben Gruppe* zulässig und gelten als ein Attribut mit
+mehreren Sprites (siehe Ende dieses Abschnitts).
 
-The ``group`` statement takes a name. The name isn't used for very much, except
-to generate the default names of attributes inside the group.
+Die ``group``-Anweisung nimmt einen Namen entgegen. Dieser wird vor
+allem zur Erzeugung der Standardnamen der Attribute in der Gruppe
+verwendet.
 
-The group name ``multiple`` is reserved, it has the specific behavior of making that
-group ``multiple``. In that case, no incompatibility is applied to the attributes
-declared inside the block. This is useful to have a group auto-define multiple
-attributes that are not exclusive, or to apply the same properties to a set of
-attributes at once. This conflicts with the ``default`` keyword being given to one
-of the attributes. Note that ``multiple`` groups are very different from other,
-normal groups, and that most of what's true about groups doesn't apply to them.
-Notably, they are considered as not having a name at all.
+Der Gruppenname ``multiple`` ist reserviert und macht die Gruppe zu
+einer ``multiple``-Gruppe. Dann greift keine Exklusivität für die
+darin deklarierten Attribute. Das ist praktisch, um mehrere nicht
+exklusive Attribute automatisch zu definieren oder gemeinsame
+Eigenschaften zuzuweisen. Es steht im Konflikt mit ``default`` an
+einem Attribut. Beachte, dass sich ``multiple``-Gruppen stark von
+normalen Gruppen unterscheiden und insbesondere als namenlos gelten.
 
-The name may be followed by the ``auto`` keyword. If it's present, after any
-attributes in the group have been declared, Ren'Py will scan its list of images
-for those that match the group's pattern (see :ref:`below <layeredimage-pattern>`),
-with the specificity that in that case,
-the ``format_function`` passed to the layeredimage is ignored.
-Any images that are found, except those corresponding to explicitly declared
-attributes, are then added to the group as if declared using the ``attribute``
-statement inside the group's block. See the :ref:`layeredimage-examples` section
-for a practical demo.
+Auf den Namen kann das Schlüsselwort ``auto`` folgen. Nach dem
+Deklarieren aller expliziten Attribute scannt Ren'Py dann die
+Bildliste nach Treffern für das Muster der Gruppe (siehe
+:ref:`unten <layeredimage-pattern>`), wobei die an das
+Layered Image übergebene ``format_function`` ignoriert wird. Alle
+gefundenen Bilder (außer denen expliziter Attribute) werden dann
+wie per ``attribute``-Anweisung zur Gruppe hinzugefügt. Siehe
+:ref:`layeredimage-examples`.
 
-After this optional keyword, properties can then be declared on the first line
-of the group, and it can take a block containing properties and attributes.
+Nach diesem optionalen Schlüsselwort können in der ersten Zeile
+Eigenschaften stehen, und es kann ein Block mit Eigenschaften und
+Attributen folgen.
 
-The group statement takes the properties ``attribute`` does - such as
-``when``, ``at`` and so on. Properties supplied to the group are passed to
-the attributes inside the group, unless overridden by the same property of the
-attribute itself. Two properties are more specific to groups:
+Die ``group``-Anweisung akzeptiert dieselben Eigenschaften wie
+``attribute`` (``when``, ``at`` usw.) und reicht sie an die
+Attribute weiter, sofern diese sie nicht überschreiben. Zwei
+Eigenschaften sind für Gruppen spezifisch:
 
 `variant`
-    This is similar to the property ``attribute`` takes, except that it cannot
-    be passed to both the group _and_ to attributes within it.
-    If given, this should be a word. If present, it is used as the variant for
-    automatically generating image names for attributes with no explicitly
-    passed displayables (see the :ref:`pattern <layeredimage-pattern>` section
-    for more details), and it is used in the pattern used to search for images
-    when automatically defining attributes in ``auto`` groups (see above).
+    Ähnlich wie bei ``attribute``, darf aber nicht sowohl an der
+    Gruppe *als auch* an Attributen darin stehen. Dient zur
+    automatischen Erzeugung von Bildnamen für Attribute ohne eigenes
+    Displayable sowie im Suchmuster für ``auto``-Gruppen.
 
 `prefix`
-    If given, this is a prefix that is concatenated using an underscore with the
-    manually or automatically defined attribute names. So if prefix is
-    ``leftarm``, and ``attribute hip`` is encountered, ``show eileen leftarm_hip``
-    will display it.
+    Ein Präfix, das mit Unterstrich mit manuell oder automatisch
+    definierten Attributnamen verknüpft wird. Bei ``prefix leftarm``
+    und ``attribute hip`` zeigt ``show eileen leftarm_hip`` das
+    Attribut an.
 
-An attribute may also be part of several groups, in which case the attribute is
-incompatible with every other attribute in every group it's part of. This can be
-useful for example for a `dress` attribute, to make it hide both any top and any
-pants that may be showing when it gets displayed::
+Ein Attribut kann auch Teil mehrerer Gruppen sein und ist dann mit
+jedem anderen Attribut aus jeder dieser Gruppen inkompatibel. Das
+hilft etwa bei einem ``dress``-Attribut, damit es sowohl Oberteil
+als auch Hose ausblendet::
 
     layeredimage eileen:
         attribute base default
@@ -331,9 +339,9 @@ pants that may be showing when it gets displayed::
             attribute shirt default
             attribute dress
 
-When several ``group`` blocks with the same name are defined in the same
-layeredimage, they are considered to be different parts of a single group. For
-example::
+Werden mehrere ``group``-Blöcke mit demselben Namen in demselben
+Layered Image definiert, gelten sie als Teile einer einzigen Gruppe.
+Beispiel::
 
     layeredimage eileen sitting:
         attribute base default
@@ -347,27 +355,26 @@ example::
             attribute holding_margarita
             attribute mixed
 
-In this example, ``eileen_sitting_arms_behind_mixed.png`` will contain her
-left arm behind the table, and ``eileen_sitting_arms_infront_mixed.png`` will
-contain her right arm on the table. When calling ``show eileen sitting mixed``,
-the two images will be shown at the same time, respectively behind and in front
-of the table. In this example, the `on_hips` attribute is incompatible with the
-`on_table` attribute, because even though they are not declared in the same
-block, they are both in the same group.
+Hier enthält ``eileen_sitting_arms_behind_mixed.png`` ihren linken
+Arm hinter dem Tisch und ``eileen_sitting_arms_infront_mixed.png``
+ihren rechten Arm auf dem Tisch. Bei ``show eileen sitting mixed``
+werden beide Bilder gleichzeitig angezeigt. ``on_hips`` und
+``on_table`` sind inkompatibel, weil sie zur selben Gruppe
+gehören.
 
 .. _when:
 
 When
-=======
+====
 
-A when expression expresses a boolean condition depending on the set of
-attributes currently active on the layeredimage.
+Ein ``when``-Ausdruck beschreibt eine boolesche Bedingung über die
+aktuell aktiven Attribute des Layered Images.
 
-It consists of one or more attribute names separated by the "and" and "or"
-keywords, and possibly negated with "not". You can also use parentheses to
-express priority.
+Er besteht aus einem oder mehreren Attributnamen, verknüpft mit
+``and`` und ``or`` sowie optional negiert mit ``not``. Klammern
+legen die Priorität fest.
 
-Example::
+Beispiel::
 
     always:
         "eileen_red_dress"
@@ -386,234 +393,189 @@ Example::
         # the image will be shown when attribute "a" is active
         # and either attribute "b" or "e" are active
 
-Deprecated Properties
----------------------
+Veraltete Eigenschaften (Deprecated Properties)
+----------------------------------------------
 
-The following properties of the ``always``, ``if`` and ``attribute``
-statements are deprecated, but may be present in games written before
-the ``when`` clause was added. These still work, but ``when`` is preferred.
+Die folgenden Eigenschaften von ``always``, ``if`` und
+``attribute`` sind veraltet, können aber in älteren Spielen vor
+Einführung von ``when`` vorkommen. Sie funktionieren noch, ``when``
+wird jedoch bevorzugt.
 
 `if_all`
-    A string or list of strings giving the names of attributes. If this is
-    given, this layer is only displayed if all of the named attributes
-    are present.
+    String oder Liste von Strings mit Attributnamen. Die Ebene wird
+    nur angezeigt, wenn alle genannten Attribute aktiv sind.
 
 `if_any`
-    A string or list of strings giving the names of attributes. If this is
-    given, this layer is only displayed if any of the named attributes
-    are present.
+    String oder Liste von Strings mit Attributnamen. Die Ebene wird
+    nur angezeigt, wenn mindestens eines der genannten Attribute aktiv
+    ist.
 
 `if_not`
-    A string or list of strings giving the names of attributes. If this is
-    given, this layer is only displayed if none of the named attributes are
-    present.
+    String oder Liste von Strings mit Attributnamen. Die Ebene wird
+    nur angezeigt, wenn keines der genannten Attribute aktiv ist.
 
-To convert to the ``when`` syntax, you can replace::
+Zur Umstellung auf ``when`` lässt sich::
 
   if_any ["a", "b"]
   if_all ["c", "d"]
   if_not ["e", "f"]
 
-with the more concise::
+kürzer schreiben als::
 
   when (a or b) and c and d and not (e or f).
 
 
 .. _layeredimage-pattern:
 
-Pattern and format function
-===========================
+Muster und Format-Funktion (Pattern and format function)
+========================================================
 
-The pattern, used to find images for attributes when they are not explicitly
-given one, consists of:
+Das Muster, mit dem Bilder für Attribute ohne explizites
+Displayable gesucht werden, besteht aus:
 
-* The name of the layeredimage, with spaces replaced with underscores.
-* The name of the group, if we are in a non-\ ``multiple`` group.
-* The name of the variant, if there is one.
-* The name of the attribute.
+- dem Namen des Layered Images (Leerzeichen durch Unterstriche
+  ersetzt),
+- dem Namen der Gruppe (falls in einer Nicht-``multiple``-Gruppe),
+- dem Namen der Variante (falls vorhanden),
+- dem Namen des Attributs,
 
-all combined with underscores. For example, if we have a layered image with the
-name "augustina work", and the group "eyes", this will match images that match
-the pattern augustina_work_eyes\_\ `attribute`. With a `variant` of `blue`, it
-would match the pattern augustina_work_eyes_blue\_\ `attribute`. In the
-following example::
+alles mit Unterstrichen verbunden. Bei einem Layered Image namens
+``"augustina work"`` und der Gruppe ``"eyes"`` passt das Muster
+``augustina_work_eyes_<Attribut>``. Mit der Variante ``blue`` passt
+``augustina_work_eyes_blue_<Attribut>``. Im Beispiel::
 
     layeredimage augustina work:
         group eyes variant blue:
             attribute closed
 
-The attribute is linked to the image ``"augustina_work_eyes_blue_closed"``. That
-can resolve to an image file named :file:`augustina_work_eyes_blue_closed.png`, but it
-can also be defined explicitly using the :ref:`image-statement` for example.
+ist das Attribut mit dem Bild ``"augustina_work_eyes_blue_closed"``
+verknüpft (z. B. :file:`augustina_work_eyes_blue_closed.png` oder
+explizit per :ref:`image-statement` definiert).
 
-All of the pattern behavior can be changed using a `format_function`:
-:func:`layeredimage.format_function` is the function used under the hood to
-implement the behavior described above. You can see what arguments it takes, in
-case you want to supply your own `format_function` to replace it.
+Dieses Musterverhalten lässt sich über eine ``format_function``
+ändern; intern nutzt Ren'Py :func:`layeredimage.format_function`.
 
 .. include:: inc/li_ff
 
-But note that the passed `format_function` does _not_ change how ``auto`` groups
-will find their images : they will always use the exact pattern described above.
+Beachte, dass eine übergebene ``format_function`` **nicht** ändert,
+wie ``auto``-Gruppen ihre Bilder suchen: Sie verwenden stets das oben
+beschriebene Muster.
 
 Proxying Layered Images
 =======================
 
-Sometimes, it can be useful (and even necessary) to proxy a layered image, to
-use the same layered image in multiple places. One reason for this would be to
-have a transformed version of a given layeredimage, while another would be to
-use it as a side image.
+Manchmal ist es sinnvoll (oder nötig), ein Layered Image per Proxy
+an mehreren Stellen zu nutzen – etwa für eine transformierte
+Variante oder als Side-Image.
 
-The :func:`LayeredImageProxy` object does this, taking one layered image and
-duplicating it somewhere else. For example::
+Das Objekt :func:`LayeredImageProxy` dupliziert ein Layered Image.
+Beispiel::
 
     image dupe = LayeredImageProxy("augustina")
 
-creates a duplicate of the image that can be displayed independently. This
-also takes a transform argument that makes it useful to position a side
-image, like this::
+Es akzeptiert auch ein Transform-Argument, was sich für Side-Images
+anbietet::
 
     image side augustina = LayeredImageProxy("augustina", Transform(crop=(0, 0, 362, 362), xoffset=-80))
 
-See the difference::
+Vergleiche::
 
     image sepia_augustina_one = Transform("augustina", matrixcolor=SepiaMatrix())
     image sepia_augustina_two = LayeredImageProxy("augustina", Transform(matrixcolor=SepiaMatrix()))
 
-``sepia_augustina_one`` will be a sepia version of the *original version* of the
-"augustina" layeredimage, in other words what's shown when you don't provide it
-any attribute. On the contrary, ``sepia_augustina_two`` will take any attribute
-"augustina" does, and then apply the sepia effect onto the result. If you can do
-this::
+``sepia_augustina_one`` ist eine Sepia-Version der
+*Originalversion* von ``"augustina"`` (ohne Attribute).
+``sepia_augustina_two`` nimmt dagegen beliebige Attribute von
+``"augustina"`` entgegen und wendet den Sepia-Effekt auf das
+Ergebnis an. Kannst du::
 
     show augustina happy eyes_blue dress
 
-then::
+aufrufen, dann gilt:
 
-    show sepia_augustina_one happy eyes_blue dress
-    # won't work, because Transform doesn't take attributes
-
-    show sepia_augustina_two happy eyes_blue dress
-    # will work, and show "augustina happy eyes_blue dress" in sepia effect
+- ``show sepia_augustina_one happy eyes_blue dress`` funktioniert
+  nicht, weil ``Transform`` keine Attribute annimmt.
+- ``show sepia_augustina_two happy eyes_blue dress`` funktioniert
+  und zeigt ``"augustina happy eyes_blue dress"`` in Sepia.
 
 .. include:: inc/li_proxy
 
 .. _attribute-selection-process:
 
-Selecting attributes to display
-===============================
+Auswahl der anzuzeigenden Attribute
+===================================
 
-Several factors influence what gets displayed following a given
-:ref:`show-statement`. To provide more clarity as to what happens in which
-order, this section showcases the life of a set of attributes, from the show
-statement to the on-screen display.
+Mehrere Faktoren beeinflussen, was nach einer
+:ref:`show-statement`-Anweisung angezeigt wird. In dieser Reihenfolge
+läuft die Attributauswahl ab:
 
-- The ``show`` statement provides the initial set of attributes, following the
-  image tag.
-- If a :var:`config.adjust_attributes` function exists to match
-  the image tag, it is called, and returns a potentially different set of
-  attributes. If so, it replaces the former set, which is forgotten.
-- If a :var:`config.default_attribute_callbacks` function exists and if its
-  trigger conditions are met, it is called and potentially adds attributes to
-  the set.
+- Die ``show``-Anweisung liefert die anfängliche Attributmenge nach
+  dem Image-Tag.
+- Existiert eine passende Funktion in
+  :var:`config.adjust_attributes`, wird sie aufgerufen und kann die
+  Menge ersetzen.
+- Existiert ein passender Callback in
+  :var:`config.default_attribute_callbacks` und sind dessen
+  Auslösebedingungen erfüllt, kann er Attribute hinzufügen.
 
-The previous stages are not specific to layeredimages, because it is only after
-this stage that renpy determines which image or layeredimage will be called to
-display. For that reason, the given set of attributes must lead to one, and only
-one, defined image (or layeredimage, Live2D...), using the behavior described in
-the :ref:`show statement section <show-statement>`.
+Diese Schritte sind nicht spezifisch für Layered Images; erst danach
+bestimmt Ren'Py, welches Bild (Layered Image, Live2D usw.)
+angezeigt wird.
 
-- Then, the provided attributes are combined with the attributes defined in the
-  layeredimage, discarding some previously shown attributes and conserving
-  others. This is also the point when unrecognized attributes are detected and
-  related errors are raised. If no such error is raised, the new attributes,
-  along with those which were not discarded, will be recognized by renpy as the
-  set of attributes associated with that image tag. This computing takes some
-  of the incompatibility constraints into account, but not all. For instance
-  incompatibilities due to attributes being in the same non-multiple group will
-  trigger at this point in time, but the ``when`` clauses will not.
-  That's why an attribute called but negated by such a clause will be considered
-  active by renpy, and will for example become visible without having to be
-  called again, if at some point the condition of the if\_x clause is no longer
-  fulfilled.
-- If an ``attribute_function`` has been provided to the layeredimage, it is
-  called with the set of remaining attributes. It returns a potentially
-  different set of attributes.
-- This set is once again confronted with the incompatibility constraints of the
-  layeredimage, this time in full. That is the final stage, and remaining
-  attributes are called into display.
+- Danach werden die Attribute mit denen des Layered Images
+  zusammengeführt (unbekannte Attribute lösen Fehler aus). Dabei
+  greifen bereits einige Inkompatibilitäten (z. B. Gruppen), aber
+  noch nicht ``when``-Klauseln.
+- Wurde eine ``attribute_function`` angegeben, wird sie mit der
+  verbleibenden Attributmenge aufgerufen.
+- Abschließend werden alle Inkompatibilitätsregeln des Layered Images
+  vollständig angewendet und die verbleibenden Attribute angezeigt.
 
-Advice
-======
+Hinweise
+========
 
-**Use underscores in image filenames.**
+**Unterstriche in Bilddateinamen verwenden.**
 
-By default, Ren'Py's layered images use underscores to separate sections
-of image names. It might be tempting to use images with spaces between
-sections, but that could lead to problems later on.
+Standardmäßig trennen Layered Images Namensbestandteile mit
+Unterstrichen. Leerzeichen in Dateinamen können später zu Problemen
+führen, weil Ren'Py bei exakt passendem Namen direkt das einzelne
+Sprite anzeigt und das Layered Image umgeht. Mit einem eigenen Tag
+für jedes Sprite entfällt dieses Problem.
 
-Ren'Py has a rule that if you show an image with the exact name as one
-that's being shown, it's shown instead. This can bypass the layered image
-you defined and show the sprite directly on its own, which can lead to weird problems
-like a pair of eyes floating in space.
+**Zuschneiden der Ebenen ist nicht nötig.**
 
-By having each sprite have a different tag from the main image, this is no
-longer a problem.
+Ren'Py schneidet Bilder vor dem Laden in den RAM automatisch auf die
+Bounding-Box nicht transparenter Pixel zu. Bei korrekter Vorhersage
+bringen manuelle Zuschnitte meist kaum Vorteile.
 
+**Layered Images sollten keine Daten nutzen, die sich zur Laufzeit ändern.**
 
-**Cropping layers isn't necessary.**
+Abgesehen von den Bedingungen in ``if``-Anweisungen werden alle
+Ausdrücke in einem ``layeredimage``-Block zur Init-Zeit ausgewertet
+(das gilt auch für ``format_function``, nicht aber für ATL-Transforms,
+:var:`config.adjust_attributes`,
+:var:`config.default_attribute_callbacks` oder
+``attribute_function``).
 
-Ren'Py optimizes images by cropping them to the bounding box of the
-non-transparent pixels before loading them into RAM. As a result, assuming
-the images are being predicted properly, it generally won't improve
-performance or image size much to crop the images yourself.
+**Die richtige Syntax wählen**
 
-
-**Layered images shouldn't use data that changes at runtime.**
-
-Note that with the exception of the conditions in the ``if`` statement, all
-expressions written in a ``layeredimage`` block are evaluated at init time, when
-the layered image is first defined. This is not the case for ATL transforms for
-example, or for anything occurring in :var:`config.adjust_attributes`,
-:var:`config.default_attribute_callbacks` or ``attribute_function``, but it is the case
-for ``format_function`` which is also only called at layeredimage definition.
-
-
-**Choosing what syntax to use**
-
-If you want a sprite to be always visible, use either the ``always`` clause or
-the ``attribute x default`` syntax. ``always`` will require you to provide the
-displayable explicitly (automatic attribution using the
-:ref:`pattern <layeredimage-pattern>` will not be available), but ``attribute``
-will spend the "x" attribute name which will always be active for that
-layeredimage.
-
-If you want it to appear depending on the attributes being passed to the
-layeredimage at the moment of the ``show`` statement, for example
-``show eileen happy`` instead of ``show eileen jeans``, use the ``attribute``
-statement, in or out of a ``group`` block (or implicitly defined in an ``auto``
-group).
-
-If you want it to appear depending on a python variable or condition, use the
-``if`` statement.
-
-If you want it to depend on both (for example for ``show eileen ribbon`` to show
-either a blue or red ribbon depending on a variable, but no ribbon appearing
-unless you ask for it with the ``ribbon`` attribute), declare all versions as
-attributes and use a dedicated :var:`config.adjust_attributes` function.
+- Immer sichtbares Sprite: ``always`` oder ``attribute x default``.
+- Abhängig von ``show``-Attributen: ``attribute`` (in/außerhalb von
+  ``group`` oder implizit in ``auto``).
+- Abhängig von einer Python-Variable/Bedingung: ``if``.
+- Abhängig von beidem: alle Varianten als Attribute deklarieren und
+  :var:`config.adjust_attributes` verwenden.
 
 
 .. _layeredimage-examples:
 
-Examples
-========
+Beispiele
+=========
 
-**Pattern and auto groups**
+**Muster und auto-Gruppen**
 
-From the following files in the images/ directory (or one of its subfolders) and
-written code:
-
-.. a code-block and not a ::, because it's not proper renpy syntax
+Aus den folgenden Dateien in ``images/`` (oder einem Unterordner)
+und dem Skript:
 
 .. code-block:: none
 
@@ -635,43 +597,33 @@ written code:
             "#00c3"
             xysize (100, 100)
 
-The ``francis`` layeredimage will declare the (defaulted) ``base`` attribute,
-and associate it the "francis_base" (auto-defined) image using the
-:ref:`pattern <layeredimage-pattern>` : the layeredimage name ("francis"), the
-group name (none here), the variant name (none here) and the attribute name
-("base"), separated with underscores.
+deklariert ``francis`` das Standardattribut ``base`` und verknüpft
+es über das :ref:`Muster <layeredimage-pattern>` mit
+``"francis_base"``.
 
-Then, in the ``face`` group, the explicit ``neutral`` attribute gets associated
-the "francis_face_neutral" image, following the same pattern but using "face"
-as the group name and "neutral" as the attribute name.
+In der Gruppe ``face`` erhält das explizite Attribut ``neutral``
+``"francis_face_neutral"``.
 
-After all explicit attributes receive their images, ``face`` being an ``auto``
-group, existing images (auto-defined or not) are scanned for a match with the
-pattern. Here, three are found : "francis_face_angry", "francis_face_happy" and
-"francis_face_very_happy". They are associated with the ``angry``, ``happy`` and
-``very_happy`` attributes respectively, using the same pattern as before. No
-``annoyed`` attribute is defined however, since the "francis_face annoyed" image
-contains a space where the pattern expected an underscore.
+Da ``face`` eine ``auto``-Gruppe ist, werden anschließend passende
+Bilder gesucht: ``"francis_face_angry"``, ``"francis_face_happy"``
+und ``"francis_face_very_happy"`` werden als ``angry``, ``happy``
+und ``very_happy`` ergänzt. ``annoyed`` wird nicht definiert, weil
+``"francis_face annoyed"`` ein Leerzeichen statt eines Unterstrichs
+enthält.
 
-Finally, the ``supersad`` attribute is declared, but since a displayable is
-explicitly provided, the pattern does not look for a matching image.
+Für ``supersad`` ist explizit ein Displayable angegeben, sodass kein
+Muster gesucht wird. ``"francis_supersad"`` und
+``"francis_face annoyed"`` werden zwar über das normale
+:ref:`Protokoll <images-directory>` automatisch definiert, aber im
+Layered Image nicht verwendet.
 
-The "francis_supersad" and "francis_face annoyed" images get auto-defined from
-the filename as part of Ren'Py's ordinary :ref:`protocol <images-directory>`,
-but these sprites don't find a match with any attribute or auto group, so they
-end up not being used in the ``francis`` layeredimage.
-
-As you can see, using the pattern to associate images to attributes and using
-auto groups shrinks the code considerably. The same layeredimage would have
-taken 13 lines if everything was declared explicitly (try it!), and this syntax
-allows for geometric growth of the sprite set - adding any number of new faces
-wouldn't require any change to the code, for example.
+So spart das Muster Code und erlaubt geometrisches Wachstum des
+Sprite-Sets ohne Skriptänderungen.
 
 
-**Dynamism in attributes**
+**Dynamik in Attributen**
 
-Here is an example for defining attributes depending on variables (as mentioned
-in the Advice section)::
+Beispiel für variablenabhängige Attribute (wie unter „Hinweise“)::
 
     layeredimage eileen:
         attribute base default
@@ -693,13 +645,12 @@ in the Advice section)::
     define config.adjust_attributes["eileen"] = eileen_adjuster
 
 
-**Including groups in when**
+**Gruppen in when einbeziehen**
 
-The ``when`` property does not allow a group name to be specified, so that a given layer be shown only when any or none of the attributes in a given group are shown. However, there is still a way to do that using the various other parts of the layeredimage syntax.
-
-Supposing that the group has no default attribute, you can add a default ``null`` attribute, with a name of your choice. That way, if no attribute from the group is shown, that attribute is activated (although nothing gets displayed), and it gets reactivated if an attribute of the group gets hidden.
-
-::
+Die Eigenschaft ``when`` erlaubt keinen Gruppennamen. Hat eine Gruppe
+kein Standardattribut, lässt sich ein ``null default``-Attribut
+ergänzen, das aktiv ist, solange kein anderes Attribut der Gruppe
+angezeigt wird::
 
     layeredimage eliza:
         attribute head_and_hair default
@@ -710,4 +661,5 @@ Supposing that the group has no default attribute, you can add a default ``null`
             attribute cap
         attribute hair_patch when notop
 
-Here, the hair_patch attribute will only show more of Eliza's hair over her top layer (on her shoulders for example) if there is no hat to hide it.
+Hier zeigt ``hair_patch`` genau dann zusätzlichen Haarbereich über
+dem Oberteil, wenn kein Hut/keine Mütze aktiv ist.
