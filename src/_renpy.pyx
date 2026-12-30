@@ -1,24 +1,22 @@
 # -*- python -*-
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
 from __future__ import print_function
 
@@ -127,10 +125,9 @@ def pixellate(pysrc, pydst, avgwidth, avgheight, outwidth, outheight):
     # pysrc.unlock()
 
 
-# Please note that r, g, b, and a are not necessarily red, green, blue
-# and alpha. Instead, they are the first through fourth byte of data.
-# The mapping between byte and color/alpha varies from system to
-# system, and needs to be determined at a higher level.
+# Hinweis: r, g, b und a stehen hier nicht zwingend für Rot, Grün, Blau und
+# Alpha, sondern für die Bytes 1 bis 4 der Pixeldaten. Die Zuordnung zu
+# Farb-/Alphakanälen ist systemabhängig und muss auf höherer Ebene erfolgen.
 def map(pysrc, pydst, r, g, b, a): # @ReservedAssignment
 
     if not isinstance(pysrc, renpy.pygame.Surface):
@@ -159,10 +156,9 @@ def map(pysrc, pydst, r, g, b, a): # @ReservedAssignment
     # pydst.unlock()
     # pysrc.unlock()
 
-# Please note that r, g, b, and a are not necessarily red, green, blue
-# and alpha. Instead, they are the first through fourth byte of data.
-# The mapping between byte and color/alpha varies from system to
-# system, and needs to be determined at a higher level.
+# Hinweis: r, g, b und a stehen hier nicht zwingend für Rot, Grün, Blau und
+# Alpha, sondern für die Bytes 1 bis 4 der Pixeldaten. Die Zuordnung zu
+# Farb-/Alphakanälen ist systemabhängig und muss auf höherer Ebene erfolgen.
 def linmap(pysrc, pydst, r, g, b, a):
 
     if not isinstance(pysrc, renpy.pygame.Surface):
@@ -217,7 +213,7 @@ def blur(pysrc, pywrk, pydst, xrad, yrad=None):
     if yrad is None:
         yrad = xrad
 
-    # Written this way so that NaN is rejected too.
+    # So formuliert, dass auch NaN abgelehnt wird.
     if not (xrad >= 0 and yrad >= 0):
         raise Exception("blur requires a positive radius.")
 
@@ -455,7 +451,7 @@ def subpixel(pysrc, pydst, xoffset, yoffset, shift):
 
 def premultiply_alpha(pysrc, pydst):
     """
-    Performs alpha premultiplication on `pysrc` and stores the result in `pydst`.
+    Führt eine Alpha-Premultiplikation auf `pysrc` aus und schreibt das Ergebnis in `pydst`.
     """
 
     check(pysrc)
@@ -464,6 +460,6 @@ def premultiply_alpha(pysrc, pydst):
     premultiply_alpha_core(pysrc, pydst)
 
 
-# Be sure to update scale.py when adding something new here!
+# Bei neuen Funktionen hier unbedingt auch scale.py aktualisieren!
 
 core_init()
