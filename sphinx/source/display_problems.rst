@@ -1,60 +1,69 @@
-Dealing With Display Problems
------------------------------
+Umgang mit Anzeigeproblemen (Dealing With Display Problems)
+---------------------------------------------------------
 
-On Startup
-^^^^^^^^^^
+Beim Start (On Startup)
+^^^^^^^^^^^^^^^^^^^^^^^
 
-Ren'Py requires that your computer has functioning graphics acceleration
-hardware, such as a GPU or a CPU with integrated graphics. Ren'Py will
-automatically choose between the following renderers, in order.
+Ren'Py setzt voraus, dass dein Computer über funktionierende
+Hardware-Grafikbeschleunigung verfügt – etwa eine GPU oder eine CPU mit
+integrierter Grafik. Ren'Py wählt automatisch und der Reihe nach aus
+den folgenden Renderern.
 
-These are the classic renderers that were used from Ren'Py 6.13 to Ren'Py
-7.4. These may not be available in 7.4 and later games that require
-model-based rendering, and were removed entirely in Ren'Py 8.4.
+Dies sind die klassischen Renderer, die von Ren'Py 6.13 bis Ren'Py 7.4
+verwendet wurden. Sie sind in Spielen ab 7.4, die modellbasiertes
+Rendering erfordern, unter Umständen nicht verfügbar und wurden in
+Ren'Py 8.4 vollständig entfernt.
 
-1. gl: OpenGL 2.0 or greater.
-2. angle: Windows, DirectX 9 or DirectX 11.
-3. gles: OpenGL ES 3.0.
+1. ``gl``: OpenGL 2.0 oder höher.
+2. ``angle``: Windows, DirectX 9 oder DirectX 11.
+3. ``gles``: OpenGL ES 3.0.
 
-These are model-based renderers present in Ren'Py 7.4 and later.
+Dies sind die modellbasierten Renderer ab Ren'Py 7.4.
 
-4. gl2: OpenGL 3.3, falling back to OpenGL 2.0.
-5. angle2: Windows, DirectX 11 at feature level 10_0 or greater.
-6. gles2: OpenGL ES 3.0.
+4. ``gl2``: OpenGL 3.3 mit Fallback auf OpenGL 2.0.
+5. ``angle2``: Windows, DirectX 11 ab Feature-Level 10_0 oder höher.
+6. ``gles2``: OpenGL ES 3.0.
 
-Older versions of Ren'Py supported a software renderer, but this has
-been removed.
+Ältere Ren'Py-Versionen unterstützten einen Software-Renderer; dieser
+wurde jedoch entfernt.
 
-A small fraction of systems may experience problems when running
-hardware accelerated Ren'Py games.  These problems are often due to
-buggy graphics drivers, and so your first step to fixing them should
-be to check for an update to your graphics card drivers.
+Ein kleiner Teil der Systeme kann beim Ausführen hardwarebeschleunigter
+Ren'Py-Spiele Probleme aufweisen. Diese Probleme sind oft auf fehlerhafte
+Grafiktreiber zurückzuführen – dein erster Schritt zur Behebung sollte
+daher die Suche nach einem Update für deine Grafikkartentreiber sein.
 
-If upgrading your video drivers does not fix the problem, you should
-consider switching video renderers, using the following steps.
+Behebt ein Treiber-Update das Problem nicht, solltest du den
+Video-Renderer wie folgt wechseln:
 
-1. Hold down Shift while starting Ren'Py, or press Shift+G once Ren'Py has started.
-2. From the "Graphics Acceleration" menu that appears, choose the renderer to use.
-3. Choose "Quit", then restart Ren'Py.
+1. Halte beim Starten von Ren'Py die Umschalttaste (Shift) gedrückt oder
+   drücke nach dem Start ``Shift+G``.
+2. Wähle im angezeigten Menü „Graphics Acceleration“ den gewünschten
+   Renderer aus.
+3. Wähle „Quit“ und starte Ren'Py neu.
 
-We suggest trying the GL and ANGLE renderers. The GLES renderers may not function
-on desktop hardware.
+Wir empfehlen, die GL- und ANGLE-Renderer zu testen. Die GLES-Renderer
+funktionieren auf Desktop-Hardware unter Umständen nicht.
 
-On Suspend/Resume
-^^^^^^^^^^^^^^^^^
+Nach Standby / Ruhezustand (On Suspend/Resume)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-We have had reports of systems that lose textures when a computer is suspended
-and resumed. This is likely a problem with the computer or its device drivers,
-but it is possible to force Ren'Py to reload the textures by resizing the
-window, or pressing the F key to toggle fullscreen mode.
+Es gab Berichte über Systeme, die nach dem Versetzen in den Standby- oder
+Ruhezustand und dem Aufwecken Texturen verlieren. Das liegt vermutlich am
+Computer oder dessen Gerätetreibern; du kannst Ren'Py jedoch zwingen,
+Texturen neu zu laden, indem du die Fenstergröße änderst oder mit der
+Taste ``F`` zwischen Vollbild- und Fenstermodus wechselst.
 
-Flickering Variable Refresh Rate Displays
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Flimmern auf Displays mit variabler Bildwiederholrate
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On some systems with variable refresh rate displays (such as G-Sync or FreeSync displays), visible flickering may occur
-when the display's refresh rate changes. This is a property of the display. By default, when the screen is static,
-Ren'Py will slow the framrate to 5 FPS to reduce power consumption.
+Auf einigen Systemen mit Displays mit variabler Bildwiederholrate (wie
+G-Sync oder FreeSync) kann beim Wechsel der Bildwiederholrate sichtbares
+Flimmern auftreten. Das ist eine Eigenschaft des Displays. Standardmäßig
+drosselt Ren'Py bei statischem Bild die Framerate auf 5 FPS, um den
+Stromverbrauch zu senken.
 
-To disable this power-saving feature, press shift+G when the game is running, navigate to the "Powersave" section,
-and choose "Disable." You can then choose "Return" and resume the game - despite the warning about changes taking effect
-the next time the program is run, this change will take effect immediately.
+Um diese Stromsparfunktion zu deaktivieren, drücke im laufenden Spiel
+``Shift+G``, gehe zum Bereich „Powersave“ und wähle „Disable“.
+Anschließend kannst du „Return“ wählen und das Spiel fortsetzen –
+trotz des Hinweises, dass Änderungen erst beim nächsten Programmstart
+wirksam werden, greift diese Änderung sofort.
