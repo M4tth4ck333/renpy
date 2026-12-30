@@ -1,23 +1,21 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
 from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
 from renpy.compat import PY2, basestring, bchr, bord, chr, open, pystr, range, round, str, tobytes, unicode  # *
@@ -79,8 +77,8 @@ def print(*args, **kwargs):
     """
     :undocumented:
 
-    This is a variant of the print function that forces a checkpoint
-    at the start of the next statement, so that it can't be rolled past.
+    Variante von `print`, die am Beginn der nächsten Anweisung einen Checkpoint
+    erzwingt, damit nicht über sie hinweg zurückgerollt (rollback) werden kann.
     """
 
     renpy.game.context().force_checkpoint = True  # type: ignore
@@ -89,10 +87,10 @@ def print(*args, **kwargs):
 
 def _(s):
     """
-    :undocumented: Documented directly in the .rst.
+    :undocumented: Direkt in der .rst dokumentiert.
 
-    Flags a string as translatable, and returns it immediately. The string
-    will be translated when displayed by the text displayable.
+    Markiert eine Zeichenkette als übersetzbar und gibt sie sofort zurück.
+    Die Übersetzung erfolgt beim Anzeigen über ein Text-Displayable.
     """
 
     return s
@@ -107,31 +105,28 @@ def _p(s):
     :doc: underscore_p
     :name: _p
 
-    Reformats a string and flags it as translatable. The string will be
-    translated when displayed by the text displayable. This is intended
-    to define multi-line for use in strings, of the form::
+    Formatiert eine Zeichenkette neu und markiert sie als übersetzbar. Die
+    Übersetzung erfolgt beim Anzeigen über ein Text-Displayable. Gedacht für
+    mehrzeilige Texte wie::
 
         define gui.about = _p("""
-            These two lines will be combined together
-            to form a long line.
+            Diese beiden Zeilen werden zu einer
+            langen Zeile verbunden.
 
-            This line will be separate.
+            Diese Zeile bleibt getrennt.
             """)
 
-    The reformatting is done by breaking the text up into lines,
-    removing whitespace from the start and end of each line. Blank lines
-    are removed at the end. When there is a blank line, a blank line is
-    inserted to separate paragraphs. The {p} tag breaks a line, but
-    doesn't add a blank one.
+    Zeilen werden geteilt und am Anfang/Ende getrimmt; nachgestellte Leerzeilen
+    entfallen. Leerzeilen im Text trennen Absätze. Der Tag `{p}` bricht die
+    Zeile um, fügt aber keinen zusätzlichen Absatzabstand ein.
 
-    This can be used in a string translation, using the construct::
+    In Übersetzungen nutzbar als::
 
-        old "These two lines will be combined together to form a long line.\\n\\nThis line will be separate."
+        old "Diese beiden Zeilen werden zu einer langen Zeile verbunden.\\n\\nDiese Zeile bleibt getrennt."
         new _p("""
-            These two lines will be combined together
-            to form a long line. Bork bork bork.
+            Diese beiden Zeilen werden zu einer langen Zeile verbunden. Bork bork bork.
 
-            This line will be separate. Bork bork bork.
+            Diese Zeile bleibt getrennt. Bork bork bork.
             """)
     '''
 
@@ -169,7 +164,7 @@ def input(*args, **kwargs):
     """
 
     raise Exception(
-        "The Python input and raw_input functions do not work with Ren'Py. Please use the renpy.input function instead."
+        "Die Python-Funktionen input und raw_input funktionieren in Ren'Py nicht. Bitte stattdessen renpy.input verwenden."
     )
 
 
