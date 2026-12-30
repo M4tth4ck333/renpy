@@ -1,52 +1,53 @@
-Quickstart
-==========
+Schnellstart (Quickstart)
+=========================
 
-Welcome to the Ren'Py quickstart manual. The purpose of this manual is
-to demonstrate how you can make a Ren'Py game from scratch in a few
-easy steps. We'll do this by showing how to make a simple game,
-*The Question*.
+Willkommen zum Ren'Py-Schnellstart-Handbuch. Ziel dieses Handbuchs ist es,
+zu zeigen, wie du in wenigen einfachen Schritten ein Ren'Py-Spiel von Grund
+auf erstellst. Dazu zeigen wir, wie ein einfaches Spiel – *The Question* –
+entsteht.
 
-The Ren'Py Launcher
+Der Ren'Py-Launcher
 -------------------
 
 
-Before you begin making a game, you should first take some time to
-learn how the Ren'Py launcher works. The launcher lets you create,
-manage, edit, and run Ren'Py projects.
+Bevor du mit der Entwicklung eines Spiels beginnst, solltest du dir etwas
+Zeit nehmen, um die Funktionsweise des Ren'Py-Launchers kennenzulernen. Mit
+dem Launcher kannst du Ren'Py-Projekte erstellen, verwalten, bearbeiten und
+starten.
 
-**Getting Started.** To get started you'll want to
-`download Ren'Py <https://www.renpy.org/latest.html>`_.
+**Erste Schritte.** Zum Einstieg solltest du
+`Ren'Py herunterladen <https://www.renpy.org/latest.html>`_.
 
-Once you've downloaded Ren'Py, you'll want to extract and run it.
+Sobald du Ren'Py heruntergeladen hast, entpacke es und starte es.
 
-* On Windows, double click on the executable file you download. It will
-  extract Ren'Py into a folder named :file:`renpy-{<version>}`. You can change
-  into that folder and run :file:`renpy.exe`. (It may be presented
-  as :file:`renpy` if extensions are hidden.)
+- Unter Windows doppelklicke auf die heruntergeladene ausführbare Datei. Sie
+  entpackt Ren'Py in einen Ordner namens :file:`renpy-{<version>}`. Wechsle
+  in diesen Ordner und starte :file:`renpy.exe`. (Bei ausgeblendeten
+  Dateiendungen wird sie möglicherweise als :file:`renpy` angezeigt.)
 
-* On Mac OS X, double-click on the downloaded drive image to mount it as a
-  drive. When the drive opens, copy the folder named :file:`renpy-{<version>}`
-  somewhere else. (Where does not matter, but it has to be moved out of
-  the read-only drive image. Do not move the renpy app out of the folder it's in
-  – it won't work elsewhere.) Then change into it, and run the :file:`renpy`
-  application.
+- Unter macOS doppelklicke auf das heruntergeladene Disk-Image, um es als
+  Laufwerk einzubinden. Wenn sich das Laufwerk öffnet, kopiere den Ordner
+  :file:`renpy-{<version>}` an eine andere Stelle. (Wohin ist egal, aber er
+  muss aus dem schreibgeschützten Disk-Image herausbewegt werden. Verschiebe
+  die ``renpy``-App nicht aus ihrem Ordner – dort funktioniert sie nicht.)
+  Wechsle dann in den Ordner und starte die Anwendung :file:`renpy`.
 
-* On Linux, unpack the tarball, change into the :file:`renpy-{<version>}`
-  directory, and then run :file:`renpy.sh`.
+- Unter Linux entpacke das Tarball-Archiv, wechsle in das Verzeichnis
+  :file:`renpy-{<version>}` und starte dann :file:`renpy.sh`.
 
-After running this, the Ren'Py launcher should run.
+Danach sollte der Ren'Py-Launcher starten.
 
-The Ren'Py launcher has been translated to multiple languages. To
-change the language, choose "preferences" at the bottom right, and then
-select the language.
+Der Ren'Py-Launcher wurde in mehrere Sprachen übersetzt. Um die Sprache zu
+ändern, wähle unten rechts „preferences“ und anschließend die gewünschte
+Sprache.
 
-**Choosing and Launching a Project.** You should first see what the
-completed *The Question* game looks like. To do this, start the Ren'Py
-launcher, and choose "The Question" from the first screen. Choose
-"Launch Project" to start *The Question*.
+**Ein Projekt auswählen und starten.** Zunächst solltest du dir ansehen,
+wie das fertige Spiel *The Question* aussieht. Starte dazu den
+Ren'Py-Launcher und wähle auf dem ersten Bildschirm „The Question“. Wähle
+„Launch Project“, um *The Question* zu starten.
 
-You can get back to the Ren'Py demo by doing the same thing, but
-choosing "Tutorial" instead of "The Question".
+Zurück zur Ren'Py-Demo gelangst du auf demselben Weg, indem du statt „The
+Question“ „Tutorial“ wählst.
 
 .. ifconfig:: renpy_figures
 
@@ -54,56 +55,56 @@ choosing "Tutorial" instead of "The Question".
     .. figure:: quickstart/launcher.png
         :width: 100%
 
-        The main screen of the Ren'Py launcher.
+        Der Hauptbildschirm des Ren'Py-Launchers.
 
     .. figure:: quickstart/project_name.png
         :width: 100%
 
-        Naming a new project.
+        Benennen eines neuen Projekts.
 
     .. figure:: quickstart/resolution.png
         :width: 100%
 
-        Selecting the project resolution.
+        Auswählen der Projektauflösung.
 
     .. figure:: quickstart/color.png
         :width: 100%
 
-        Selecting the accent and background colors for the default theme.
+        Auswählen der Akzent- und Hintergrundfarben für das Standard-Theme.
 
 
-**Creating a new Project.**
-Create a new project by choosing "Create New Project" from the
-launcher.
+**Ein neues Projekt erstellen.**
+Erstelle ein neues Projekt, indem du im Launcher „Create New Project“
+wählst.
 
-If this is your first time creating a project, Ren'Py may ask you to
-select the projects directory. This is a directory (also called a folder)
-where new projects are created, and is scanned for existing projects. The
-directory chooser might pop up below Ren'Py, so be sure to look for it
-there.
+Wenn du zum ersten Mal ein Projekt erstellst, bittet Ren'Py dich
+möglicherweise, das Projektverzeichnis auszuwählen. Das ist ein Verzeichnis
+(auch Ordner genannt), in dem neue Projekte angelegt werden und das nach
+bestehenden Projekten durchsucht wird. Der Verzeichnisauswahldialog öffnet
+sich unter Umständen hinter Ren'Py – schau also dort nach.
 
-The launcher will then ask you for a project name. Since
-"The Question" is already taken, you should enter something different,
-like "My Question", and type enter.
+Der Launcher fragt dich anschließend nach einem Projektnamen. Da „The
+Question“ bereits vergeben ist, gib etwas anderes ein, etwa „My Question“,
+und drücke Eingabe.
 
-After that, the launcher will ask you to select the project resolution.
-1280x720 is a good compromise between game size and image quality.
-For the purpose of this tutorial, we will select 1280x720 to match
-"The Question" game art, then click "Continue".
+Danach bittet der Launcher dich, die Projektauflösung zu wählen. ``1280x720``
+ist ein guter Kompromiss zwischen Spielgröße und Bildqualität. Für dieses
+Tutorial wählen wir ``1280x720``, passend zur Grafik von „The Question“,
+und klicken auf „Continue“.
 
-The launcher will then ask you to choose a color scheme – an accent and
-background color for the new GUI. It doesn't matter what you pick at
-this point, so just pick something you find appealing, and then click
-"Continue".
+Anschließend bittet der Launcher dich, ein Farbschema zu wählen – eine
+Akzent- und eine Hintergrundfarbe für das neue GUI. Was du hier wählst, ist
+zunächst egal; nimm einfach etwas, das dir gefällt, und klicke auf
+„Continue“.
 
-At this point, Ren'Py will process for a bit, and spit out a simple game
-template. The template used placeholder art and text, but is runnable, and
-supports expected features like rollback, loading, and saving. Choose
-"Launch Project" to run it.
+Ren'Py arbeitet nun kurz und erzeugt eine einfache Spielvorlage. Die Vorlage
+verwendet Platzhalter-Grafiken und -Texte, ist aber lauffähig und
+unterstützt erwartete Funktionen wie Rollback, Laden und Speichern. Wähle
+„Launch Project“, um sie zu starten.
 
 
-A Simple Game
--------------
+Ein einfaches Spiel
+-------------------
 
 ::
 
@@ -119,72 +120,71 @@ A Simple Game
 
         "Sylvie" "Sure!"
 
-This is a very simple Ren'Py game. It doesn't include any pictures or
-music, but it does show a conversation between two characters, and a
-line of narration.
+Das ist ein sehr einfaches Ren'Py-Spiel. Es enthält weder Bilder noch Musik,
+zeigt aber eine Unterhaltung zwischen zwei Charakteren und eine
+Erzählzeile.
 
-To try this out, from the top screen of the launcher select "My Question"
-project, and then choose "script.rpy" from under Edit File. If this is
-your first time, Ren'Py will ask you to select an editor. We recommend Visual
-Studio Code for new creators - in addition to being a solid choice, the launcher
-can also download it for you.
-Then it will open the script file in the editor.
+Um das auszuprobieren, wähle im oberen Bildschirm des Launchers das Projekt
+„My Question“ und klicke unter „Edit File“ auf „script.rpy“. Falls es dein
+erstes Mal ist, bittet Ren'Py dich, einen Editor auszuwählen. Für neue
+Ersteller empfehlen wir Visual Studio Code – es ist nicht nur eine solide
+Wahl, der Launcher kann es auch für dich herunterladen. Anschließend öffnet
+sich die Skriptdatei im Editor.
 
-Once the editor opens, erase everything in :file:`script.rpy`. We're starting
-from scratch, so you don't need what's there. Copy the example above into
-:file:`script.rpy`, and save it.
+Sobald sich der Editor öffnet, lösche alles in :file:`script.rpy`. Wir
+fangen bei null an und brauchen den vorhandenen Inhalt nicht. Kopiere das
+obige Beispiel in :file:`script.rpy` und speichere die Datei.
 
-You're now ready to run this example. Go back to the launcher, and
-choose "Launch Project". Ren'Py will start up. Notice how, without any
-extra work, Ren'Py has given you menus that let you load and save the
-game, and change various preferences. When ready, click "Launch Project",
-and play through this example game.
+Jetzt kannst du das Beispiel ausführen. Kehre zum Launcher zurück und wähle
+„Launch Project“. Ren'Py startet. Beachte, wie Ren'Py dir ohne Mehraufwand
+Menüs bereitstellt, mit denen du das Spiel laden und speichern sowie
+verschiedene Einstellungen ändern kannst. Wenn du bereit bist, klicke auf
+„Launch Project“ und spiele das Beispielspiel durch.
 
-This example shows some of the commonly-used Ren'Py statements.
+Dieses Beispiel zeigt einige der häufig verwendeten Ren'Py-Anweisungen.
 
-The first line is a :ref:`label statement <label-statement>`. The label
-statement is used to give a name to a place in the program. In this case,
-we create a label named ``start``. The start label is special, as it's
-where Ren'Py scripts begin running when the user clicks "Start Game" on
-the main menu.
+Die erste Zeile ist eine :ref:`label-Anweisung <label-statement>`. Mit ihr
+wird einer Stelle im Programm ein Name gegeben. Hier legen wir ein Label
+namens ``start`` an. Das ``start``-Label ist besonders, weil Ren'Py-Skripte
+dort beginnen, wenn der Nutzer im Hauptmenü auf „Start Game“ klickt.
 
-The other lines are :ref:`say statements <say-statement>`. There are two
-forms of the say statement. The first is a string (beginning with a double-quote,
-containing characters, and ending with a double-quote) on a line by
-itself, which is used for narration, and the thoughts of the main
-character. The second form consists of two strings. It's used for
-dialogue, with the first string being a character name and the second
-being what that character is saying.
+Die übrigen Zeilen sind :ref:`say-Anweisungen <say-statement>`. Es gibt zwei
+Formen der ``say``-Anweisung. Die erste ist eine Zeichenkette (beginnend mit
+einem doppelten Anführungszeichen, mit Zeichen dazwischen und endend mit
+einem doppelten Anführungszeichen) in einer eigenen Zeile; sie dient für
+Erzähltexte und die Gedanken der Hauptfigur. Die zweite Form besteht aus zwei
+Zeichenketten und dient für Dialoge: Die erste ist der Name des Charakters,
+die zweite das, was er sagt.
 
-Note that all the say statements are indented by four spaces. This is
-because they are a block underneath the label statement. In Ren'Py,
-blocks must be indented relative to the prior statement, and all of
-the statements in a block must be indented by the same amount.
+Beachte, dass alle ``say``-Anweisungen um vier Leerzeichen eingerückt sind.
+Das liegt daran, dass sie einen Block unterhalb der ``label``-Anweisung
+bilden. In Ren'Py müssen Blöcke relativ zur vorherigen Anweisung eingerückt
+sein, und alle Anweisungen eines Blocks müssen gleich weit eingerückt sein.
 
-When strings contain double-quote characters, those characters need to
-be preceded by a backslash. For example
+Enthalten Zeichenketten doppelte Anführungszeichen, muss ihnen ein
+Backslash vorangestellt werden. Zum Beispiel:
 
 ::
 
     ###
-        "Sylvie" "Did you ever hear Lincon's famous saying, \"The problem with Internet quotations is that many of them are not genuine.\""
+        "Sylvie" "Did you ever hear Lincoln's famous saying, \"The problem with Internet quotations is that many of them are not genuine.\""
 
-While this simple game isn't much to look at, it's an example of how
-easy it is to get something working in Ren'Py. We'll add the pictures
-in a little bit, but first, let's see how to define characters.
+Auch wenn dieses einfache Spiel optisch noch nicht viel hermacht, zeigt es,
+wie leicht sich in Ren'Py etwas Lauffähiges aufbauen lässt. Bilder fügen
+wir gleich hinzu – zuerst sehen wir uns an, wie Charaktere definiert werden.
 
-Characters
-----------
+Charaktere (Characters)
+-----------------------
 
-*Main article:* :ref:`defining-character-objects`
+*Hauptartikel:* :ref:`defining-character-objects`
 
-One problem with the first example is that it requires you to
-repeatedly type the name of a character each time they speak. In a
-dialogue-heavy game, this might be a lot of typing. Also, both
-character names are displayed in the same way, in the accent color
-selected when starting the game. To fix this, Ren'Py lets you define
-characters in advance. This lets you associate a short name with a
-character, and to change the color of the character's name.
+Ein Problem des ersten Beispiels ist, dass du bei jedem Sprechen wiederholt
+den Namen des Charakters eintippen musst. In einem dialoglastigen Spiel kann
+das viel Tipparbeit sein. Außerdem werden beide Charakternamen gleich
+dargestellt, in der beim Start gewählten Akzentfarbe. Um das zu beheben,
+lässt Ren'Py dich Charaktere vorab definieren. So kannst du einen kurzen
+Namen mit einem Charakter verknüpfen und die Farbe des Charakternamens
+ändern.
 
 ::
 
@@ -204,29 +204,29 @@ character, and to change the color of the character's name.
         m "Sure!"
 
 
-The first and second lines define characters. The first line
-defines a character with the short name of "s", the long name
-"Sylvie", with a name that is shown in a greenish color. (The colors
-are red-green-blue hex triples, as used in web pages.)
+Die erste und zweite Zeile definieren Charaktere. Die erste Zeile definiert
+einen Charakter mit dem Kurznamen ``"s"``, dem langen Namen ``"Sylvie"``
+und einem grünlichen Farbton für den Namen. (Die Farben sind
+Rot-Grün-Blau-Hex-Tripel wie auf Webseiten.)
 
-The second line creates a character with a short name "m", a long name
-"Me", with the name shown in a bluish color. Other characters can be
-defined by copying one of the character lines, and changing the short
-name, long name, and color.
+Die zweite Zeile erstellt einen Charakter mit dem Kurznamen ``"m"``, dem
+langen Namen ``"Me"`` und einem bläulichen Namen. Weitere Charaktere lassen
+sich definieren, indem eine der ``Character``-Zeilen kopiert und Kurzname,
+langer Name sowie Farbe angepasst werden.
 
-We've also changed the say statements to use character objects instead
-of a character name string. This tells Ren'Py to use the characters
-we defined.
+Außerdem haben wir die ``say``-Anweisungen so geändert, dass sie statt einer
+Namenszeichenkette Charakter-Objekte verwenden. Damit weist du Ren'Py an,
+die definierten Charaktere zu nutzen.
 
-Images
-------
+Bilder (Images)
+---------------
 
-*Main article:* :doc:`displaying_images`
+*Hauptartikel:* :doc:`displaying_images`
 
-A visual novel isn't much of a visual novel without pictures. Here's another
-scene from "The Question". This also includes statements that show images
-to the player. This can fully replace the previous section of script, if
-you want to try it out.
+Eine Visual Novel ist ohne Bilder nur halb so schön. Hier ist eine weitere
+Szene aus „The Question“. Sie enthält auch Anweisungen, die dem Spieler
+Bilder anzeigen. Du kannst den vorherigen Skriptabschnitt vollständig
+dadurch ersetzen, wenn du es ausprobieren möchtest.
 
 ::
 
@@ -259,54 +259,59 @@ you want to try it out.
 
         "Silence."
 
-This segment of script introduces two new statements. The ``scene`` statement on
-line 6 clears all images and displays a background image. The ``show`` statements
-on lines 16 and 26 display a sprite on top of the background, and change the
-displaying sprite, respectively.
+Dieser Skriptabschnitt führt zwei neue Anweisungen ein. Die
+``scene``-Anweisung in Zeile 6 löscht alle Bilder und zeigt ein
+Hintergrundbild an. Die ``show``-Anweisungen in den Zeilen 16 und 26
+zeigen ein Sprite über dem Hintergrund bzw. tauschen das angezeigte Sprite
+aus.
 
-In Ren'Py, each image has a name. The name consists of a tag, and optionally
-one or more attributes. Both the tag and attributes should begin with a
-letter, and contain letters, numbers, and underscores. For example:
+In Ren'Py hat jedes Bild einen Namen. Der Name besteht aus einem Tag und
+optional einem oder mehreren Attributen. Sowohl Tag als auch Attribute
+sollten mit einem Buchstaben beginnen und nur Buchstaben, Ziffern und
+Unterstriche enthalten. Zum Beispiel:
 
-* In the scene statement on line 6, the tag is "bg", and the attribute is
-  "meadow."  By convention, background images should use the tag bg.
+- In der ``scene``-Anweisung in Zeile 6 ist der Tag ``"bg"`` und das
+  Attribut ``"meadow"``. Konventionsgemäß sollten Hintergrundbilder den Tag
+  ``bg`` verwenden.
 
-* In the first show statement on line 16, the tag is "sylvie", and the
-  attributes are "green" and "smile".
+- In der ersten ``show``-Anweisung in Zeile 16 ist der Tag ``"sylvie"``
+  und die Attribute sind ``"green"`` und ``"smile"``.
 
-* In the second show statement on line 26, the tag is "sylvie", and the
-  attributes are "green" and "surprised".
+- In der zweiten ``show``-Anweisung in Zeile 26 ist der Tag ``"sylvie"``
+  und die Attribute sind ``"green"`` und ``"surprised"``.
 
-Only one image with a given tag can be shown at the same time. When a
-second image with the same tag is show, it replaces the first image, as
-happens on line 26.
+Es kann immer nur ein Bild mit einem bestimmten Tag gleichzeitig angezeigt
+werden. Wird ein zweites Bild mit demselben Tag angezeigt, ersetzt es das
+erste Bild – wie in Zeile 26.
 
 
-Ren'Py searches for image files in the images directory, which can be
-found by selecting "images" in the "Open Directory" section of the
-launcher. Ren'Py expects character art to be an PNG, WEBP, or AVIF file,
-while background art should be a JPG, JPEG, PNG, WEBP, or AVIF file.
-SVG files are also supported, but mostly used to customize the interface.
-The name of a file is very important – the extension is removed, the file
-name is forced to lowercase, and that's used as the image name.
+Ren'Py sucht nach Bilddateien im ``images``-Verzeichnis, das du über
+„images“ im Bereich „Open Directory“ des Launchers erreichst. Ren'Py
+erwartet Charaktergrafiken als PNG-, WEBP- oder AVIF-Datei, während
+Hintergrundgrafiken JPG-, JPEG-, PNG-, WEBP- oder AVIF-Dateien sein
+sollten. SVG-Dateien werden ebenfalls unterstützt, aber meist zur
+Anpassung der Oberfläche genutzt. Der Dateiname ist sehr wichtig: Die
+Endung wird entfernt, der Name wird in Kleinbuchstaben umgewandelt, und das
+ergibt den Bildnamen.
 
-For example, the following files, placed in the images directory, define the
-following images.
+Befinden sich beispielsweise die folgenden Dateien im ``images``-Verzeichnis,
+definieren sie die entsprechenden Bilder:
 
-* "bg meadow.jpg" -> ``bg meadow``
-* "sylvie green smile.png" -> ``sylvie green smile``
-* "sylvie green surprised.png" -> ``sylvie green surprised``
+- ``"bg meadow.jpg"`` -> ``bg meadow``
+- ``"sylvie green smile.png"`` -> ``sylvie green smile``
+- ``"sylvie green surprised.png"`` -> ``sylvie green surprised``
 
-Since the filenames are lowercase, the following also holds.
+Da Dateinamen in Kleinbuchstaben umgewandelt werden, gilt auch:
 
-* "Sylvie Green Surprised.png" -> ``sylvie green surprised``
+- ``"Sylvie Green Surprised.png"`` -> ``sylvie green surprised``
 
-Images can be placed in subdirectories (subfolders) under the images directory.
-The directory name is ignored and only the filename is used to define the
-image name.
+Bilder können in Unterverzeichnissen (Unterordnern) unterhalb von
+``images`` liegen. Der Verzeichnisname wird ignoriert, und nur der
+Dateiname bestimmt den Bildnamen.
 
-**Hide Statement.**
-Ren'Py also supports a ``hide`` statement, which hides the given image.
+**Hide-Anweisung.**
+Ren'Py unterstützt außerdem die ``hide``-Anweisung, die das angegebene Bild
+ausblendet.
 
 ::
 
@@ -320,41 +325,40 @@ Ren'Py also supports a ``hide`` statement, which hides the given image.
 
         m "That wasn't what I meant!"
 
-It's actually pretty rare that you'll need to use hide. Show can be
-used when a character is changing emotions, while scene is used when
-everyone leaves. You only need to use hide when a character leaves and
-the scene stays the same.
+In der Praxis brauchst du ``hide`` recht selten. ``show`` lässt sich nutzen,
+wenn ein Charakter seine Emotion ändert, während ``scene`` verwendet wird,
+wenn alle gehen. ``hide`` brauchst du nur, wenn ein Charakter geht und die
+Szene gleich bleibt.
 
-**Image Statement.**
-Sometimes, a creator might not want to let Ren'Py define images
-automatically. This is what the ``image`` statement is for. It should
-be at the top level of the file (unindented, and before label start),
-and can be used to map an image name to an image file. For example::
+**Image-Anweisung.**
+Manchmal möchte ein Ersteller Bilder nicht automatisch von Ren'Py
+definieren lassen. Dafür gibt es die ``image``-Anweisung. Sie sollte auf
+oberster Ebene der Datei stehen (nicht eingerückt und vor ``label start``)
+und kann einen Bildnamen einer Bilddatei zuordnen. Zum Beispiel::
 
     image logo = "renpy logo.png"
     image eileen happy = "eileen_happy_blue_dress.png"
 
-The image statement is run at init time, before label start and the rest
-of the game script that interacts with the player.
+Die ``image``-Anweisung wird zur Init-Zeit ausgeführt – vor ``label start``
+und dem restlichen Spielskript, das mit dem Spieler interagiert.
 
-The image statement can also be used for more complex tasks, but that's
-discussed :doc:`elsewhere <displaying_images>`.
+Die ``image``-Anweisung kann auch für komplexere Aufgaben verwendet werden;
+das wird :doc:`an anderer Stelle <displaying_images>` behandelt.
 
 
-Transitions
------------
+Übergänge (Transitions)
+-----------------------
 
-*Main article:* :doc:`transitions`
+*Hauptartikel:* :doc:`transitions`
 
-In the script above, pictures pop in and out instantaneously. Since
-changing location or having a character enter or leave a scene is
-important, Ren'Py supports transitions that allow effects to be
-applied when what is being shown changes.
+Im obigen Skript ploppen Bilder augenblicklich ein und aus. Da der Wechsel
+des Orts oder das Betreten bzw. Verlassen einer Szene wichtig ist,
+unterstützt Ren'Py Übergänge (Transitions), mit denen sich Effekte auf
+Änderungen der Anzeige anwenden lassen.
 
-Transitions change what is displayed from what it was at the end of
-the last interaction (dialogue, menu, or transition – among other
-statements) to what it looks like after scene, show, and hide statements
-have run.
+Übergänge verändern die Anzeige vom Zustand am Ende der letzten Interaktion
+(Dialog, Menü oder Übergang – neben anderen Anweisungen) zu dem Zustand
+nach Ausführung von ``scene``-, ``show``- und ``hide``-Anweisungen.
 
 ::
 
@@ -382,22 +386,22 @@ have run.
 
         m "Will you be my artist for a visual novel?"
 
-The with statement takes the name of a transition to use. The most
-common one is ``dissolve`` which dissolves from one screen to the
-next. Another useful transition is ``fade`` which fades the
-screen to black, and then fades in the new screen.
+Die ``with``-Anweisung nimmt den Namen des zu verwendenden Übergangs
+entgegen. Der häufigste ist ``dissolve``, der weich von einem Screen zum
+nächsten überblendet. Ein weiterer nützlicher Übergang ist ``fade``, der den
+Bildschirm schwarz ausblendet und den neuen Screen einblendet.
 
-When a transition is placed after multiple scene, show, or hide
-statements, it applies to them all at once. If you were to write::
+Steht ein Übergang nach mehreren ``scene``-, ``show``- oder
+``hide``-Anweisungen, gilt er für alle gleichzeitig. Wenn du schreibst::
 
     ###
         scene bg meadow
         show sylvie green smile
         with dissolve
 
-Both the "bg meadow" and "sylvie green smile" images would be dissolved in
-at the same time. To dissolve them in one at a time, you need to write two
-with statements::
+werden sowohl ``"bg meadow"`` als auch ``"sylvie green smile"``
+gleichzeitig eingeblendet. Um sie nacheinander einzublenden, brauchst du
+zwei ``with``-Anweisungen::
 
     ###
         scene bg meadow
@@ -405,9 +409,8 @@ with statements::
         show sylvie green smile
         with dissolve
 
-This first dissolves in the meadow, and then dissolves in sylvie. If
-you wanted to instantly show the meadow, and then show sylvie, you
-could write::
+Das blendet zuerst die Wiese ein und dann Sylvie. Möchtest du die Wiese
+sofort anzeigen und Sylvie danach einblenden, kannst du schreiben::
 
     ###
         scene bg meadow
@@ -415,131 +418,127 @@ could write::
         show sylvie smile
         with dissolve
 
-Here, None is used to indicate a special transition that updates
-Ren'Py's idea of what the prior screen was, without actually showing
-anything to the player.
+Hier bezeichnet ``None`` einen speziellen Übergang, der Ren'Pys Vorstellung
+des vorherigen Screens aktualisiert, ohne dem Spieler etwas anzuzeigen.
 
-Positions
----------
+Positionen (Positions)
+----------------------
 
-*Main article:* :doc:`transforms`
+*Hauptartikel:* :doc:`transforms`
 
-By default, images are shown centered horizontally, and with their
-bottom edge touching the bottom of the screen. This is usually okay
-for backgrounds and single characters, but when showing more than one
-character on the screen it probably makes sense to do it at another
-position. It also might make sense to reposition a character for story
-purposes.
+Standardmäßig werden Bilder horizontal zentriert angezeigt, wobei ihre
+Unterkante den unteren Bildschirmrand berührt. Für Hintergründe und einzelne
+Charaktere passt das meist; zeigt man jedoch mehrere Charaktere gleichzeitig,
+ist eine andere Position sinnvoll. Auch aus erzählerischen Gründen kann es
+passen, einen Charakter umzupositionieren.
 
 ::
 
    ###
         show sylvie green smile at right
 
-To do this repositioning, add an ``at`` clause to a show statement. The at
-clause takes a position, and shows the image at that position. Ren'Py
-includes several predefined positions: ``left`` for the left side of
-the screen, ``right`` for the right side, ``center`` for centered
-horizontally (the default), and ``truecenter`` for centered
-horizontally and vertically.
+Dazu fügst du der ``show``-Anweisung eine ``at``-Klausel hinzu. Sie nimmt
+eine Position entgegen und zeigt das Bild an dieser Stelle. Ren'Py enthält
+mehrere vordefinierte Positionen: ``left`` für die linke Bildschirmseite,
+``right`` für die rechte Seite, ``center`` für horizontale Zentrierung (der
+Standard) und ``truecenter`` für horizontale und vertikale Zentrierung.
 
-Creators can define their own positions, and event complicated moves,
-but that's outside of the scope of this quickstart.
+Ersteller können eigene Positionen und sogar komplexe Bewegungen
+definieren – das sprengt jedoch den Rahmen dieses Schnellstarts.
 
-Music and Sound
+Musik und Sound
 ---------------
 
-*Main article:* :doc:`audio`
+*Hauptartikel:* :doc:`audio`
 
-Most Ren'Py games play music in the background. Music is played with the
-``play music`` statement. The play music statement takes a filename that
-is interpreted as an audio file to play.  Audio filenames are interpreted
-relative to the game directory. Audio files should be in opus, ogg vorbis,
-or mp3 format.
+Die meisten Ren'Py-Spiele spielen Musik im Hintergrund. Musik wird mit der
+``play music``-Anweisung abgespielt. Sie nimmt einen Dateinamen entgegen,
+der als Audiodatei interpretiert wird. Audiodateinamen beziehen sich auf
+das ``game``-Verzeichnis. Audiodateien sollten im Format Opus, Ogg Vorbis
+oder MP3 vorliegen.
 
-For example::
+Zum Beispiel::
 
     ###
         play music "audio/illurock.ogg"
 
-When changing music, one can supply a ``fadeout`` and a ``fadein`` clause, which
-are used to fade out the old music and fade in the new music. ::
+Beim Wechseln der Musik lassen sich ``fadeout``- und ``fadein``-Klauseln
+angeben, um die alte Musik aus- und die neue einzublenden. ::
 
     ###
         play music "audio/illurock.ogg" fadeout 1.0 fadein 1.0
 
-The ``queue music`` statement plays an audio file after the current file
-finishes playing. ::
+Die ``queue music``-Anweisung spielt eine Audiodatei ab, sobald die aktuelle
+Datei beendet ist. ::
 
     ###
         queue music "audio/next_track.opus"
 
-Music can be stopped with the ``stop music`` statement, which can also
-optionally take a fadeout clause. ::
+Musik lässt sich mit ``stop music`` anhalten, was optional ebenfalls eine
+``fadeout``-Klausel akzeptiert. ::
 
     ###
         stop music
 
-Sound effects can be played with the ``play sound`` statement. Unlike music, sound
-effects do not loop. ::
+Soundeffekte werden mit ``play sound`` abgespielt. Anders als Musik loopen
+Soundeffekte nicht. ::
 
     ###
         play sound "audio/effect.ogg"
 
 
-When a filename is in the :file:`game/audio` directory, and the name without the
-file extension can be used as a Python variable (that is, it begins with
-a letter, and contains only letters, numbers, and underscores), it is possible
-to play that file without using quotes.
+Liegt eine Datei im Verzeichnis :file:`game/audio` und lässt sich ihr Name
+ohne Dateiendung als Python-Variable verwenden (beginnt also mit einem
+Buchstaben und enthält nur Buchstaben, Ziffern und Unterstriche), kannst du
+sie ohne Anführungszeichen abspielen.
 
-For example, if :file:`game/audio/illurock.ogg` exists, we can write::
+Existiert beispielsweise :file:`game/audio/illurock.ogg`, kannst du
+schreiben::
 
     ###
         play music illurock
 
-See :ref:`the audio namespace <audio-namespace>` for more details.
+Weitere Details findest du im :ref:`Audio-Namensraum <audio-namespace>`.
 
 
 .. _pause-statement:
 
-Pause Statement
----------------
+Pause-Anweisung (Pause Statement)
+---------------------------------
 
-The ``pause`` statement causes Ren'Py to pause until the mouse is clicked. ::
+Die ``pause``-Anweisung lässt Ren'Py pausieren, bis ein Mausklick erfolgt. ::
 
     ###
         pause
 
-If a number is given, the pause will end when that number of seconds
-have elapsed. ::
+Wird eine Zahl angegeben, endet die Pause nach Ablauf dieser Sekundenanzahl. ::
 
     ###
         pause 3.0
 
 
-Ending the Game
----------------
+Das Spiel beenden
+-----------------
 
-You can end the game by running the ``return`` statement, without having
-called anything. Before doing this, it's best to put something in the
-game that indicates that the game is ending, and perhaps giving the
-user an ending number or ending name. ::
+Du kannst das Spiel beenden, indem du ``return`` ausführst, ohne zuvor
+etwas aufgerufen zu haben. Davor sollte im Spiel ein Hinweis auf das Ende
+erscheinen, vielleicht mit Endnummer oder -name. ::
 
     ###
         ".:. Good Ending."
 
         return
 
-That's all you need to make a kinetic novel, a game without any
-choices in it. Now, we'll look at what it takes to make a game that
-presents menus to the user.
+Mehr brauchst du nicht für eine Kinetic Novel – ein Spiel ohne
+Auswahlmöglichkeiten. Als Nächstes sehen wir uns an, wie man ein Spiel mit
+Menüs erstellt.
 
-Menus, Labels, and Jumps
--------------------------
+Menüs, Labels und Jumps
+-----------------------
 
-*Main articles:* :doc:`menus` *and* :doc:`label`
+*Hauptartikel:* :doc:`menus` *und* :doc:`label`
 
-The ``menu`` statement lets presents a choice to the player::
+Die ``menu``-Anweisung erlaubt es, dem Spieler eine Auswahl vorzulegen::
 
     ###
         s "Sure, but what's a \"visual novel?\""
@@ -568,47 +567,48 @@ The ``menu`` statement lets presents a choice to the player::
 
         "And so, we become a visual novel creating duo."
 
-This example shows how a menu can be used with Ren'Py. The menu statement
-introduces an in-game choice. It takes an indented block of lines, each
-consisting of a string followed by a colon. These are the menu choices that are
-presented to the player. Each menu choice takes its own indented block of lines,
-which is run when that menu choices is chosen.
+Dieses Beispiel zeigt, wie ein Menü in Ren'Py eingesetzt wird. Die
+``menu``-Anweisung leitet eine Auswahl im Spiel ein. Sie nimmt einen
+eingerückten Block aus Zeilen entgegen, die jeweils aus einer Zeichenkette
+gefolgt von einem Doppelpunkt bestehen. Das sind die Menüoptionen, die dem
+Spieler angezeigt werden. Jede Menüoption besitzt ihren eigenen eingerückten
+Block, der ausgeführt wird, wenn die Option gewählt wurde.
 
-In this example, each of the two menu choices runs a single ``jump`` statement.
-The jump statement transfers control to the a label defined using the label
-statement. After a jump, script statements following the label are run.
+In diesem Beispiel führt jede der beiden Optionen eine einzelne
+``jump``-Anweisung aus. ``jump`` übergibt die Steuerung an ein Label, das
+mit ``label`` definiert wurde. Nach einem ``jump`` werden die
+Skriptanweisungen nach dem Label ausgeführt.
 
-In the example above, after Sylvie asks her question, the player is presented
-with a menu containing two choices. If the player picked "It's a videogame.",
-the first jump statement is run, and Ren'Py will jump to the ``game`` label.
-This will cause the POV character to say "It's a story with pictures and music.",
-after which Ren'Py will jump to the ``marry`` label.
+Nachdem Sylvie im obigen Beispiel ihre Frage gestellt hat, erhält der
+Spieler ein Menü mit zwei Optionen. Wählt er „It's a videogame.“, wird die
+erste ``jump``-Anweisung ausgeführt und Ren'Py springt zum Label ``game``.
+Dort sagt die Ich-Figur „It's a story with pictures and music.“, und
+danach springt Ren'Py zum Label ``marry``.
 
-If there is no jump statement at the end of the block associated with the label,
-Ren'Py will continue on to the next statement. The last jump statement here is
-technically unnecessary, but is included since it makes the flow of the game
-clearer.
+Steht am Ende des Blocks zu einem Label kein ``jump``, macht Ren'Py mit der
+nächsten Anweisung weiter. Die letzte ``jump``-Anweisung hier ist technisch
+unnötig, macht den Spielablauf aber klarer.
 
-Labels may be defined in any file that is in the game directory, and ends with
-.rpy. The filename doesn't matter to Ren'Py, only the labels contained inside
-it. You can think of all the .rpy files as being equivalent to a single big
-.rpy file, with jumps used to transfer control. This gives you flexibility
-in how you organize the script of a larger game.
+Labels können in jeder ``.rpy``-Datei im ``game``-Verzeichnis definiert
+werden. Der Dateiname ist für Ren'Py egal, nur die darin enthaltenen Labels
+zählen. Du kannst dir alle ``.rpy``-Dateien wie eine einzige große
+``.rpy``-Datei vorstellen, in der ``jump`` die Steuerung weitergibt. So
+bleibst du flexibel beim Strukturieren größerer Skripte.
 
-Supporting Flags using the Default, Python and If Statements
+Flags mit Default-, Python- und If-Anweisungen unterstützen
 ------------------------------------------------------------
 
-*Main articles:* :doc:`python` *and* :doc:`conditional`
+*Hauptartikel:* :doc:`python` *und* :doc:`conditional`
 
-While some games can be made by only using the statements given above,
-other games require data to be stored and recalled later. For example,
-it might make sense for a game to remember a choice a player has made,
-return to a common section of the script, and act on the choice later. This
-is one of the reasons why Ren'Py has embedded Python support.
+Während manche Spiele nur mit den oben genannten Anweisungen auskommen,
+benötigen andere Daten, die gespeichert und später abgerufen werden können.
+Zum Beispiel kann sich ein Spiel eine Entscheidung merken, zu einem
+gemeinsamen Skriptteil zurückkehren und später darauf reagieren. Das ist
+einer der Gründe für die eingebettete Python-Unterstützung in Ren'Py.
 
-Here, we'll show how to store a flag containing information about a choice
-the player has made. To initialize the flag, use the default statement, before
-label start. ::
+Hier zeigen wir, wie ein Flag mit Informationen über eine getroffene Wahl
+gespeichert wird. Initialisiere das Flag mit ``default`` vor
+``label start``. ::
 
     # True if the player has decided to compare a VN to a book.
     default book = False
@@ -617,10 +617,10 @@ label start. ::
 
         s "Hi there! How was class?"
 
-The book flag starts off initialized to the special value ``False``
-(as with the rest of Ren'Py, capitalization matters), meaning that
-it is not set. If the book path is chosen, we can set it to True
-using a Python assignment statement. ::
+Das Flag ``book`` startet initialisiert mit dem speziellen Wert ``False``
+(wie im Rest von Ren'Py ist die Groß-/Kleinschreibung wichtig), was
+bedeutet, dass es nicht gesetzt ist. Wird der Buch-Pfad gewählt, können wir
+es über eine Python-Zuweisung auf ``True`` setzen. ::
 
 
     label book:
@@ -631,21 +631,22 @@ using a Python assignment statement. ::
 
         jump marry
 
-Lines beginning with a dollar-sign are interpreted as Python statements. The
-assignment statement here assigns a value to a variable. Ren'Py has support
-for other ways of including Python, such as a multi-line Python statement,
-that are discussed in other sections of this manual. Ren'Py supports Python 2.7,
-though we strongly recommend you write Python that runs in Python 2 and Python 3.
+Zeilen, die mit einem Dollarzeichen beginnen, werden als Python-Anweisungen
+interpretiert. Die Zuweisung weist einer Variable einen Wert zu. Ren'Py
+unterstützt noch weitere Arten, Python einzubinden – etwa mehrzeilige
+Python-Blöcke –, die in anderen Kapiteln dieses Handbuchs behandelt
+werden.
 
-To check the flag, use the ``if`` statement::
+Um das Flag zu prüfen, verwende die ``if``-Anweisung::
 
         if book:
 
             "Our first game is based on one of Sylvie's ideas, but afterwards I get to come up with stories of my own, too."
 
-If the condition is true, the block of script is run. If not, it is skipped.
-The ``if`` statement can also take an ``else`` clause, that introduced a block of
-script that is run if the condition is false. ::
+Ist die Bedingung wahr, wird der Skriptblock ausgeführt; sonst wird er
+übersprungen. Die ``if``-Anweisung kann auch eine ``else``-Klausel
+enthalten, die einen Block für den Fall einleitet, dass die Bedingung
+falsch ist. ::
 
         if book:
 
@@ -655,133 +656,145 @@ script that is run if the condition is false. ::
 
             "Sylvie helped with the script on our first video game."
 
-Python variables need not be simple True/False values. Variables can be
-used to store the player's name, a points score, or for any other
-purpose. Since Ren'Py includes the ability to use the full Python
-programming language, many things are possible.
+Python-Variablen müssen keine einfachen ``True``/``False``-Werte sein. Sie
+können den Spielernamen, einen Punktestand oder beliebige andere Werte
+speichern. Da Ren'Py die vollständige Programmiersprache Python einbindet,
+ist vieles möglich.
 
-Files In Template
--------------------
+Dateien in der Vorlage (Files In Template)
+-----------------------------------------
 
-The game folder in the created project includes below folders and files.
+Der ``game``-Ordner im erstellten Projekt enthält die folgenden Ordner und
+Dateien.
 
 **audio/**
-    This folder is intended to include audio files. See :doc:`audio`
-    for more details.
+    Dieser Ordner ist für Audiodateien vorgesehen. Weitere Details siehe
+    :doc:`audio`.
 
 **cache/**
-    This folder includes cache files. You don't need to edit those files.
+    Dieser Ordner enthält Cache-Dateien. Du musst diese Dateien nicht
+    bearbeiten.
 
 **gui/**
-    This folder includes images which are used by the gui. See the :ref:`GUI
-    Customization Guide <gui>` for more details.
+    Dieser Ordner enthält Bilder, die vom GUI verwendet werden. Weitere
+    Details siehe :ref:`GUI-Anpassungsleitfaden <gui>`.
 
 **images/**
-    This folder is intended to include images files.
-    See :doc:`displaying_images` for more details.
+    Dieser Ordner ist für Bilddateien vorgesehen. Weitere Details siehe
+    :doc:`displaying_images`.
 
 **tl/**
-    This folder includes translation files. See :doc:`translation`
-    for more details.
+    Dieser Ordner enthält Übersetzungsdateien. Weitere Details siehe
+    :doc:`translation`.
 
 **gui.rpy**
-    The gui variables are defined in this file. See the :ref:`GUI
-    Customization Guide <gui>` for more details.
+    In dieser Datei sind die GUI-Variablen definiert. Weitere Details siehe
+    :ref:`GUI-Anpassungsleitfaden <gui>`.
 
 **options.rpy**
-     Config and Build variables, a part of preferences and a part of gui
-     variables are defined in this file. See :doc:`config`, :doc:`preferences`,
-     :doc:`build` and the :ref:`GUI Customization Guide <gui>` for more
-     details.
+     In dieser Datei sind Config- und Build-Variablen sowie ein Teil der
+     Preferences- und GUI-Variablen definiert. Weitere Details siehe
+     :doc:`config`, :doc:`preferences`, :doc:`build` und den
+     :ref:`GUI-Anpassungsleitfaden <gui>`.
 
 **screens.rpy**
-     Screens are defined in this file. You should edit this for :ref:`more
-     advanced gui customization <more_advanced_gui>`. Also see
-     :doc:`style`, :doc:`style_properties`, :doc:`screens`, :doc:`screen_actions`,
-     :doc:`screen_special` and :doc:`screen_optimization` for more details.
+     In dieser Datei sind Screens definiert. Du solltest sie für
+     :ref:`fortgeschrittenere GUI-Anpassungen <more_advanced_gui>`
+     bearbeiten. Siehe außerdem :doc:`style`, :doc:`style_properties`,
+     :doc:`screens`, :doc:`screen_actions`, :doc:`screen_special` und
+     :doc:`screen_optimization`.
 
 **script.rpy**
-    This file is intended to include other scripts which include a scenario.
-    You can also add or delete any :file:`.rpy`. See :doc:`language_basics` for
-    more details.
+    Diese Datei ist gedacht, um weitere Skripte mit einem Szenario
+    einzubinden. Du kannst außerdem beliebige ``.rpy``-Dateien hinzufügen
+    oder löschen. Weitere Details siehe :doc:`language_basics`.
 
 **\*.rpyc**
-    Those files are result of compiling each :file:`.rpy` files to reduce loading time.
-    You don't need to edit those files without deleting the corresponding :file:`.rpy`
-    file. See :doc:`language_basics` for more details.
+    Diese Dateien entstehen beim Kompilieren der jeweiligen ``.rpy``-Dateien,
+    um die Ladezeit zu verkürzen. Du musst sie nicht bearbeiten, ohne die
+    zugehörige ``.rpy``-Datei zu löschen. Weitere Details siehe
+    :doc:`language_basics`.
 
-Releasing Your Game
--------------------
+Dein Spiel veröffentlichen (Releasing Your Game)
+------------------------------------------------
 
-Once you've made a game, there are a number of things you should do
-before releasing it:
+Sobald du ein Spiel erstellt hast, gibt es vor der Veröffentlichung einige
+Dinge zu erledigen:
 
-**Check for a new version of Ren'Py.**
-    New versions of Ren'Py are released on a regular basis to fix bugs
-    and add new features. Before releasing, you'll want to click update
-    in the launcher to update Ren'Py to the latest version. You can also download new
-    versions and view a list of changes at `https://www.renpy.org/latest.html <https://www.renpy.org/latest.html>`_.
+**Auf eine neue Ren'Py-Version prüfen.**
+    Neue Versionen von Ren'Py erscheinen regelmäßig, um Fehler zu beheben
+    und neue Funktionen hinzuzufügen. Vor der Veröffentlichung solltest du
+    im Launcher auf „update“ klicken, um Ren'Py auf den neuesten Stand zu
+    bringen. Du kannst neue Versionen auch herunterladen und eine
+    Änderungsliste unter
+    `https://www.renpy.org/latest.html <https://www.renpy.org/latest.html>`_
+    einsehen.
 
-    Rarely, changes to Ren'Py will require you to make a change to your game's
-    script. :doc:`incompatible` has
-    a list of these changes.
+    In seltenen Fällen erfordern Änderungen an Ren'Py eine Anpassung deines
+    Spielskripts. :doc:`incompatible` enthält eine Liste dieser Änderungen.
 
-**Check the Script.**
-    From the front page of the launcher, choose "Check Script
-    (Lint)". This will check your games for potential errors. Since some of
-    these errors will only affect users on other platforms, it's important
-    to understand and usually fix all errors, even if you don't see the problem
-    on your computer.
+**Das Skript prüfen.**
+    Wähle auf der Startseite des Launchers „Check Script (Lint)“. Das prüft
+    dein Spiel auf potenzielle Fehler. Da einige dieser Fehler nur Nutzer auf
+    anderen Plattformen betreffen, ist es wichtig, alle Fehler zu verstehen
+    und in der Regel zu beheben – selbst wenn du das Problem auf deinem
+    eigenen Computer nicht siehst.
 
-**Build Distributions.**
-    From the front page of the launcher, choose "Build Distributions". Based
-    on the information contained in options.rpy, the launcher will build one
-    or more archive files containing your game.
+**Distributionen erstellen.**
+    Wähle auf der Startseite des Launchers „Build Distributions“. Auf Basis
+    der Informationen in ``options.rpy`` erstellt der Launcher ein oder
+    mehrere Archivdateien mit deinem Spiel.
 
-**Test.**
-    Lint is not a substitute for thorough testing. It's your
-    responsibility to check your game before it is released. Consider asking
-    friends to help beta-test your game, as often a tester can find problems
-    you can't.
+**Testen.**
+    Lint ersetzt keine gründlichen Tests. Es liegt in deiner Verantwortung,
+    dein Spiel vor der Veröffentlichung zu prüfen. Bitte Freunde um
+    Beta-Tests – Tester finden oft Probleme, die du selbst übersiehst.
 
-**Release.**
-    Once the game has been finished and tested, you should post the generated
-    archive files on the web somewhere people can see them. (If you don't
-    have your own website, `https://itch.io <https://itch.io>`_ hosts a lot
-    of visual novels.) Congratulations, you've released your first visual novel!
+**Veröffentlichen.**
+    Sobald das Spiel fertig und getestet ist, solltest du die erzeugten
+    Archive im Web veröffentlichen, wo andere sie sehen können. (Wenn du
+    keine eigene Website hast, hostet
+    `https://itch.io <https://itch.io>`_ viele Visual Novels.) Herzlichen
+    Glückwunsch – du hast deine erste Visual Novel veröffentlicht!
 
-    There are a few places where a game can be announced:
+    Es gibt einige Orte, an denen ein Spiel angekündigt werden kann:
 
-    * The `Ren'Py Games List <https://games.renpy.org>`_ helps us keep track of
-      Ren'Py games being made.
+- Die `Ren'Py Games List <https://games.renpy.org>`_ hilft uns dabei, den
+  Überblick über entstehende Ren'Py-Spiele zu behalten.
 
-    * The `Completed Games section of the Lemma Soft Forums <https://lemmasoft.renai.us/forums/viewforum.php?f=11>`_ is a
-      good place to tell fellow creators about your game.
+- Der Bereich „Completed Games“ im
+  `Lemma Soft Forums <https://lemmasoft.renai.us/forums/viewforum.php?f=11>`_
+  ist ein guter Ort, um anderen Entwicklern von deinem Spiel zu berichten.
 
-More advanced ways of customizing the building of the distribution of your game
-can be found in the :doc:`build` section.
+Fortgeschrittenere Möglichkeiten zur Anpassung des Distribution-Builds
+findest du im Abschnitt :doc:`build`.
 
-Script of The Question
------------------------
-
-You can view the full script of ''The Question'' :ref:`here <thequestion>`.
-
-Where do we go from here?
+Skript von „The Question“
 -------------------------
 
-This Quickstart barely scratches the surface of what Ren'Py is capable of.
-For brevity's sake, we've omitted many features Ren'Py supports and
-simplified others – focusing on the minimum set of features used to make a
-visual novel.
+Das vollständige Skript von *The Question* findest du
+:ref:`hier <thequestion>`.
 
-To get a feel for what Ren'Py is capable of, please play through the Tutorial,
-and perhaps some of the games featured on the `Ren'Py website <https://www.renpy.org>`_.
-You may also want to read the rest of this manual, starting with the :ref:`GUI Customization
-Guide <gui>`.
+Wie geht es weiter?
+-------------------
 
-Beyond that, we recommend checking out the Ren'Py section of the `Lemma Soft Forums <https://lemmasoft.renai.us/forums>`_, which
-has a section for asking questions, and a cookbook section with libraries and examples meant for reuse. The Lemma Soft Forums are the
-central hub of the Ren'Py community, where we welcome new creators and the questions they bring.
+Dieser Schnellstart kratzt kaum an der Oberfläche dessen, was Ren'Py
+kann. Der Kürze halber haben wir viele Funktionen ausgelassen und andere
+vereinfacht – mit Fokus auf dem Minimum, das für eine Visual Novel nötig
+ist.
 
-Thank you for choosing the Ren'Py visual novel engine. We look forward to seeing
-what you create with it!
+Um ein Gefühl dafür zu bekommen, was in Ren'Py möglich ist, spiele bitte das
+Tutorial durch und vielleicht einige der Spiele auf der
+`Ren'Py-Website <https://www.renpy.org>`_. Vielleicht möchtest du auch den
+Rest dieses Handbuchs lesen, beginnend mit dem
+:ref:`GUI-Anpassungsleitfaden <gui>`.
+
+Darüber hinaus empfehlen wir den Ren'Py-Bereich der
+`Lemma Soft Forums <https://lemmasoft.renai.us/forums>`_, der einen Bereich
+für Fragen sowie ein Kochbuch mit Bibliotheken und Beispielen zur
+Wiederverwendung bietet. Die Lemma Soft Forums sind das zentrale Drehkreuz
+der Ren'Py-Community, in dem neue Entwickler und ihre Fragen willkommen
+sind.
+
+Vielen Dank, dass du dich für die Visual-Novel-Engine Ren'Py entschieden
+hast. Wir freuen uns darauf zu sehen, was du damit erschaffst!
