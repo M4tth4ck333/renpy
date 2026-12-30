@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include "khrplatform.h"
 
+/* Plattformabhängige OpenGL-/OpenGL-ES-3-Header einbinden. */
 #if defined(__IPHONEOS__)
 
 #include <OpenGLES/ES3/gl.h>
@@ -18,8 +19,10 @@
 
 #endif // defined(__IPHONEOS__)
 
+/* Makro-Kollision mit `environ` (z. B. durch eingebundene Header) auflösen. */
 #undef environ
 
+/* Fallback-Konstanten für zusätzliche FBO-Farbanhänge (16–31), falls nicht definiert. */
 #ifndef GL_COLOR_ATTACHMENT16
 
 #define GL_COLOR_ATTACHMENT16             0x8CF0
