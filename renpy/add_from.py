@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -27,27 +27,27 @@ import collections
 import renpy
 import os
 
-# A map from filename to position, target label pairs.
+# Zuordnung von Dateinamen auf Liste aus (Position, Ziel-Label)-Paaren.
 missing = collections.defaultdict(list)
 
 
 def report_missing(target, filename, loc):
     """
-    Reports that the call statement starting at `loc` in `filename`
-    is missing a from clause.
+    Meldet, dass dem call-Statement ab `loc` in `filename` eine
+    `from`-Klausel fehlt.
     """
 
     loc = (filename, loc[1])
     missing[filename].append((loc, target))
 
 
-# Labels that we've created while running add_from.
+# Labels, die während eines add_from-Laufs neu erzeugt wurden.
 new_labels = set()
 
 
 def generate_label(target):
     """
-    Generate a reasonable and unique new label for a call to `target`.
+    Erzeugt ein sinnvolles, eindeutiges Label für einen Aufruf von `target`.
     """
 
     target = target.replace(".", "_")
@@ -71,7 +71,7 @@ def generate_label(target):
 
 def process_file(fn):
     """
-    Adds missing from clauses to `fn`.
+    Ergänzt fehlende `from`-Klauseln in `fn`.
     """
 
     if not os.path.exists(fn):
@@ -85,10 +85,10 @@ def process_file(fn):
     with open(fn, "r", encoding="utf-8") as f:
         data = f.read()
 
-    # How much of the input has been consumed.
+    # Bereits verarbeiteter Teil der Eingabedatei.
     consumed = 0
 
-    # The output.
+    # Ausgabepuffer.
     output = ""
 
     for loc, target in edits:
@@ -118,7 +118,7 @@ def process_file(fn):
 
 def clear():
     """
-    Clears the list of missing from clauses.
+    Leert die Liste fehlender `from`-Klauseln.
     """
 
     missing.clear()
