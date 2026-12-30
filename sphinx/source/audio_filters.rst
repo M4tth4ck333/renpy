@@ -1,72 +1,76 @@
-Audio Filters
-==============
+Audiofilter (Audio Filters)
+===========================
 
-Audio filters allow a game to change the sound on a channel from what is
-present in an audio file. This can be used to add effects to the sound,
-including reverb, delay/echo, and high-pass/low-pass filters.
+Audiofilter ermöglichen es einem Spiel, den Klang auf einem Kanal gegenüber
+dem Inhalt einer Audiodatei zu verändern. Damit lassen sich Effekte wie
+Hall (Reverb), Verzögerung/Echo (Delay/Echo) sowie Hochpass-/Tiefpassfilter
+hinzufügen.
 
-Audio filters are placed in the renpy.audio.filter module. Although
-not strictly required, it is recommended that module be aliased to something
-shorter, like ``af``, using::
+Audiofilter liegen im Modul ``renpy.audio.filter``. Das ist zwar nicht zwingend
+erforderlich, es wird aber empfohlen, das Modul über einen kürzeren Alias
+wie ``af`` anzusprechen::
 
     define af = renpy.audio.filter
 
-The filters can then be invoked using the :func:`renpy.music.set_audio_filter`
-function, like::
+Die Filter können anschließend mit der Funktion
+:func:`renpy.music.set_audio_filter` aufgerufen werden, etwa so::
 
     $ renpy.music.set_audio_filter("music", af.Reverb(0.5))
 
-By default, the filter takes effect at the start of the next audio file
-queued or played. If you want to apply the filter to the currently playing
-and queued audio, you can use the `replace` argument::
+Standardmäßig greift der Filter erst zu Beginn der nächsten eingereihten
+oder abgespielten Audiodatei. Wenn du den Filter auf das aktuell laufende
+und eingereihte Audio anwenden möchtest, kannst du das Argument
+``replace`` nutzen::
 
     $ renpy.music.set_audio_filter("music", af.Lowpass(440), replace=True)
 
-This will apply the filter to the audio as soon as possible.
+Dadurch wird der Filter so schnell wie möglich auf das Audio angewendet.
 
-Finally, you can remove a filter from a channel by passing None as the filter::
+Schließlich kannst du einen Filter von einem Kanal entfernen, indem du
+``None`` als Filter übergibst::
 
     $ renpy.music.set_audio_filter("music", None)
 
-(It's also possible to give None with `replace` set to True.)
+(Es ist auch möglich, ``None`` mit ``replace=True`` zu übergeben.)
 
 
-Filter Reuse
-------------
+Wiederverwendung von Filtern (Filter Reuse)
+------------------------------------------
 
-When a filter is set on a channel, it will filter all audio played on
-that channel. Specifically, the Comb, Delay, and Reverb filters will
-continue to output information from old audio files for some time
-after a new audio file has started playing, provided the filter is
-not changed.
+Ist ein Filter auf einem Kanal gesetzt, filtert er sämtliches Audio, das auf
+diesem Kanal abgespielt wird. Insbesondere die Filter ``Comb``, ``Delay``
+und ``Reverb`` geben noch eine Zeit lang Informationen aus alten Audiodateien
+aus, nachdem bereits eine neue Audiodatei gestartet ist – sofern der Filter
+nicht geändert wird.
 
-This means that Ren'Py is storing audio information inside the filter
-object. Because of this, it is generally not a good idea to share filter
-objects between channels, or to use a filter object multiple times with
-a single channel.
+Das bedeutet, dass Ren'Py Audioinformationen im Filterobjekt speichert.
+Deshalb ist es in der Regel keine gute Idee, Filterobjekte zwischen
+Kanälen zu teilen oder ein Filterobjekt mehrfach auf demselben Kanal zu
+verwenden.
 
 
-Silence Padding
----------------
+Stille-Auffüllung (Silence Padding)
+-----------------------------------
 
-When an audio filter is active and the last queued sound on a channel finishes
-playing, Ren'Py will add 2 seconds of silence to the channel, to ensure that
-delay and reverb filters have time to finish playing.
+Ist ein Audiofilter aktiv und der letzte eingereihte Sound auf einem Kanal
+beendet, fügt Ren'Py 2 Sekunden Stille an den Kanal an, damit Delay- und
+Reverb-Filter Zeit haben, vollständig auszuklingen.
 
-If you need more silence, it can be queued with::
+Falls du mehr Stille benötigst, kannst du sie so einreihen::
 
     queue sound "<silence 10">
 
 
-Audio Filters
--------------
+Audiofilter (Audio Filters)
+---------------------------
 
-Whenever a filter is accepted, a list may be given instead, to represent a
-:class:`renpy.audio.filter.Sequence` of those filters. So writing::
+Überall dort, wo ein Filter akzeptiert wird, kann stattdessen auch eine
+Liste übergeben werden, um eine :class:`renpy.audio.filter.Sequence` dieser
+Filter darzustellen. Folgender Aufruf::
 
     renpy.music.set_audio_filter("music", [af.Reverb(0.5), af.Lowpass(440)])
 
-is equivalent to::
+ist also äquivalent zu::
 
     renpy.music.set_audio_filter("music",
         af.Sequence([
@@ -74,7 +78,7 @@ is equivalent to::
             af.Lowpass(440),
             ]))
 
-Apart from that, the audio filters consist of the following classes. It's not
-possible to define your own, for performance reasons.
+Abgesehen davon bestehen die Audiofilter aus den folgenden Klassen. Aus
+Performancegründen ist es nicht möglich, eigene Filter zu definieren.
 
 .. include:: inc/audio_filter
