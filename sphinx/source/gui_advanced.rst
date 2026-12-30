@@ -1,110 +1,115 @@
 .. _gui-advanced:
 
-============
-Advanced GUI
-============
+======================
+Erweiterte GUI (GUI)
+======================
 
-This section has some odds and ends about advanced usage of the GUI.
+Dieser Abschnitt enthält einige Details und Besonderheiten zur
+erweiterten Nutzung der GUI.
 
 
-Python Functions
-================
+Python-Funktionen
+=================
 
-There are some Python functions that support the GUI.
+Es gibt einige Python-Funktionen, die die GUI unterstützen.
 
 .. include:: inc/gui
 
 .. function:: gui.button_text_properties(kind=None, accent=False):
 
-    An obsolete alias for :func:`gui.text_properties`.
+    Veralteter Alias für :func:`gui.text_properties`.
 
-More on gui.rebuild
---------------------
+Mehr zu gui.rebuild
+-------------------
 
-The gui.rebuild function is a rather slow function that updates the GUI
-to reflect the current state of Ren'Py. What it does is:
+Die Funktion ``gui.rebuild`` ist recht langsam und aktualisiert die
+GUI so, dass sie den aktuellen Zustand von Ren'Py widerspiegelt. Dabei
+geschieht Folgendes:
 
-* Re-runs all of the ``define`` statements that define variables in the gui
-  namespace.
-* Re-runs all of the ``translate python`` blocks for the current language.
-* Re-runs all of the ``style`` statements.
-* Rebuilds all of the styles in the system.
+- Alle ``define``-Anweisungen, die Variablen im ``gui``-Namensraum
+  definieren, werden erneut ausgeführt.
+- Alle ``translate python``-Blöcke für die aktuelle Sprache werden
+  erneut ausgeführt.
+- Alle ``style``-Anweisungen werden erneut ausgeführt.
+- Alle Styles im System werden neu aufgebaut.
 
-Note that ``init python`` blocks are not re-run on ``gui.rebuild``. In this way, ::
+Beachte, dass ``init python``-Blöcke bei ``gui.rebuild`` nicht erneut
+ausgeführt werden. Insofern unterscheiden sich::
 
     define gui.text_size = persistent.text_size
 
-and::
+und::
 
     init python:
         gui.text_size = persistent.text_size
 
-are different.
-
 
 .. _gui-default:
 
-The default statement, the gui namespace, and gui.rebuild
+Die default-Anweisung, der gui-Namensraum und gui.rebuild
 ---------------------------------------------------------
 
-The ``default`` statement has changed semantics when applied to the ``gui``
-namespace. When applied to a variable in the ``gui`` namespace, the
-default statement runs interleaved with the define statement, and
-the default statements are not re-run when :func:`gui.rebuild` is called.
+Die ``default``-Anweisung hat eine veränderte Semantik, wenn sie auf
+den ``gui``-Namensraum angewendet wird. Bei einer Variable im
+``gui``-Namensraum läuft ``default`` verschränkt mit ``define``, und
+``default``-Anweisungen werden beim Aufruf von :func:`gui.rebuild`
+nicht erneut ausgeführt.
 
-What this means is that if we have::
+Das bedeutet bei folgendem Code::
 
     default gui.accent_color = "#c04040"
     define gui.hover_color = gui.accent_color
 
-The first time the game is run, the accent color will be set, and then
-the hover color will be set to the accent color. (Both are then used to
-set various style colors.)
+Beim ersten Start des Spiels wird die Akzentfarbe gesetzt und
+anschließend die Hover-Farbe auf die Akzentfarbe (beide dienen dann
+zum Setzen verschiedener Style-Farben).
 
-However, if as part of the game script, we have::
+Steht im Spielskript jedoch::
 
     $ gui.accent_color = "#4040c0"
     $ gui.rebuild()
 
-Ren'Py will only re-run the define, so it will set the hover color to
-the accent color, and then update the styles. This makes it possible
-to have parts of the GUI that change as the game progresses.
+führt Ren'Py nur das ``define`` erneut aus, setzt die Hover-Farbe also
+auf die neue Akzentfarbe und aktualisiert die Styles. So lassen sich
+Teile der GUI im Spielverlauf verändern.
 
-When setting gui variables at runtime, it may be necessary to call gui.rebuild in the
-``after_load`` label::
+Werden ``gui``-Variablen zur Laufzeit gesetzt, kann es nötig sein,
+``gui.rebuild`` im Label ``after_load`` aufzurufen::
 
     label after_load:
         $ gui.rebuild()
         return
 
-This only applies to variables set with ``default``. All variables in the gui namespace should be set
-with ``default`` or ``define``.
+Das gilt nur für Variablen, die mit ``default`` gesetzt wurden. Alle
+Variablen im ``gui``-Namensraum sollten mit ``default`` oder
+``define`` gesetzt werden.
 
 
 .. _gui-preferences:
 
-GUI Preferences
-===============
+GUI-Einstellungen (GUI Preferences)
+===================================
 
-Ren'Py also supports a GUI preference system, consisting of a single function
-and a pair of actions.
+Ren'Py unterstützt außerdem ein System für GUI-Einstellungen, bestehend
+aus einer Funktion und zwei Aktionen.
 
 .. include:: inc/gui_preference
 
-Example
--------
+Beispiel
+--------
 
-The GUI preference system is used by calling :func:`gui.preference` when defining
-variables, with the name of the preference and the default value.
-For example, one can use GUI preferences to define the text font and
-size. ::
+Das System für GUI-Einstellungen wird genutzt, indem beim Definieren
+von Variablen :func:`gui.preference` mit dem Namen der Einstellung
+und dem Standardwert aufgerufen wird. So lassen sich etwa Schriftart
+und Schriftgröße festlegen::
 
     define gui.text_font = gui.preference("font", "DejaVuSans.ttf")
     define gui.text_size = gui.preference("size", 22)
 
-It's then possible to use the :class:`gui.SetPreference` and :class:`gui.TogglePreference`
-actions to add change the values of the preferences. Here's some examples
-that can be added to the preferences screen. ::
+Anschließend lassen sich die Aktionen :class:`gui.SetPreference` und
+:class:`gui.TogglePreference` verwenden, um die Werte der
+Einstellungen zu ändern. Hier sind einige Beispiele für den
+Einstellungs-Screen::
 
     vbox:
         style_prefix "check"
