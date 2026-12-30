@@ -1,23 +1,21 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
 from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
 from renpy.compat import PY2, basestring, bchr, bord, chr, open, pystr, range, round, str, tobytes, unicode  # *
@@ -29,10 +27,10 @@ import renpy
 
 class Parameter(object):
     """
-    The default value (if any) of this class of parameters is a string,
-    evaluable to the actual default value. This is how most Ren'Py callables
-    work (labels, transforms directly defined using the transform statement,
-    and screens), where the actual value is computed at the time of the call.
+    Der Standardwert (falls vorhanden) dieser Parameterklasse ist ein String,
+    der zum eigentlichen Standardwert ausgewertet werden kann. So arbeiten die
+    meisten Ren'Py-Callables (Labels, direkt über die `transform`-Anweisung
+    definierte Transforms sowie Screens), bei denen der Wert beim Aufruf berechnet wird.
     """
 
     __slots__ = (
@@ -89,17 +87,17 @@ class Parameter(object):
 
 class ValuedParameter(Parameter):
     """
-    This is a more python-classic parameter, in which the default value is the
-    final object itself, already evaluated.
+    Python-nähere Parametervariante, bei der `default` bereits das fertige,
+    ausgewertete Objekt ist.
     """
 
     __slots__ = ()
 
     class empty:
-        pass  # singleton, should be picklable
+        pass  # Singleton, sollte picklable sein
 
     def __init__(self, name, kind, *, default=empty):
-        # this method is redefined in order to change default's default value
+        # Neu definiert, um den Standardwert von `default` zu ändern.
         super(ValuedParameter, self).__init__(name, kind, default=default)
 
     def default_value(self, *args, **kwargs):
@@ -121,8 +119,8 @@ class ValuedParameter(Parameter):
 
 class Signature(object):
     """
-    This class is used to store information about parameters (to a label, screen, ATL...)
-    It has the same interface as inspect.Signature for the most part.
+    Speichert Parameterinformationen (für ein Label, einen Screen, ATL …).
+    Schnittstelle weitgehend analog zu `inspect.Signature`.
     """
 
     __slots__ = ("parameters",)
@@ -136,23 +134,23 @@ class Signature(object):
     @staticmethod
     def legacy_params(parameters, positional, extrapos, extrakw, last_posonly=None, first_kwonly=None):
         """
-        Creates a list of Parameter from the legacy parameters format.
+        Erzeugt eine Liste von `Parameter`-Objekten aus dem alten Parameterformat.
 
-        `parameters` is a list of (name, default) pairs, where default is None
-        for required parameters and a string for optional parameters.
-        `positional` is a list of parameter names that are either
-        positional-only or positional-or-keyword.
-        `extrapos` is None or the name of the parameter that collects extra positional, like *args.
-        `extrakw` is None or the name of the parameter that collects extra keyword arguments, like **kwargs.
-        `last_posonly` is the name of the last positional-only parameter.
-        `first_kwonly` is the name of the first keyword-only parameter.
+        `parameters`: Liste von `(name, default)`-Paaren (`default=None` für Pflicht-,
+        String für optionale Parameter).
+        `positional`: Liste der Parameter-Namen, die positional-only oder
+        positional-or-keyword sind.
+        `extrapos`: None oder Name des Parameters für zusätzliche Positionsargumente (`*args`).
+        `extrakw`: None oder Name des Parameters für zusätzliche Keyword-Argumente (`**kwargs`).
+        `last_posonly`: Name des letzten reinen Positions-Parameters.
+        `first_kwonly`: Name des ersten reinen Keyword-Parameters.
         """
 
         pars = []
         posonly_found = last_posonly is None
         now_kw_only = False
 
-        # long-time nonsense in atl.py
+        # Historischer Sonderfall in atl.py.
         if (not parameters) and positional:
             parameters = [(name, Parameter.empty) for name in positional]
 
@@ -184,7 +182,7 @@ class Signature(object):
 
     def __setstate__(self, state):
         if isinstance(state, dict):
-            # legacy state
+            # Legacy-Zustand
             positional_only = state.get("positional_only", [])
             last_posonly = positional_only[-1][0] if positional_only else None
             keyword_only = state.get("keyword_only", [])
@@ -200,21 +198,19 @@ class Signature(object):
                 )
             )
         else:
-            # default behavior on py3, could be a super() call but this is faster and py2-compatible
+            # Standardverhalten unter Python 3 (schneller und PY2-kompatibel als super()).
             self.parameters = state[1]["parameters"]
 
     def apply_defaults(self, mapp, scope=None):
         """
-        From a mapping representing the inner scope of the callable after binding,
-        this mutates the mapping to apply the evaluated default values of the parameters.
-        This is where the evaluation of the default values occurs.
-        Evaluation occurs lazily : the default value of parameters already passed
-        is not calculated.
+        Mutiert das Scope-Mapping nach dem Binding in-place und ergänzt die
+        ausgewerteten Standardwerte fehlender Parameter.
+
+        Die Auswertung erfolgt lazy: Bereits übergebene Parameter werden nicht
+        berechnet.
         """
-        # code inspired from stdlib's inspect.BoundArguments.apply_defaults
-        # but optimized as to mutate the dict in-place
-        # (because ordering doesn't matter to us)
-        # resulting in 5x shorter execution time
+        # Angelehnt an inspect.BoundArguments.apply_defaults, aber in-place
+        # optimiert (Reihenfolge egal -> ca. 5x kürzere Laufzeit).
         for name, param in self.parameters.items():
             if name not in mapp:
                 if param.has_default:
@@ -224,14 +220,14 @@ class Signature(object):
                 elif param.kind == param.VAR_KEYWORD:
                     val = renpy.python.RevertableDict()
                 else:
-                    # result of a partial bind
+                    # Ergebnis einer partiellen Bindung.
                     continue
                 mapp[name] = val
 
     def with_pos_only_as_pos_or_kw(self):
         """
-        Returns a new Signature object where positional-only parameters are
-        turned into positional-or-keyword parameters.
+        Gibt eine neue `Signature` zurück, bei der `POSITIONAL_ONLY`-Parameter
+        in `POSITIONAL_OR_KEYWORD` umgewandelt sind.
         """
         new_params = []
         itparams = iter(self.parameters.values())
@@ -246,14 +242,14 @@ class Signature(object):
 
     def apply(self, args, kwargs, ignore_errors=False, partial=False, apply_defaults=True):
         """
-        Takes args and kwargs, and returns a mapping corresponding to the
-        inner scope of the callable as a result of that call.
+        Bindet `args` und `kwargs` und liefert ein Dict für den inneren Scope
+        des Aufrufs.
 
-        Improvements on the original inspect.Signature._bind :
-        - manages _ignore_extra_kwargs (near the end of the method)
-        - avoids creating a BoundArguments object, just returns the scope dict
-        - ignore_errors
-        - applies the defaults automatically (and lazily, as per the above)
+        Verbesserungen gegenüber `inspect.Signature._bind`:
+        - Unterstützt `_ignore_extra_kwargs` am Ende der Methode.
+        - Verzichtet auf ein `BoundArguments`-Objekt und gibt direkt das Scope-Dict zurück.
+        - Unterstützt `ignore_errors`.
+        - Wendet Standardwerte automatisch (und lazy) an.
         """
 
         if not renpy.config.developer:
@@ -265,7 +261,7 @@ class Signature(object):
             if not ignore_errors:
                 raise exct(msg.format(*argz, **kwargz)) from None
 
-        # code mostly taken from stdlib's inspect.Signature._bind
+        # Bindelogik weitgehend aus inspect.Signature._bind übernommen.
         arguments = {}
 
         parameters = iter(self.parameters.values())
@@ -273,22 +269,19 @@ class Signature(object):
         arg_vals = iter(args)
 
         while True:
-            # Let's iterate through the positional arguments and corresponding
-            # parameters
+            # Positionsargumente gegen die Parameter abgleichen.
             try:
                 arg_val = next(arg_vals)
             except StopIteration:
-                # No more positional arguments
+                # Keine Positionsargumente mehr.
                 try:
                     param = next(parameters)
                 except StopIteration:
-                    # No more parameters. That's it. Just need to check that
-                    # we have no `kwargs` after this while loop
+                    # Keine Parameter mehr; Rest-kwargs wird nach der Schleife geprüft.
                     break
                 else:
                     if param.kind == param.VAR_POSITIONAL:
-                        # That's OK, just empty *args.  Let's start parsing
-                        # kwargs
+                        # Leeres *args ist OK; weiter mit kwargs.
                         break
                     elif param.name in kwargs:
                         if param.kind == param.POSITIONAL_ONLY:
@@ -300,14 +293,11 @@ class Signature(object):
                         parameters_ex = (param,)
                         break
                     elif param.kind == param.VAR_KEYWORD or param.default is not param.empty:
-                        # That's fine too - we have a default value for this
-                        # parameter.  So, lets start parsing `kwargs`, starting
-                        # with the current parameter
+                        # Standardwert oder **kwargs vorhanden; mit kwargs fortfahren.
                         parameters_ex = (param,)
                         break
                     else:
-                        # No default, not VAR_KEYWORD, not VAR_POSITIONAL,
-                        # not in `kwargs`
+                        # Kein Default, kein *args/**kwargs, nicht in kwargs.
                         if partial or ignore_errors:
                             parameters_ex = (param,)
                             break
@@ -320,7 +310,7 @@ class Signature(object):
                             msg = msg.format(arg=param.name, argtype=argtype)
                             raise TypeError(msg) from None
             else:
-                # We have a positional argument to process
+                # Positionsargument verarbeiten.
                 try:
                     param = next(parameters)
                 except StopIteration:
@@ -328,15 +318,11 @@ class Signature(object):
                     break
                 else:
                     if param.kind in (param.VAR_KEYWORD, param.KEYWORD_ONLY):
-                        # Looks like we have no parameter for this positional
-                        # argument
                         _raise(TypeError, "too many positional arguments")
                         break
 
                     if param.kind == param.VAR_POSITIONAL:
-                        # We have an '*args'-like argument, let's fill it with
-                        # all positional arguments we have left and move on to
-                        # the next phase
+                        # Restliche Positionsargumente in *args sammeln.
                         values = [arg_val]
                         values.extend(arg_vals)
                         arguments[param.name] = tuple(values)
@@ -348,29 +334,21 @@ class Signature(object):
 
                     arguments[param.name] = arg_val
 
-        # Now, we iterate through the remaining parameters to process
-        # keyword arguments
+        # Verbleibende Parameter über Keyword-Argumente auflösen.
         kwargs_param = None
         for param in _chain(parameters_ex, parameters):
             if param.kind == param.VAR_KEYWORD:
-                # Memorize that we have a '**kwargs'-like parameter
                 kwargs_param = param
                 continue
 
             if param.kind == param.VAR_POSITIONAL:
-                # Named arguments don't refer to '*args'-like parameters.
-                # We only arrive here if the positional arguments ended
-                # before reaching the last parameter before *args.
+                # *args wird nicht über benannte Argumente befüllt.
                 continue
 
             param_name = param.name
             try:
                 arg_val = kwargs.pop(param_name)
             except KeyError:
-                # We have no value for this parameter.  It's fine though,
-                # if it has a default value, or it is an '*args'-like
-                # parameter, left alone by the processing of positional
-                # arguments.
                 if (
                     not (partial or ignore_errors)
                     and param.kind != param.VAR_POSITIONAL
@@ -380,9 +358,7 @@ class Signature(object):
 
             else:
                 if param.kind == param.POSITIONAL_ONLY:
-                    # This should never happen in case of a properly built
-                    # Signature object (but let's have this check here
-                    # to ensure correct behaviour just in case)
+                    # Sicherheitsnetz für fehlerhaft konstruierte Signaturen.
                     _raise(
                         TypeError, "{arg!r} parameter is positional only, but was passed as a keyword", arg=param.name
                     )
@@ -392,7 +368,6 @@ class Signature(object):
 
         if kwargs:
             if kwargs_param is not None:
-                # Process our '**kwargs'-like parameter
                 arguments[kwargs_param.name] = kwargs
             elif not (ignore_errors or kwargs.pop("_ignore_extra_kwargs", False)):
                 raise TypeError("got an unexpected keyword argument {arg!r}".format(arg=next(iter(kwargs))))
@@ -421,29 +396,18 @@ class Signature(object):
             if kind == Parameter.POSITIONAL_ONLY:
                 render_pos_only_separator = True
             elif render_pos_only_separator:
-                # It's not a positional-only parameter, and the flag
-                # is set to 'True' (there were pos-only params before.)
                 result.append("/")
                 render_pos_only_separator = False
 
             if kind == Parameter.VAR_POSITIONAL:
-                # OK, we have an '*args'-like parameter, so we won't need
-                # a '*' to separate keyword-only arguments
                 render_kw_only_separator = False
             elif kind == Parameter.KEYWORD_ONLY and render_kw_only_separator:
-                # We have a keyword-only parameter to render and we haven't
-                # rendered an '*args'-like parameter before, so add a '*'
-                # separator to the parameters list ("foo(arg1, *, arg2)" case)
                 result.append("*")
-                # This condition should be only triggered once, so
-                # reset the flag
                 render_kw_only_separator = False
 
             result.append(formatted)
 
         if render_pos_only_separator:
-            # There were only positional-only parameters, hence the
-            # flag was not reset to 'False'
             result.append("/")
 
         return "({})".format(", ".join(result))
@@ -488,22 +452,20 @@ class ArgumentInfo(renpy.object.Object):
                 arguments.append((None, extrakw))
 
     def __init__(self, arguments, starred_indexes=None, doublestarred_indexes=None):
-        # A list of (keyword, expression) pairs.
-        # If the keyword is None, the argument is thought of as positional.
+        # Liste von (keyword, expression)-Paaren; keyword=None steht für Positionsargument.
         self.arguments = arguments
 
-        # Indexes of arguments to be considered as * unpacking
+        # Indizes für *-Entpackung.
         if starred_indexes is not None:
             self.starred_indexes = starred_indexes
 
-        # Indexes of arguments to be considered as ** unpacking.
+        # Indizes für **-Entpackung.
         if doublestarred_indexes is not None:
             self.doublestarred_indexes = doublestarred_indexes
 
     def evaluate(self, scope=None):
         """
-        Evaluates the arguments, returning a tuple of arguments and a
-        dictionary of keyword arguments.
+        Wertet die Argumente aus und gibt `(args_tuple, kwargs_dict)` zurück.
         """
 
         args = []
