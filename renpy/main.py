@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -42,8 +42,8 @@ def log_clock(s):
     if renpy.android and not renpy.config.log_to_stdout:
         print(s)
 
-    # Pump the presplash window to prevent marking
-    # our process as unresponsive by OS
+    # Presplash-Fenster anstoßen, damit das OS den Prozess nicht als
+    # nicht reagierend markiert.
     renpy.display.presplash.pump_window()
 
     last_clock = now
@@ -56,20 +56,20 @@ def reset_clock():
 
 def run(restart):
     """
-    This is called during a single run of the script. Restarting the script
-    will cause this to change.
+    Wird während eines einzelnen Durchlaufs des Skripts aufgerufen. Ein Neustart
+    des Skripts führt dazu, dass sich dies ändert.
     """
 
     reset_clock()
 
-    # Reset the store to a clean version of itself.
+    # Den Store auf eine saubere Version zurücksetzen.
     renpy.python.clean_stores()
     log_clock("Cleaning stores")
 
     renpy.sl2.slast.load_cache()
     log_clock("Load screen analysis")
 
-    # Analyze the screens.
+    # Screens analysieren.
     renpy.display.screen.analyze_screens()
     log_clock("Analyze screens")
 
@@ -83,31 +83,31 @@ def run(restart):
         renpy.python.compile_cache.save()
         log_clock("Save bytecode")
 
-    # Handle arguments and commands.
+    # Argumente und Befehle verarbeiten.
     if not renpy.arguments.post_init():
-        # We use 'exception' instead of exports.quit
-        # to not call quit label since it's not nessesary.
+        # Wir verwenden 'exception' statt exports.quit,
+        # um das quit-Label nicht aufzurufen, da es nicht nötig ist.
         raise renpy.game.QuitException()
 
-    # Clear obsolete image manipulators.
+    # Veraltete Image-Manipulatoren löschen.
     renpy.display.im.ImageBase.obsolete_list = []
 
-    # Clear missing from clauses.
+    # Fehlende from-Klauseln löschen.
     renpy.add_from.clear()
 
     if renpy.config.clear_lines:
         renpy.scriptedit.lines.clear()
 
-    # Sleep to finish the presplash.
+    # Warten, bis der Presplash abgeschlossen ist.
     renpy.display.presplash.sleep()
 
-    # Re-Initialize the log.
+    # Log neu initialisieren.
     game.log = renpy.python.RollbackLog()
 
-    # Switch contexts, begin logging.
+    # Kontexte wechseln und Logging beginnen.
     game.contexts = [renpy.execution.Context(True)]
 
-    # Jump to an appropriate start label.
+    # Zu einem passenden Start-Label springen.
     if game.script.has_label("_start"):
         start_label = "_start"
     else:
@@ -121,10 +121,10 @@ def run(restart):
     except Exception:
         pass
 
-    # Note if this is a restart.
+    # Vermerken, ob dies ein Neustart ist.
     renpy.store._restart = restart
 
-    # We run until we get an exception.
+    # Läuft, bis eine Exception auftritt.
     renpy.display.interface.enter_context()
 
     log_clock("Running {}".format(start_label))
@@ -168,7 +168,7 @@ def choose_variants():
 
         import renpy.pygame as pygame
 
-        # Manufacturer/Model-specific variants.
+        # Hersteller-/Modellspezifische Varianten.
         try:
             Build = autoclass("android.os.Build")
 
@@ -183,7 +183,7 @@ def choose_variants():
         except Exception:
             pass
 
-        # Are we running on OUYA or Google TV or something similar?
+        # Läuft es auf OUYA, Google TV oder etwas Ähnlichem?
         package_manager = android.activity.getPackageManager()
 
         if package_manager.hasSystemFeature("android.hardware.type.television"):
@@ -192,7 +192,7 @@ def choose_variants():
             renpy.config.variants.insert(0, "small")  # type: ignore
             return
 
-        # Running on a chromebook.
+        # Läuft auf einem Chromebook.
         try:
             PythonSDLActivity = autoclass("org.renpy.android.PythonSDLActivity")
             if PythonSDLActivity.isChromebook():
@@ -201,7 +201,7 @@ def choose_variants():
         except Exception:
             pass
 
-        # Otherwise, a phone or tablet.
+        # Ansonsten ein Phone oder Tablet.
         renpy.config.variants.insert(0, "touch")  # type: ignore
 
         pygame.display.init()
@@ -230,8 +230,8 @@ def choose_variants():
 
         print("iOS device idiom", idiom)
 
-        # idiom 0 is iPhone, 1 is iPad. We assume any bigger idiom will
-        # be tablet-like.
+        # Idiom 0 ist iPhone, 1 ist iPad. Wir nehmen an, dass jedes größere Idiom
+        # tabletähnlich ist.
         if idiom >= 1:
             renpy.config.variants.insert(0, "tablet")  # type: ignore
             renpy.config.variants.insert(0, "medium")  # type: ignore
@@ -252,7 +252,7 @@ def choose_variants():
         )
         if mobile:
             renpy.config.variants.insert(0, "mobile")  # type: ignore
-        # Reserve android/ios for when the OS API is exposed
+        # android/ios reservieren, sobald die OS-API offengelegt ist
         # if re.search('Android', userAgent):
         #    renpy.config.variants.insert(0, 'android')
         # if re.search('iPad|iPhone', userAgent):
@@ -264,21 +264,21 @@ def choose_variants():
             (navigator.maxTouchPoints > 0) ||
             (navigator.msMaxTouchPoints > 0)""")
         if touch == 1:
-            # mitigate hybrids (e.g. ms surface) by restricting touch to mobile
+            # Hybridgeräte (z. B. MS Surface) abmildern, indem Touch auf Mobile beschränkt wird
             if mobile:
                 renpy.config.variants.insert(0, "touch")  # type: ignore
 
         # large/medium/small
         # tablet/phone
-        # screen.width/height is auto-adjusted by browser,
-        # so it can be used as a physical sizereference
-        # (see also window.devicePixelRatio)
-        # e.g. Galaxy S5:
-        # - physical / OpenGL: 1080x1920
-        # - web screen: 360x640 w/ devicePixelRatio=3
+        # screen.width/height wird automatisch vom Browser angepasst,
+        # kann also als physische Größenreferenz genutzt werden
+        # (siehe auch window.devicePixelRatio)
+        # z. B. Galaxy S5:
+        # - physisch / OpenGL: 1080x1920
+        # - Web-Screen: 360x640 bei devicePixelRatio=3
         ref_width = emscripten.run_script_int(r"""screen.width""")
         ref_height = emscripten.run_script_int(r"""screen.height""")
-        # medium reference point: ipad 1024x768, ipad pro 1336x1024 (browser "pixels")
+        # Referenzpunkt für medium: iPad 1024x768, iPad Pro 1336x1024 (Browser-"Pixel")
         if mobile:
             if ref_width < 768 or ref_height < 768:
                 renpy.config.variants.insert(0, "small")  # type: ignore
@@ -297,8 +297,8 @@ def choose_variants():
 
 def load_build_info():
     """
-    Loads cache/build_info.json, and uses it to initialize the
-    renpy.game.build_info dictionary.
+    Lädt cache/build_info.json und nutzt es, um das Dictionary
+    renpy.game.build_info zu initialisieren.
     """
 
     try:
@@ -314,37 +314,37 @@ def main():
 
     renpy.game.exception_info = "Before loading the script."
 
-    # Clear the line cache, since the script may have changed.
+    # Line-Cache leeren, da sich das Skript geändert haben könnte.
     linecache.clearcache()
 
-    # Get ready to accept new arguments.
+    # Für die Annahme neuer Argumente vorbereiten.
     renpy.arguments.pre_init()
 
-    # Init the screen language parser.
+    # Screen-Language-Parser initialisieren.
     renpy.sl2.slparser.init()
 
-    # Init the config after load.
+    # Config nach dem Laden initialisieren.
     renpy.config.init()
 
-    # Reset live2d if it exists.
+    # Live2D zurücksetzen, falls vorhanden.
     try:
         renpy.gl2.live2d.reset()
     except Exception:
         pass
 
-    # Set up variants.
+    # Varianten einrichten.
     choose_variants()
     renpy.display.touch = "touch" in renpy.config.variants
 
     if (renpy.android or renpy.ios) and not renpy.config.log_to_stdout:
         print("Version:", renpy.version)
 
-    # Note the game directory.
+    # Spielverzeichnis merken.
     game.basepath = renpy.config.gamedir
     renpy.config.commondir = renpy.__main__.path_to_common(renpy.config.renpy_base)  # E1101 @UndefinedVariable
     renpy.config.searchpath = renpy.__main__.predefined_searchpath(renpy.config.commondir)  # E1101 @UndefinedVariable
 
-    # Load Ren'Py extensions.
+    # Ren'Py-Erweiterungen laden.
     search = (renpy.config.renpy_base, *renpy.config.searchpath, os.path.join(renpy.config.gamedir, "libs"))
 
     for path in search:
@@ -358,10 +358,10 @@ def main():
             elif fn.lower().endswith(".rpe.py"):
                 load_rpe_py(path + "/" + fn)
 
-    # Initialize file indexes.
+    # Dateiindizes initialisieren.
     renpy.loader.index_files()
 
-    # Start auto-loading.
+    # Automatisches Laden starten.
     renpy.loader.auto_init()
 
     load_build_info()
@@ -370,33 +370,33 @@ def main():
 
     log_clock("Early init")
 
-    # Initialize the log.
+    # Log initialisieren.
     game.log = renpy.python.RollbackLog()
 
-    # Initialize the store.
+    # Store initialisieren.
     renpy.store.store = sys.modules["store"]  # type: ignore
 
-    # Set up styles.
+    # Styles einrichten.
     game.style = renpy.style.StyleManager()
     renpy.store.style = game.style
 
-    # Run init code in its own context. (Don't log.)
+    # Init-Code in einem eigenen Kontext ausführen. (Nicht loggen.)
     game.contexts = [renpy.execution.Context(False)]
     game.contexts[0].init_phase = True
 
     renpy.execution.not_infinite_loop(60)
 
-    # Load bytecode from file.
+    # Bytecode aus Datei laden.
     renpy.python.compile_cache.load()
 
-    # Load the script.
+    # Skript laden.
     renpy.game.exception_info = "While loading the script."
     renpy.game.script = renpy.script.Script()
 
     if renpy.session.get("compile", False):
         renpy.game.args.compile = True  # type: ignore
 
-    # Set up error handling.
+    # Fehlerbehandlung einrichten.
     renpy.exports.load_module("_errorhandling")
 
     if renpy.exports.loadable("tl/None/common.rpym") or renpy.exports.loadable("tl/None/common.rpymc"):
@@ -407,8 +407,8 @@ def main():
 
     log_clock("Loading error handling")
 
-    # Load all .rpy files.
-    renpy.game.script.load_script()  # sets renpy.game.script.
+    # Alle .rpy-Dateien laden.
+    renpy.game.script.load_script()  # setzt renpy.game.script.
     log_clock("Loading script")
 
     if renpy.game.args.command == "load-test":  # type: ignore
@@ -424,20 +424,20 @@ def main():
 
     renpy.game.exception_info = "After loading the script."
 
-    # Find the save directory.
+    # Speicherverzeichnis ermitteln.
     if renpy.config.savedir is None:
         renpy.config.savedir = renpy.__main__.path_to_saves(renpy.config.gamedir)  # E1101 @UndefinedVariable
 
     if renpy.game.args.savedir:  # type: ignore
         renpy.config.savedir = renpy.game.args.savedir  # type: ignore
 
-    # Repair the save directory first, as the save token system can create it.
+    # Speicherverzeichnis zuerst reparieren, da das Save-Token-System es anlegen kann.
     renpy.util.repair_directory(renpy.config.savedir)
 
-    # Init the save token system.
+    # Save-Token-System initialisieren.
     renpy.savetoken.init()
 
-    # Init preferences.
+    # Preferences initialisieren.
     game.persistent = renpy.persistent.init()
     game.preferences = game.persistent._preferences
 
@@ -446,30 +446,30 @@ def main():
     if game.persistent._virtual_size:
         renpy.config.screen_width, renpy.config.screen_height = game.persistent._virtual_size
 
-    # Reinitialize styles with the new screen size.
+    # Styles mit der neuen Bildschirmgröße neu initialisieren.
     renpy.game.call_in_new_context("_errorhandling")
     renpy.config.init_system_styles()
     renpy.style.build_styles()
 
-    # Init save locations and loadsave.
+    # Speicherorte und loadsave initialisieren.
     renpy.savelocation.init()
 
     try:
-        # Init save slots and save tokens.
+        # Save-Slots und Save-Tokens initialisieren.
         renpy.loadsave.init()
         renpy.savetoken.upgrade_all_savefiles()
         renpy.savetoken.upgrade_all_savefiles_mldsa()
         log_clock("Loading save slot metadata")
 
-        # Load persistent data from all save locations.
+        # Persistent-Daten von allen Speicherorten laden.
         renpy.persistent.update()
         game.preferences = game.persistent._preferences
         log_clock("Loading persistent")
 
-        # Clear the list of seen statements in this game.
+        # Liste der gesehenen Statements in diesem Spiel leeren.
         game.seen_session = {}
 
-        # Initialize persistent variables.
+        # Persistent-Variablen initialisieren.
         renpy.store.persistent = game.persistent  # type: ignore
         renpy.store._preferences = game.preferences  # type: ignore
         renpy.store._test = renpy.test.testsettings._test  # type: ignore
@@ -495,13 +495,13 @@ def main():
 
         renpy.game.exception_info = "After initialization, but before game start."
 
-        # Check if we should simulate android.
+        # Prüfen, ob Android simuliert werden soll.
         renpy.android = renpy.android or renpy.config.simulate_android
 
-        # Re-set up the logging.
+        # Logging neu einrichten.
         renpy.log.post_init()
 
-        # Run the post init code, if any.
+        # Post-Init-Code ausführen, falls vorhanden.
         for i in renpy.game.post_init:
             i()
 
@@ -509,7 +509,7 @@ def main():
 
         renpy.game.script.report_duplicate_labels()
 
-        # Sort the images.
+        # Bilder sortieren.
         renpy.display.image.image_names.sort()
 
         game.persistent._virtual_size = renpy.config.screen_width, renpy.config.screen_height  # type: ignore
@@ -519,7 +519,7 @@ def main():
         renpy.pyanalysis.load_cache()
         log_clock("Loading analysis data")
 
-        # Analyze the script and compile ATL.
+        # Skript analysieren und ATL kompilieren.
         renpy.game.script.analyze()
         renpy.atl.compile_all()
         log_clock("Analyze and compile ATL")
@@ -528,20 +528,23 @@ def main():
         renpy.loadsave.init()
         log_clock("Reloading save slot metadata")
 
-        # The save locations now include the directories init code added to config.extra_savedirs, such as the sync
-        # directory, so give the saves in them ML-DSA signatures too. Saves that already have them are skipped.
+        # Die Speicherorte enthalten jetzt auch Verzeichnisse, die Init-Code zu
+        # config.extra_savedirs hinzugefügt hat (z. B. das Sync-Verzeichnis), also
+        # auch dort gespeicherten Ständen ML-DSA-Signaturen geben. Bereits signierte
+        # Stände werden übersprungen.
         renpy.savetoken.upgrade_all_savefiles_mldsa()
 
-        # The startup scans, including config.extra_savedirs added by init code, have now merged any pre-token
-        # persistent data. If the one-time ML-DSA upgrade is under way, re-sign the persistent data in every location,
-        # and only record the upgrade as done if that worked.
-        # From here on, persistent data must carry a trusted signature.
+        # Der Start-Scan (inkl. durch Init-Code ergänzter config.extra_savedirs) hat
+        # nun alle Persistent-Daten vor dem Token zusammengeführt. Falls das einmalige
+        # ML-DSA-Upgrade läuft, Persistent-Daten an jedem Ort neu signieren und das
+        # Upgrade nur als erledigt vermerken, wenn das geklappt hat.
+        # Ab hier müssen Persistent-Daten eine vertrauenswürdige Signatur tragen.
         if renpy.savetoken.mldsa_upgrade:
             renpy.savetoken.finish_upgrade(record_mldsa=renpy.savetoken.resign_persistent())
         else:
             renpy.savetoken.finish_upgrade()
 
-        # Check some environment variables.
+        # Einige Umgebungsvariablen prüfen.
         renpy.game.less_memory = "RENPY_LESS_MEMORY" in os.environ
         renpy.game.less_mouse = "RENPY_LESS_MOUSE" in os.environ
         renpy.game.less_updates = "RENPY_LESS_UPDATES" in os.environ
@@ -550,15 +553,15 @@ def main():
         renpy.game.script.make_backups()
         log_clock("Dump and make backups")
 
-        # Initialize image cache.
+        # Bild-Cache initialisieren.
         renpy.display.im.cache.init()
         log_clock("Cleaning cache")
 
-        # Make a clean copy of the store.
+        # Saubere Kopie des Stores anlegen.
         renpy.python.make_clean_stores()
         log_clock("Making clean stores")
 
-        # Init the keymap.
+        # Keymap initialisieren.
         renpy.display.behavior.init_keymap()
 
         gc.collect(2)
@@ -581,19 +584,19 @@ def main():
 
         log_clock("Initial gc")
 
-        # Start debugging file opens.
+        # Debugging für Dateiöffnungen starten.
         renpy.debug.init_main_thread_open()
 
-        # (Perhaps) Initialize graphics.
+        # Grafik (ggf.) initialisieren.
         if not game.interface:
             renpy.display.core.Interface()
             log_clock("Creating interface object")
 
-        # Init translation.
+        # Übersetzung initialisieren.
         renpy.translation.init_translation()
         log_clock("Init translation")
 
-        # Start things running.
+        # Ausführung starten.
         restart = None
 
         while True:
@@ -623,19 +626,19 @@ def main():
                 renpy.persistent.update(True)
                 renpy.persistent.save_on_quit_MP()
 
-                # Reset live2d if it exists.
+                # Live2D zurücksetzen, falls vorhanden.
                 try:
                     renpy.gl2.live2d.reset_states()
                 except Exception:
                     pass
 
-                # Flush any pending interface work.
+                # Ausstehende Interface-Arbeit abschließen.
                 renpy.display.interface.finish_pending()
 
-                # Give Ren'Py a couple of seconds to finish saving.
+                # Ren'Py ein paar Sekunden Zeit geben, das Speichern abzuschließen.
                 renpy.loadsave.autosave_not_running.wait(3.0)
 
-                # Run the at exit callbacks.
+                # At-Exit-Callbacks ausführen.
                 for cb in renpy.config.at_exit_callbacks:
                     cb()
 
@@ -649,6 +652,6 @@ def main():
         renpy.savelocation.quit()
         renpy.translation.write_updated_strings()
 
-    # This is stuff we do on a normal, non-error return.
+    # Das wird bei einer normalen Rückkehr ohne Fehler ausgeführt.
     if not renpy.display.error.error_handled:
         renpy.display.render.check_at_shutdown()
