@@ -1,27 +1,31 @@
-======================
-Command Line Interface
-======================
+===================================
+Kommandozeile (Command Line Interface)
+===================================
 
-Ren'Py includes a command line interface (CLI) that can be used to automate
-some development tasks, allowing for continuous integration and for scripting
-releases. For most purposes, this isn't necessary - all these tasks can be
-done through the Ren'Py launcher.
+Ren'Py verfügt über eine Kommandozeilenschnittstelle (CLI), mit der sich
+bestimmte Entwicklungsaufgaben automatisieren lassen – etwa für Continuous
+Integration und das Skripten von Releases. Für die meisten Zwecke ist das
+nicht nötig, da all diese Aufgaben auch über den Ren'Py-Launcher erledigt
+werden können.
 
-The examples on this page assume you're running the CLI from the Ren'Py SDK
-directory (the directory that contains renpy.py, renpy.sh, and renpy.exe).
-Examples are provided for Linux/macOS, and Windows.
+Die Beispiele auf dieser Seite gehen davon aus, dass du die CLI aus dem
+Ren'Py-SDK-Verzeichnis heraus ausführst (dem Verzeichnis mit ``renpy.py``,
+``renpy.sh`` und ``renpy.exe``). Es werden Beispiele für Linux/macOS und
+Windows angegeben.
 
-The CLI isn't a stable interface - it may change between Ren'Py releases,
-as required. This page is current as of Ren'Py 8.5.3.
+Die CLI ist keine stabile Schnittstelle – sie kann sich zwischen
+Ren'Py-Releases bei Bedarf ändern. Diese Seite entspricht dem Stand von
+Ren'Py 8.5.3.
 
 
-Quick Tasks
-===========
+Schnelle Aufgaben (Quick Tasks)
+===============================
 
-Use these quick workflows as copy-paste starting points. Replace paths/language codes as needed.
+Nutze diese schnellen Workflows als Copy-Paste-Startpunkte. Ersetze Pfade
+und Sprachcodes nach Bedarf.
 
-Run project
------------
+Projekt ausführen
+-----------------
 
 .. tabs::
 
@@ -40,10 +44,11 @@ Run project
             .\lib\py3-windows-x86_64\python.exe renpy.py C:\path\to\project run
 
 
-Build distributions
--------------------
+Distributionen erstellen
+------------------------
 
-Build desktop distributions (Windows/macOS/Linux) from the launcher tool.
+Erstellt Desktop-Distributionen (Windows/macOS/Linux) über das
+Launcher-Tool.
 
 .. tabs::
 
@@ -62,10 +67,11 @@ Build desktop distributions (Windows/macOS/Linux) from the launcher tool.
             .\lib\py3-windows-x86_64\python.exe renpy.py launcher distribute C:\path\to\project --destination C:\path\to\output
 
 
-Generate/update translations
-----------------------------
+Übersetzungen erstellen/aktualisieren
+-------------------------------------
 
-Generate or update translation files, then export dialogue/strings for translators.
+Erstellt oder aktualisiert Übersetzungsdateien und exportiert anschließend
+Dialoge/Strings für Übersetzer.
 
 .. tabs::
 
@@ -91,10 +97,11 @@ Syntax
 
 .. note::
 
-    Notation used on this page:
+    Auf dieser Seite verwendete Notation:
 
-    * ``<name>`` is a value you replace, such as a project path or language code.
-    * ``[item]`` is optional and does not need to be included.
+- ``<name>`` ist ein Wert, den du ersetzt, z. B. ein Projektpfad oder
+  Sprachcode.
+- ``[item]`` ist optional und muss nicht angegeben werden.
 
 .. tabs::
 
@@ -112,80 +119,87 @@ Syntax
 
 .. describe:: <basedir>
 
-    :default: The directory containing the Ren'Py executable (the launcher)
+    :default: Das Verzeichnis, das die ausführbare Ren'Py-Datei enthält
+        (den Launcher)
 
-    In the description of the commands below, <basedir> is the path to the
-    base directory of the project.
+    In der Beschreibung der folgenden Befehle ist ``<basedir>`` der Pfad
+    zum Basisverzeichnis des Projekts.
 
 .. describe:: <command>
 
     :default: ``run``
 
-    Specifies the command to execute.
+    Gibt den auszuführenden Befehl an.
 
-Global options
---------------
+Globale Optionen
+----------------
 
-The following flags may be used with any command:
+Die folgenden Flags können mit jedem Befehl verwendet werden:
 
 .. option:: --savedir <directory>
 
-    Specifies the directory where saves and persistent data are placed.
+    Gibt das Verzeichnis an, in dem Spielstände und persistente Daten
+    gespeichert werden.
 
 .. option:: --trace <level>
 
-    Specifies the level of trace Ren'Py will log to trace.txt. (1=per-call, 2=per-line)
+    Gibt den Detailgrad des Trace an, den Ren'Py in ``trace.txt``
+    protokolliert (1=pro Aufruf, 2=pro Zeile).
 
 .. option:: --version
 
-    Displays the version of Ren'Py in use.
+    Zeigt die verwendete Ren'Py-Version an.
 
 .. option:: --compile
 
-    Forces all .rpy scripts to be recompiled before proceeding.
+    Erzwingt die Neukompilierung aller ``.rpy``-Skripte, bevor fortgefahren
+    wird.
 
 .. option:: --compile-python
 
-    Forces all Python files to be recompiled, rather than read from
-    :file:`game/cache/bytecode-*.rpyb`.
+    Erzwingt die Neukompilierung aller Python-Dateien, statt sie aus
+    :file:`game/cache/bytecode-*.rpyb` zu lesen.
 
 .. option:: --keep-orphan-rpyc
 
-    If compiling, prevents Ren'Py from deleting :file:`.rpyc` files that are not associated with
-    a :file:`.rpy` or :file:`_ren.py` file of the same name.
+    Verhindert beim Kompilieren, dass Ren'Py :file:`.rpyc`-Dateien löscht,
+    die keiner gleichnamigen :file:`.rpy`- oder :file:`_ren.py`-Datei
+    zugeordnet sind.
 
 .. option:: --errors-in-editor
 
-    Causes errors to open in a text editor.
+    Bewirkt, dass Fehler in einem Texteditor geöffnet werden.
 
 .. option:: --safe-mode
 
-    Forces Ren'Py to start in safe mode, allowing the player to configure graphics.
+    Erzwingt den Start von Ren'Py im abgesicherten Modus, in dem der
+    Spieler die Grafikeinstellungen anpassen kann.
 
 .. option:: --help, -h
 
-    Displays a help message showing commands and syntax, then exits. This returns
-    the most up-to-date command information.
+    Zeigt eine Hilfemeldung mit Befehlen und Syntax an und beendet das
+    Programm. Dies liefert die aktuellsten Befehlsinformationen.
 
-Ren'Py can dump information about the game to a JSON file.
-These options let you select the file, and choose what is dumped.
+Ren'Py kann Informationen über das Spiel in eine JSON-Datei ausgeben
+(Dump). Diese Optionen legen die Datei und den Inhalt des Dumps fest.
 
 .. option:: --json-dump <file>
 
-    Specifies the name of the JSON file.
+    Gibt den Namen der JSON-Datei an.
 
 .. option:: --json-dump-private
 
-    Includes private names in the dump. (Names beginning with an underscore `_`)
+    Schließt private Namen in den Dump ein (Namen, die mit einem
+    Unterstrich ``_`` beginnen).
 
 .. option:: --json-dump-common
 
-    Includes names defined in the common directory in the dump.
+    Schließt Namen aus dem ``common``-Verzeichnis in den Dump ein.
 
 .. note::
 
-    The CLI may change between different releases. To see the latest commands
-    and flags, run:
+    Die CLI kann sich zwischen verschiedenen Releases ändern. Um die
+    aktuellsten Befehle und Flags anzuzeigen, führe aus:
 
     .. tabs::
 
@@ -201,7 +215,8 @@ These options let you select the file, and choose what is dumped.
 
                 .\lib\py3-windows-x86_64\python.exe renpy.py --help
 
-    To see the latest options for a particular command, run:
+    Um die aktuellsten Optionen für einen bestimmten Befehl anzuzeigen,
+    führe aus:
 
     .. tabs::
 
@@ -218,15 +233,16 @@ These options let you select the file, and choose what is dumped.
                 .\lib\py3-windows-x86_64\python.exe renpy.py <basedir> <command> --help
 
 
-Core Workflow Commands
-======================
+Zentrale Workflow-Befehle
+=========================
 
 .. _cli-run:
 
-Run Project
------------
+Projekt ausführen (Run Project)
+-------------------------------
 
-Runs the current project normally. This is the default command that is run if no command is given.
+Führt das aktuelle Projekt normal aus. Dies ist der Standardbefehl, wenn
+kein Befehl angegeben wird.
 
 .. tabs::
 
@@ -244,30 +260,32 @@ Runs the current project normally. This is the default command that is run if no
 
 .. option:: --profile-display
 
-    Reports the amount of time it takes to draw the screen.
+    Meldet die Zeit, die zum Zeichnen des Bildschirms benötigt wird.
 
-    Equivalent to setting :var:`config.profile` to True.
+    Entspricht dem Setzen von :var:`config.profile` auf ``True``.
 
 .. option:: --debug-image-cache
 
-    Writes information about the :ref:`image cache <images>` to image_cache.txt.
+    Schreibt Informationen über den :ref:`Bild-Cache <images>` in
+    ``image_cache.txt``.
 
-    Equivalent to setting :var:`config.debug_image_cache` to True.
+    Entspricht dem Setzen von :var:`config.debug_image_cache` auf ``True``.
 
 .. option:: --warp <filename:linenumber>
 
-    Tries to warp to just before the specified line. This takes as an argument a
-    ``filename:linenumber`` pair.
+    Versucht, kurz vor die angegebene Zeile zu springen (Warp). Erwartet
+    ein ``filename:linenumber``-Paar als Argument.
 
-    The :ref:`warp feature <warping_to_a_line>` requires :var:`config.developer` to be True to operate.
+    Das :ref:`Warp-Feature <warping_to_a_line>` setzt voraus, dass
+    :var:`config.developer` auf ``True`` steht.
 
 
 .. _cli-quit:
 
-Quit
-----
+Beenden (Quit)
+--------------
 
-Quits the game immediately.
+Beendet das Spiel sofort.
 
 .. tabs::
 
@@ -286,11 +304,11 @@ Quits the game immediately.
 
 .. _cli-compile:
 
-Compile
--------
+Kompilieren (Compile)
+---------------------
 
-Compiles the game, creating .rpyc files from .rpy files. The
-equivalent of the "Force Recompile" button in the Ren'Py launcher.
+Kompiliert das Spiel und erzeugt ``.rpyc``-Dateien aus ``.rpy``-Dateien.
+Entspricht der Schaltfläche „Force Recompile“ im Ren'Py-Launcher.
 
 .. tabs::
 
@@ -308,8 +326,9 @@ equivalent of the "Force Recompile" button in the Ren'Py launcher.
 
 .. option:: --keep-orphan-rpyc
 
-    Prevents Ren'Py from deleting :file:`.rpyc` files that are not associated with
-    a :file:`.rpy` or :file:`_ren.py` file of the same name.
+    Verhindert, dass Ren'Py :file:`.rpyc`-Dateien löscht, die keiner
+    gleichnamigen :file:`.rpy`- oder :file:`_ren.py`-Datei zugeordnet
+    sind.
 
 
 .. _cli-director:
@@ -317,7 +336,7 @@ equivalent of the "Force Recompile" button in the Ren'Py launcher.
 Interactive Director
 --------------------
 
-Starts the :doc:`director` and runs the game afterwards.
+Startet den :doc:`director` und führt das Spiel anschließend aus.
 
 .. tabs::
 
@@ -336,14 +355,14 @@ Starts the :doc:`director` and runs the game afterwards.
 
 .. _cli-rmpersistent:
 
-Remove Persistent Data
-----------------------
+Persistente Daten entfernen (Remove Persistent Data)
+----------------------------------------------------
 
-Deletes :doc:`persistent` data. This can be handy since persistent data is
-found in multiple locations:
+Löscht :doc:`persistente <persistent>` Daten. Das ist praktisch, da
+persistente Daten an mehreren Orten liegen können:
 
-- the game save folder
-- the location specified by :var:`config.save_directory`
+- im Spielstand-Ordner des Spiels
+- an dem durch :var:`config.save_directory` festgelegten Ort
 
 .. tabs::
 
@@ -361,18 +380,19 @@ found in multiple locations:
 
 .. warning::
 
-    This will reset all game progress, including unlocks, read messages, and preferences.
+    Dies setzt den gesamten Spielfortschritt zurück – einschließlich
+    Freischaltungen, gelesener Nachrichten und Einstellungen.
 
 
 .. _cli-update:
 
-Update Project
---------------
+Projekt aktualisieren (Update Project)
+--------------------------------------
 
-Download and install updates to a Ren'Py game from a web host.
-For more information, see :doc:`updater`.
+Lädt Updates für ein Ren'Py-Spiel von einem Webhost herunter und
+installiert sie. Weitere Informationen findest du unter :doc:`updater`.
 
-The parameters are identical to those used in :meth:`updater.update`.
+Die Parameter sind identisch mit denen von :meth:`updater.update`.
 
 .. tabs::
 
@@ -390,41 +410,44 @@ The parameters are identical to those used in :meth:`updater.update`.
 
 .. option:: <url>
 
-    Specifies the URL to the updates.json file.
+    Gibt die URL zur Datei ``updates.json`` an.
 
 .. option:: --base <directory>
 
-    Specifies the base directory of the game to update. Defaults to the current game.
+    Gibt das Basisverzeichnis des zu aktualisierenden Spiels an. Standard
+    ist das aktuelle Spiel.
 
 .. option:: --force
 
-    Forces the update to run even if the version numbers are the same.
+    Erzwingt die Ausführung des Updates, auch wenn die Versionsnummern
+    identisch sind.
 
 .. option:: --key <key>
 
-    A file giving the public key to use of the update.
+    Eine Datei mit dem öffentlichen Schlüssel für das Update.
 
 .. option:: --simulate <option>
 
-    A simulation mode to test update GUIs without actually performing an update.
-    One of ``available``, ``not_available``, or ``error``.
+    Ein Simulationsmodus zum Testen von Update-GUIs ohne tatsächliches
+    Update. Einer der Werte ``available``, ``not_available`` oder
+    ``error``.
 
 .. warning::
 
-    This will modify your game's files. Use with caution.
+    Dies verändert die Dateien deines Spiels. Mit Vorsicht verwenden.
 
 
-Validation and Testing
-======================
+Validierung und Tests
+=====================
 
 .. _cli-lint:
 
-Check Script (Lint)
--------------------
+Skript prüfen (Lint)
+--------------------
 
-This runs a :ref:`lint` report on the game. This checks the script for errors and
-prints script statistics. It's equivalent to the "Check Script (Lint)" button
-in the launcher.
+Führt einen :ref:`lint`-Bericht für das Spiel aus. Prüft das Skript auf
+Fehler und gibt Skriptstatistiken aus. Entspricht der Schaltfläche
+„Check Script (Lint)“ im Launcher.
 
 .. tabs::
 
@@ -442,44 +465,47 @@ in the launcher.
 
 .. option:: <filename>
 
-    If given, the lint report will be written to this file rather than
-    printed to standard output.
+    Falls angegeben, wird der Lint-Bericht in diese Datei geschrieben,
+    statt auf der Standardausgabe ausgegeben zu werden.
 
 .. option:: --error-code
 
-    Exits with an error code of 1 if there was a lint error. This is useful for CI systems to detect when lint fails.
+    Beendet das Programm mit Fehlercode 1, wenn ein Lint-Fehler auftritt.
+    Nützlich für CI-Systeme, um fehlgeschlagene Lint-Läufe zu erkennen.
 
 .. option:: --no-orphan-tl
 
-    Does not report orphan translations. Orphaned translations are
-    :ref:`Translation Statements <translation_statement>` that do not reference a string
-    in the primary language.
+    Meldet keine verwaisten Übersetzungen (orphan translations). Verwaiste
+    Übersetzungen sind :ref:`Translation Statements <translation_statement>`,
+    die keinen String in der Primärsprache referenzieren.
 
 .. option:: --reserved-parameters
 
-    Reports Ren'Py or python reserved names in renpy statement parameters.
+    Meldet von Ren'Py oder Python reservierte Namen in
+    Ren'Py-Anweisungsparametern.
 
-    In particular it looks for :doc:`label <label>`, :doc:`screen <screens>`, and :ref:`ATL <atl>` statements.
+    Prüft insbesondere :doc:`label <label>`-, :doc:`screen <screens>`- und
+    :ref:`ATL <atl>`-Anweisungen.
 
 .. option:: --by-character
 
-    Reports the count of blocks, words, and characters for each character.
+    Gibt die Anzahl an Blöcken, Wörtern und Zeichen pro Charakter aus.
 
 .. option:: --check-unclosed-tags
 
-    Reports unclosed text tags.
+    Meldet nicht geschlossene Text-Tags.
 
 .. option:: --all-problems
 
-    Reports all problems of a kind, not just the first ten issues.
+    Meldet alle Probleme einer Art, nicht nur die ersten zehn.
 
 
 .. _cli-test:
 
-Run Testcases
--------------
+Testfälle ausführen (Run Testcases)
+-----------------------------------
 
-This runs :doc:`automated tests <testcases>` on the game.
+Führt :doc:`automatisierte Tests <testcases>` für das Spiel aus.
 
 .. tabs::
 
@@ -495,30 +521,33 @@ This runs :doc:`automated tests <testcases>` on the game.
 
             .\lib\py3-windows-x86_64\python.exe renpy.py <basedir> test [<filters>] [options...]
 
-See :ref:`Automated Testing <test-command-line>` for more information.
+Siehe :ref:`Automated Testing <test-command-line>` für weitere
+Informationen.
 
-Build and Distribution
+Build und Distribution
 ======================
 
 .. note::
 
-    As part of the build process, Ren'Py will create .rpyc files that contain
-    information that load the game. A continuous integration system should
-    preserve these .rpyc files after a build, and supply them to the next
-    build, either directly or in the old-game directory. Failure to do so
-    may result in a game that can't load saves.
+    Im Rahmen des Build-Prozesses erstellt Ren'Py ``.rpyc``-Dateien, die
+    Informationen zum Laden des Spiels enthalten. Ein
+    Continuous-Integration-System sollte diese ``.rpyc``-Dateien nach
+    einem Build aufbewahren und dem nächsten Build wieder bereitstellen –
+    entweder direkt oder im Verzeichnis ``old-game``. Andernfalls kann es
+    passieren, dass Spielstände nicht mehr geladen werden können.
 
 
 .. _cli-add-from:
 
-Add From To Calls
------------------
+„from“ zu Calls hinzufügen (Add From To Calls)
+----------------------------------------------
 
-Adds a ``from`` clause to each :ref:`call statement <call-statement>`
-that does not have one. Generally, this should be done before a release, to help
-Ren'Py locate the return point of calls in a modified game.
+Fügt jeder :ref:`call-Anweisung <call-statement>` ohne ``from``-Klausel
+eine solche hinzu. Dies sollte generell vor einem Release geschehen, um
+Ren'Py das Finden des Rücksprungpunkts in einem geänderten Spiel zu
+erleichtern.
 
-Implies :option:`--compile`.
+Impliziert :option:`--compile`.
 
 .. tabs::
 
@@ -536,7 +565,7 @@ Implies :option:`--compile`.
 
 .. warning::
 
-    This will modify your game's script files.
+    Dies verändert die Skriptdateien deines Spiels.
 
 
 .. _cli-distribute:
@@ -544,7 +573,8 @@ Implies :option:`--compile`.
 Distribute
 ----------
 
-:doc:`Builds distributions <build>` of the game for Windows, macOS, and Linux.
+:doc:`Erstellt Distributionen <build>` des Spiels für Windows, macOS und
+Linux.
 
 .. tabs::
 
@@ -562,37 +592,40 @@ Distribute
 
 .. option:: --destination <directory>
 
-    Specifies the directory to place the distributions in. The default is a directory
-    named "`name`-`version`-dists" in the current directory, taking information
-    from :var:`build.name` and :var:`build.version`.
+    Gibt das Verzeichnis an, in dem die Distributionen abgelegt werden.
+    Standard ist ein Verzeichnis namens ``<name>-<version>-dists`` im
+    aktuellen Verzeichnis, basierend auf :var:`build.name` und
+    :var:`build.version`.
 
 .. option:: --format <format>
 
-    Forces the format of the distribution to be this.
+    Erzwingt dieses Distributionsformat.
 
 .. option:: --macapp <app>
 
-    Specifies the path to a macapp that's used to sign mac
-    packages instead of the macapp that's included with Ren'Py.
+    Gibt den Pfad zu einer ``macapp`` an, die zum Signieren von
+    Mac-Paketen anstelle der mit Ren'Py gelieferten ``macapp`` verwendet
+    wird.
 
 .. option:: --no-archive
 
-    Does not add files to :ref:`archives`.
+    Fügt keine Dateien zu :ref:`Archiven <archives>` hinzu.
 
 .. option:: --no-update
 
-    Does not build update files which allow the :doc:`updater` to work.
+    Erstellt keine Update-Dateien für den :doc:`updater`.
 
 .. option:: --package <package>
 
-    Specifies the name of the package to build, where package is a package
-    name like "pc", "mac", or "markets". This option can be given multiple
-    times to build multiple packages. The default is to build all packages.
+    Gibt den Namen des zu erstellenden Pakets an (z. B. ``"pc"``,
+    ``"mac"`` oder ``"markets"``). Diese Option kann mehrfach angegeben
+    werden, um mehrere Pakete zu bauen. Standardmäßig werden alle Pakete
+    erstellt.
 
 .. option:: --packagedest <package>
 
-    Specify the output name for a package (without any
-    extensions). Requires that exactly one :option:`--package` is specified.
+    Gibt den Ausgabenamen für ein Paket (ohne Dateiendungen) an. Setzt
+    voraus, dass genau einmal :option:`--package` angegeben wurde.
 
 
 .. _cli-android-build:
@@ -600,9 +633,9 @@ Distribute
 Android Build
 -------------
 
-This builds a release of the game for :doc:`android`. It's assumed that the launcher
-has been used to install the Android SDK, generate keys, and configure the
-project.
+Erstellt ein Release des Spiels für :doc:`android`. Es wird vorausgesetzt,
+dass der Launcher verwendet wurde, um das Android SDK zu installieren,
+Schlüssel zu generieren und das Projekt zu konfigurieren.
 
 .. tabs::
 
@@ -620,26 +653,29 @@ project.
 
 .. option:: --destination <directory>
 
-    Specifies the directory to place the output in. The default is a directory
-    named "`name`-`version`-dists" in the current directory, taking information
-    from :var:`build.name` and :var:`build.version`.
+    Gibt das Ausgabeverzeichnis an. Standard ist ein Verzeichnis namens
+    ``<name>-<version>-dists`` im aktuellen Verzeichnis, basierend auf
+    :var:`build.name` und :var:`build.version`.
 
 .. option:: --bundle
 
-    Produces a :file:`.aab` bundle if given. If not given, Ren'Py will
-    produce a :file:`.apk` file.
+    Erzeugt bei Angabe ein :file:`.aab`-Bundle. Ohne diese Option erzeugt
+    Ren'Py eine :file:`.apk`-Datei.
 
 .. option:: --install
 
-    Installs the :file:`.apk` or :file:`.aab` file to a connected device.
+    Installiert die :file:`.apk`- oder :file:`.aab`-Datei auf einem
+    verbundenen Gerät.
 
 .. option:: --launch
 
-    Launches the game on a connected device. This implies :option:`--install`.
+    Startet das Spiel auf einem verbundenen Gerät. Impliziert
+    :option:`--install`.
 
 .. option:: --package <package>
 
-    Specifies the package to build. Defaults to building the 'android' package.
+    Gibt das zu erstellende Paket an. Standard ist das Paket
+    ``'android'``.
 
 
 .. _cli-ios-create:
@@ -647,9 +683,9 @@ project.
 iOS Create
 ----------
 
-Creates an Xcode project that can be used to build an :doc:`ios` version of
-the game. It's assumed that the launcher has been used to install iOS
-support once.
+Erstellt ein Xcode-Projekt, mit dem eine :doc:`ios`-Version des Spiels
+gebaut werden kann. Es wird vorausgesetzt, dass die iOS-Unterstützung
+einmalig über den Launcher installiert wurde.
 
 .. tabs::
 
@@ -667,11 +703,11 @@ support once.
 
 .. describe:: <basedir>
 
-    Specifies the path to the Ren'Py project.
+    Gibt den Pfad zum Ren'Py-Projekt an.
 
 .. describe:: <destination>
 
-    Specifies the path to the iOS project that will be created.
+    Gibt den Pfad zum zu erstellenden iOS-Projekt an.
 
 
 .. _cli-ios-populate:
@@ -679,8 +715,9 @@ support once.
 iOS Populate
 ------------
 
-Copies the game into an Xcode project created by :ref:`ios_create <cli-ios-create>`. This
-is used to update a project created with the same version of Ren'Py.
+Kopiert das Spiel in ein mit :ref:`ios_create <cli-ios-create>`
+erstelltes Xcode-Projekt. Dient zum Aktualisieren eines Projekts, das mit
+derselben Ren'Py-Version erstellt wurde.
 
 .. tabs::
 
@@ -698,11 +735,11 @@ is used to update a project created with the same version of Ren'Py.
 
 .. describe:: <basedir>
 
-    Specifies the path to the Ren'Py project.
+    Gibt den Pfad zum Ren'Py-Projekt an.
 
 .. describe:: <destination>
 
-    Specifies the path to the iOS project that will be updated.
+    Gibt den Pfad zum zu aktualisierenden iOS-Projekt an.
 
 
 .. _cli-web-build:
@@ -710,9 +747,10 @@ is used to update a project created with the same version of Ren'Py.
 Web Build
 ---------
 
-Builds a release of the game for web. It's assumed that the
-launcher has been used to install web support and that any configuration
-files (such as :file:`progressive_download.txt`) are in place.
+Erstellt ein Release des Spiels für das Web. Es wird vorausgesetzt, dass
+die Web-Unterstützung über den Launcher installiert wurde und alle
+Konfigurationsdateien (wie :file:`progressive_download.txt`) vorhanden
+sind.
 
 .. tabs::
 
@@ -732,19 +770,20 @@ files (such as :file:`progressive_download.txt`) are in place.
 
 .. option:: --destination <directory>
 
-    Specifies the directory where the packaged files should be placed.
+    Gibt das Verzeichnis an, in dem die paketierten Dateien abgelegt werden
+    sollen.
 
 .. option:: --launch
 
-    Starts a webserver and launches the game after build.
+    Startet nach dem Build einen Webserver und öffnet das Spiel.
 
 
-Translation and Localization
-============================
+Übersetzung und Lokalisierung
+=============================
 
 .. seealso::
 
-    * :doc:`translation`
+- :doc:`translation`
 
 
 .. _cli-translate:
@@ -752,9 +791,10 @@ Translation and Localization
 Translate
 ---------
 
-Creates or updates translation files in ``tl/<language>`` for the project.
-It writes missing dialogue and string entries while leaving existing translated entries unchanged.
-Use :option:`--count` to report missing translations without writing files.
+Erstellt oder aktualisiert Übersetzungsdateien in ``tl/<language>`` für
+das Projekt. Schreibt fehlende Dialog- und String-Einträge und lässt
+bereits übersetzte Einträge unverändert. Mit :option:`--count` lässt sich
+die Anzahl fehlender Übersetzungen melden, ohne Dateien zu schreiben.
 
 .. tabs::
 
@@ -772,62 +812,66 @@ Use :option:`--count` to report missing translations without writing files.
 
 .. option:: <language>
 
-    Specifies the language to generate translations for.
+    Gibt die Sprache an, für die Übersetzungen generiert werden sollen.
 
 .. option:: --count
 
-    Prints a count of missing translations without generating files.
+    Gibt die Anzahl fehlender Übersetzungen aus, ohne Dateien zu erzeugen.
 
 .. option:: --rot13
 
-    Applies rot13 while generating translations.
+    Wendet beim Generieren der Übersetzungen ROT13 an.
 
 .. option:: --piglatin
 
-    Applies pig latin while generating translations. Overridden by :option:`--rot13`.
+    Wendet beim Generieren der Übersetzungen Pig Latin an. Wird durch
+    :option:`--rot13` überschrieben.
 
 .. option:: --empty
 
-    Produces empty strings while generating translations. Overridden by :option:`--rot13` and :option:`--piglatin`.
+    Erzeugt leere Strings beim Generieren der Übersetzungen. Wird durch
+    :option:`--rot13` und :option:`--piglatin` überschrieben.
 
 .. option:: --min-priority <int>
 
-    Translates strings with priority greater than this value.
+    Übersetzt Strings mit einer Priorität größer als dieser Wert.
 
 .. option:: --max-priority <int>
 
-    :default: 499 if :var:`config.translate_launcher` is True, otherwise 299.
+    :default: 499, falls :var:`config.translate_launcher` ``True`` ist,
+        sonst 299.
 
-    Translates strings with less than this priority.
+    Übersetzt Strings mit einer Priorität kleiner als dieser Wert.
 
 .. option:: --strings-only
 
-    Only translates strings (not dialogue).
+    Übersetzt nur Strings (keine Dialoge).
 
 .. option:: --common-only
 
-    Only translates strings from common code.
+    Übersetzt nur Strings aus dem Common-Code.
 
 .. option:: --no-todo
 
-    Does not include the TODO flag at the top of generated translation files.
+    Fügt oben in den generierten Übersetzungsdateien kein TODO-Flag hinzu.
 
 .. option:: --string <string>
 
-    Translates a specific string. This option can be given multiple
-    times to translate multiple strings.
+    Übersetzt einen bestimmten String. Diese Option kann mehrfach angegeben
+    werden, um mehrere Strings zu übersetzen.
 
 
 .. _cli-dialogue:
 
 Dialogue
------------
+--------
 
-Exports dialogue (and optionally translatable strings) to :file:`dialogue.tab`
-by default, or :file:`dialogue.txt` when :option:`--text` is used.
+Exportiert Dialoge (und optional übersetzbare Strings) standardmäßig in
+:file:`dialogue.tab` bzw. bei Verwendung von :option:`--text` in
+:file:`dialogue.txt`.
 
-If a language is provided, it outputs translated text when available. Otherwise, it outputs
-source text.
+Wird eine Sprache angegeben, wird – sofern verfügbar – übersetzter Text
+ausgegeben, andernfalls der Quelltext.
 
 .. tabs::
 
@@ -845,31 +889,32 @@ source text.
 
 .. note::
 
-    This is an export/reporting command. It does not create :file:`tl/<language>`
-    translation script files.
+    Dies ist ein Export-/Berichtsbefehl. Er erstellt keine
+    Übersetzungs-Skriptdateien in :file:`tl/<language>`.
 
 .. describe:: <language>
 
-    Specifies the language to extract dialogue for.
+    Gibt die Sprache an, für die Dialoge extrahiert werden sollen.
 
 .. option:: --text
 
-    Outputs the dialogue as plain text. If not given, outputs a tab-delimited file.
+    Gibt die Dialoge als reinen Text aus. Ohne diese Option wird eine
+    tabulatorgetrennte Datei ausgegeben.
 
 .. option:: --strings
 
-    Outputs all translatable strings, not just dialogue.
+    Gibt alle übersetzbaren Strings aus, nicht nur Dialoge.
 
-    Most of these are defined with the :func:`_` and :func:`__` functions, as well as
-    :doc:`menu choices <menus>`.
+    Die meisten davon werden mit den Funktionen :func:`_` und :func:`__`
+    sowie in :doc:`Menüauswahlen <menus>` definiert.
 
 .. option:: --notags
 
-    Strips text tags from the dialogue.
+    Entfernt Text-Tags aus dem Dialog.
 
 .. option:: --escape
 
-    Escapes quotes and other special characters.
+    Maskiert Anführungszeichen und andere Sonderzeichen.
 
 
 .. _cli-extract-strings:
@@ -877,7 +922,7 @@ source text.
 Extract Strings
 ---------------
 
-Exports existing translations from the game to a JSON file.
+Exportiert vorhandene Übersetzungen aus dem Spiel in eine JSON-Datei.
 
 .. tabs::
 
@@ -895,19 +940,22 @@ Exports existing translations from the game to a JSON file.
 
 .. option:: <language>
 
-    Specifies the language to extract translated strings from.
+    Gibt die Sprache an, aus der übersetzte Strings extrahiert werden
+    sollen.
 
 .. option:: <destination>
 
-    Specifies the json file to store the translated strings into.
+    Gibt die JSON-Datei an, in der die übersetzten Strings gespeichert
+    werden.
 
 .. option:: --merge
 
-    Merges the current contents of the file with new contents, preserving existing translations.
+    Führt den aktuellen Dateiinhalt mit neuen Inhalten zusammen und behält
+    vorhandene Übersetzungen bei.
 
 .. option:: --force
 
-    Does not throw exceptions if the language does not exist.
+    Wirft keine Exceptions, wenn die Sprache nicht existiert.
 
 
 .. _cli-merge-strings:
@@ -915,9 +963,9 @@ Exports existing translations from the game to a JSON file.
 Merge Strings
 -------------
 
-Imports translations from JSON file back into the game.
+Importiert Übersetzungen aus einer JSON-Datei zurück in das Spiel.
 
-Implies :option:`--compile`.
+Impliziert :option:`--compile`.
 
 .. tabs::
 
@@ -935,27 +983,30 @@ Implies :option:`--compile`.
 
 .. option:: <language>
 
-    Specifies the language to merge translated strings to.
+    Gibt die Sprache an, in die übersetzte Strings zusammengeführt werden
+    sollen.
 
 .. option:: <source>
 
-    Specifies the json file to take translated strings from.
+    Gibt die JSON-Datei an, aus der die übersetzten Strings übernommen
+    werden.
 
 .. option:: --reverse
 
-    Reverses the languages in the json file.
+    Vertauscht die Sprachen in der JSON-Datei.
 
 .. option:: --replace
 
-    Replaces non-trivial translations. A trivial translation is
-    one that does not exist or if the translation is the same as the primary
-    language.
+    Ersetzt nicht-triviale Übersetzungen. Eine triviale Übersetzung ist
+    eine nicht vorhandene oder eine mit der Primärsprache identische
+    Übersetzung.
 
 
-Launcher Commands
-=================
+Launcher-Befehle
+================
 
-These commands are used to control the Ren'Py launcher from the command line.
+Diese Befehle dienen dazu, den Ren'Py-Launcher von der Kommandozeile aus
+zu steuern.
 
 
 .. _cli-generate-gui:
@@ -963,7 +1014,7 @@ These commands are used to control the Ren'Py launcher from the command line.
 Generate GUI
 ------------
 
-Generates a GUI for an existing Ren'Py game.
+Erzeugt eine GUI für ein bestehendes Ren'Py-Spiel.
 
 .. tabs::
 
@@ -983,61 +1034,62 @@ Generates a GUI for an existing Ren'Py game.
 
     :default: 1280
 
-    Specifies the width of the generated gui.
+    Gibt die Breite der erzeugten GUI an.
 
 .. option:: --height <height>
 
     :default: 720
 
-    Specifies the height of the generated gui.
+    Gibt die Höhe der erzeugten GUI an.
 
 .. option:: --accent <color>
 
     :default: #00B8C3
 
-    Specifies the accent color used throughout the gui.
+    Gibt die Akzentfarbe an, die in der gesamten GUI verwendet wird.
 
 .. option:: --boring <color>
 
     :default: #000000
 
-    Specifies the boring color used for the gui background.
+    Gibt die neutrale Farbe (boring color) für den GUI-Hintergrund an.
 
 .. option:: --light
 
-    Considers this a light theme.
+    Behandelt dies als helles Theme.
 
 .. option:: --template <directory>
 
     :default: "gui"
 
-    Specifies the template directory containing source code.
+    Gibt das Template-Verzeichnis mit dem Quellcode an.
 
 .. option:: --language <language>
 
     :default: None
 
-    Specifies the language to translate strings and comments to.
+    Gibt die Sprache an, in die Strings und Kommentare übersetzt werden
+    sollen.
 
 .. option:: --start
 
-    Starts a new project, replacing images and code.
+    Startet ein neues Projekt und ersetzt Bilder und Code.
 
 .. option:: --replace-images
 
-    Overwrites existing images.
+    Überschreibt vorhandene Bilder.
 
 .. option:: --replace-code
 
-    Overwrites existing gui.rpy file.
+    Überschreibt die vorhandene Datei ``gui.rpy``.
 
 .. option:: --update-code
 
-    Updates existing gui.rpy file.
+    Aktualisiert die vorhandene Datei ``gui.rpy``.
 
 .. option:: --minimal
 
-    Only updates option.rpy and translations.
+    Aktualisiert nur ``options.rpy`` und Übersetzungen.
 
 
 .. _cli-gui-images:
@@ -1045,7 +1097,8 @@ Generates a GUI for an existing Ren'Py game.
 GUI Images
 ----------
 
-Generates images (e.g. for buttons, bars, radio buttons, etc) based on :doc:`GUI variables <gui>`.
+Erzeugt Bilder (z. B. für Buttons, Bars, Radio-Buttons usw.) basierend
+auf :doc:`GUI-Variablen <gui>`.
 
 .. tabs::
 
@@ -1066,7 +1119,8 @@ Generates images (e.g. for buttons, bars, radio buttons, etc) based on :doc:`GUI
 Get Projects Directory
 ----------------------
 
-Prints the directory that the Ren'Py launcher uses to store projects.
+Gibt das Verzeichnis aus, das der Ren'Py-Launcher zum Speichern von
+Projekten verwendet.
 
 .. tabs::
 
@@ -1088,11 +1142,11 @@ Prints the directory that the Ren'Py launcher uses to store projects.
 Set Projects Directory
 ----------------------
 
-Sets the directory that the Ren'Py launcher uses to store projects. It's
-intended for use on minimal systems where none of the options for selecting
-a projects directory are available.
+Legt das Verzeichnis fest, das der Ren'Py-Launcher zum Speichern von
+Projekten verwendet. Gedacht für Minimalsysteme, auf denen keine der
+üblichen Optionen zur Auswahl eines Projektverzeichnisses verfügbar ist.
 
-This can only be done when the launcher is not running.
+Dies ist nur möglich, wenn der Launcher nicht läuft.
 
 .. tabs::
 
@@ -1110,7 +1164,7 @@ This can only be done when the launcher is not running.
 
 .. describe:: <projects>
 
-    Specifies the path to the projects directory.
+    Gibt den Pfad zum Projektverzeichnis an.
 
 
 .. _cli-set-project:
@@ -1118,11 +1172,10 @@ This can only be done when the launcher is not running.
 Set Project
 -----------
 
-Sets the current project to the given project. This will change the
-projects directory and currently selected project in the launcher
-to accomplish this goal.
+Setzt das aktuelle Projekt auf das angegebene Projekt. Ändert dazu das
+Projektverzeichnis und das derzeit im Launcher ausgewählte Projekt.
 
-This can only be done when the launcher is not running.
+Dies ist nur möglich, wenn der Launcher nicht läuft.
 
 .. tabs::
 
@@ -1140,7 +1193,7 @@ This can only be done when the launcher is not running.
 
 .. describe:: <project>
 
-    Specifies the full path to the project to select.
+    Gibt den vollständigen Pfad zum auszuwählenden Projekt an.
 
 
 .. _cli-update-old-game:
@@ -1148,7 +1201,8 @@ This can only be done when the launcher is not running.
 Update Old Game
 ---------------
 
-Copies .rpyc files from :file:`<basedir>/game` to :file:`<basedir>/old-game`.
+Kopiert ``.rpyc``-Dateien von :file:`<basedir>/game` nach
+:file:`<basedir>/old-game`.
 
 .. tabs::
 
@@ -1166,58 +1220,64 @@ Copies .rpyc files from :file:`<basedir>/game` to :file:`<basedir>/old-game`.
 
 .. seealso::
 
-    * :ref:`old-game`
+- :ref:`old-game`
 
 
-Custom Commands
-===============
+Eigene Befehle (Custom Commands)
+================================
 
-In addition to the commands defined above, it is possible to create commands
-for a particular project using :func:`renpy.arguments.register_command`.
+Zusätzlich zu den oben definierten Befehlen lassen sich für ein einzelnes
+Projekt eigene Befehle mithilfe von :func:`renpy.arguments.register_command`
+erstellen.
 
-When running a command, the :doc:`game will first initialize <lifecycle>`, then
-run the command.
+Beim Ausführen eines Befehls wird das Spiel zuerst
+:doc:`initialisiert <lifecycle>` und anschließend der Befehl ausgeführt.
 
 .. function:: renpy.arguments.register_command(name, function, uses_display=False)
 
-    Registers a command that can be invoked when Ren'Py is run on the command
-    line. When the command is run, `function` is called with no arguments.
+    Registriert einen Befehl, der beim Start von Ren'Py über die
+    Kommandozeile aufgerufen werden kann. Beim Ausführen wird ``function``
+    ohne Argumente aufgerufen.
 
     .. describe:: name
 
         :type: str
 
-        Specifies the name of the command in the interface.
+        Gibt den Namen des Befehls in der Schnittstelle an.
 
     .. describe:: function
 
         :type: function
 
-        Specifies the function that is called when the command is run. `function` is
-        called with no arguments.
+        Gibt die Funktion an, die beim Ausführen des Befehls aufgerufen
+        wird. ``function`` wird ohne Argumente aufgerufen.
 
-        If `function` needs to take additional command-line arguments, it should
-        instantiate a :class:`renpy.arguments.ArgumentParser`, and then call :func:`parse_args`
-        on it. Otherwise, it should call :func:`renpy.arguments.takes_no_arguments`.
+        Wenn ``function`` zusätzliche Kommandozeilenargumente annehmen
+        soll, sollte sie eine Instanz von
+        :class:`renpy.arguments.ArgumentParser` erzeugen und darauf
+        :func:`parse_args` aufrufen. Andernfalls sollte sie
+        :func:`renpy.arguments.takes_no_arguments` aufrufen.
 
-        If `function` returns True, Ren'Py startup proceeds normally. Otherwise,
-        Ren'Py will terminate when ``function()`` returns.
+        Gibt ``function`` ``True`` zurück, läuft der Ren'Py-Start normal
+        weiter. Andernfalls beendet sich Ren'Py, sobald ``function()``
+        zurückkehrt.
 
         .. seealso::
 
-            For more information about command line parsing, look at the
-            `ArgumentParser documentation <https://docs.python.org/3/library/argparse.html>`_.
+            Weitere Informationen zum Parsen von Kommandozeilenargumenten
+            findest du in der
+            `ArgumentParser-Dokumentation <https://docs.python.org/3/library/argparse.html>`_.
 
     .. describe:: uses_display
 
         :type: bool
 
-        If True, Ren'Py will initialize the display. If False, Ren'Py will
-        use dummy video and audio drivers.
+        Bei ``True`` initialisiert Ren'Py das Display. Bei ``False``
+        verwendet Ren'Py Dummy-Video- und Audiotreiber.
 
 
-Example
--------
+Beispiel
+--------
 
 .. code-block:: renpy
 
@@ -1241,12 +1301,12 @@ Example
             elif args.circle:
                 print(f"Circle: {3.14 * args.dimensions[0] ** 2}")
 
-            # Terminate and do not run Ren'Py normally
+            # Beenden und Ren'Py nicht normal starten
             return False
 
         renpy.arguments.register_command("compute_area", compute_area_command)
 
-The command can then be called as follows:
+Der Befehl kann anschließend wie folgt aufgerufen werden:
 
 .. tabs::
 
