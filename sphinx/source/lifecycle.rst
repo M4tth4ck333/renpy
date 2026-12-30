@@ -1,92 +1,114 @@
-==================================
-Lifecycle of a Running Ren'Py Game
-==================================
+======================================
+Lebenszyklus eines laufenden Ren'Py-Spiels
+======================================
 
-When running a Ren'Py game, be it from the executable or from the launcher, it follows a series
-of steps up until the point where it is closed. This page exposes the various phases of this
-lifecycle, and various related statements.
+Beim Starten eines Ren'Py-Spiels – ob über die ausführbare Datei oder den
+Launcher – durchläuft es eine Reihe von Schritten bis zum Beenden. Diese
+Seite legt die verschiedenen Phasen dieses Lebenszyklus sowie zugehörige
+Anweisungen offen.
 
-Boot Time
-=========
+Startzeit (Boot Time)
+=====================
 
-There are a lot of things happening before the game window appears. This is the boot time. The
-only thing that's possibly visible at that point is the :ref:`presplash <presplash>`.
+Bevor das Spielfenster erscheint, passieren bereits viele Dinge. Das ist die
+Startzeit. Das Einzige, was zu diesem Zeitpunkt möglicherweise sichtbar ist,
+ist der :ref:`Presplash <presplash>`.
 
 .. _early-phase:
 
-Script Parsing Phase
---------------------
+Skript-Parsing-Phase (Script Parsing Phase)
+--------------------------------------------
 
-To read the game's code, Ren'Py reads each of the game's ``.rpy`` (and ``_ren.py``) files one by
-one. That's the "parsing" phase, or "early" phase. The order that files are read in is:
+Um den Code des Spiels zu lesen, liest Ren'Py jede ``.rpy``- (und
+``_ren.py``-)Datei des Spiels nacheinander ein. Das ist die „Parsing“-Phase
+bzw. „Early“-Phase. Die Reihenfolge, in der Dateien gelesen werden, ist:
 
-1. Files inside :file:`renpy/common` are loaded using the full path, in unicode order. This is only for use by
-   Ren'Py.
+1. Dateien in :file:`renpy/common` werden mit ihrem vollständigen Pfad in
+   Unicode-Reihenfolge geladen. Dies ist nur für die Verwendung durch Ren'Py
+   vorgesehen.
 
-2. Only if :file:`game/libs/libs.txt` exists, files in :file:`game/libs` have the first directory removed, if any and
-   then are loaded in unicode order. In this order, :file:`game/libs/plants/aloe.rpy` will load before :file:`game/libs/animals/zebra.rpy`.
+2. Nur falls :file:`game/libs/libs.txt` existiert, wird bei Dateien in
+   :file:`game/libs` ggf. das erste Verzeichnis entfernt und sie werden
+   anschließend in Unicode-Reihenfolge geladen. In dieser Reihenfolge wird
+   :file:`game/libs/plants/aloe.rpy` vor
+   :file:`game/libs/animals/zebra.rpy` geladen.
 
-5. Files in :file:`game` are loaded using the full path, in unicode order. (In this order,
-   :file:`game/animals/zebra.rpy` will load before :file:`game/plants/aloe.rpy`.)
+5. Dateien in :file:`game` werden mit ihrem vollständigen Pfad in
+   Unicode-Reihenfolge geladen. (In dieser Reihenfolge wird
+   :file:`game/animals/zebra.rpy` vor :file:`game/plants/aloe.rpy`
+   geladen.)
 
-6. Only if :file:`game/mods/mods.txt` exists, :file:`game/mods` have the first directory removed, if any and
-   then are loaded in unicode order. In this order, :file:`game/mods/plants/aloe.rpy` will load before :file:`game/mods/animals/zebra.rpy`.
+6. Nur falls :file:`game/mods/mods.txt` existiert, wird bei Dateien in
+   :file:`game/mods` ggf. das erste Verzeichnis entfernt und sie werden
+   anschließend in Unicode-Reihenfolge geladen. In dieser Reihenfolge wird
+   :file:`game/mods/plants/aloe.rpy` vor
+   :file:`game/mods/animals/zebra.rpy` geladen.
 
-The first creator-written code being executed is what's written in ``python early`` blocks. These
-are executed after the file they're in has been read and parsed, but before the next file gets
-read. This is why statements which modify how parsing works, like :doc:`cds`,
-:ref:`creator-defined-sl` or new custom :ref:`warpers`, must be written in ``python early``
-blocks.
+Der erste von Erstellern geschriebene Code, der ausgeführt wird, steht in
+``python early``-Blöcken. Diese werden ausgeführt, nachdem die Datei, in der
+sie stehen, gelesen und geparst wurde, aber bevor die nächste Datei gelesen
+wird. Deshalb müssen Anweisungen, die das Parsing verändern – wie
+:doc:`cds`, :ref:`creator-defined-sl` oder neue benutzerdefinierte
+:ref:`Warpers` –, in ``python early``-Blöcken stehen.
 
-The ``init python early`` syntax is sometimes encountered, but it's redundant and doesn't change
-anything in how the code gets executed compared to ``python early``.
+Die Syntax ``init python early`` begegnet einem gelegentlich, ist aber
+redundant und ändert nichts an der Ausführungsweise im Vergleich zu
+``python early``.
 
 .. _init-phase:
 
-Init Phase
-----------
+Init-Phase (Init Phase)
+-----------------------
 
-After parsing/early phase, the "init" phase starts. Several statements are executed at that time,
-including the :ref:`init-python-statement`, the :ref:`define-statement`, the
-:ref:`transform-statement`, the :ref:`image-statement`, the :ref:`screen-statement`, and the
-:doc:`style <style>` statement.
+Nach der Parsing-/Early-Phase beginnt die „Init“-Phase. Zu diesem Zeitpunkt
+werden mehrere Anweisungen ausgeführt, darunter
+:ref:`init-python-statement`, :ref:`define-statement`,
+:ref:`transform-statement`, :ref:`image-statement`,
+:ref:`screen-statement` und die :doc:`style <style>`-Anweisung.
 
-The init phase is divided in successive epochs, or init priorities.
-Contrary to what the term may imply, epochs of lower priority are executed before
-epochs of higher priority. It is suggested that games use init priorities of -99 to 99.
-Libraries and mods can use from -999 to -100 and 100 to 999. Init priorities outside of the
-range -999 to 999 are reserved for Ren'Py's internal use.
+Die Init-Phase ist in aufeinanderfolgende Epochen bzw. Init-Prioritäten
+unterteilt. Entgegen dem, was der Begriff nahelegen könnte, werden Epochen
+niedrigerer Priorität vor Epochen höherer Priorität ausgeführt. Es wird
+empfohlen, für Spiele Init-Prioritäten von -99 bis 99 zu verwenden.
+Bibliotheken und Mods können -999 bis -100 sowie 100 bis 999 nutzen.
+Init-Prioritäten außerhalb des Bereichs -999 bis 999 sind für die interne
+Verwendung durch Ren'Py reserviert.
 
 .. image define default transform (init) screen (testcase) (translation) style
 
-By default, these statements are executed at init offset 0. However, they can be offset using
-the :ref:`init-offset-statement` or by other means. The :ref:`image-statement` is an exception to
-both of these rules, as it executes at an init priority of 500 by default, and the init offset
-statement adds or substracts from this 500, rather than replacing it.
+Standardmäßig werden diese Anweisungen mit dem Init-Offset 0 ausgeführt. Sie
+können jedoch über die :ref:`init-offset-statement`-Anweisung oder auf
+andere Weise versetzt werden. Die :ref:`image-statement`-Anweisung bildet in
+beiden Punkten eine Ausnahme: Sie wird standardmäßig mit der Init-Priorität
+500 ausgeführt, und die Init-Offset-Anweisung addiert zu diesen 500 oder
+subtrahiert davon, anstatt sie zu ersetzen.
 
-Automatic image definition from the :ref:`image-directory` occurs at init priority 0.
+Die automatische Bilddefinition aus dem :ref:`image-directory` erfolgt bei
+Init-Priorität 0.
 
-`Define statements <define-statement>` are executed at init time, and the variables set in
-define statements should not be changed, as Ren'Py considers those variables to be constants for
-the purpose of performance optimization.
+`Define-Anweisungen <define-statement>` werden zur Init-Zeit ausgeführt,
+und Variablen, die in Define-Anweisungen gesetzt werden, sollten nicht
+verändert werden, da Ren'Py sie zur Leistungsoptimierung als Konstanten
+betrachtet.
 
-Note that while the :ref:`default <default-statement>` statements are not executed at init time,
-the priority of the statements influences the order in which they will be executed, relative to
-one another.
+Beachte, dass :ref:`default-Anweisungen <default-statement>` zwar nicht zur
+Init-Zeit ausgeführt werden, die Priorität der Anweisungen aber die
+Reihenfolge beeinflusst, in der sie relativ zueinander ausgeführt werden.
 
 .. _init-offset-statement:
 
-Init Offset Statement
-^^^^^^^^^^^^^^^^^^^^^
+Init-Offset-Anweisung (Init Offset Statement)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The ``init offset`` statement sets a priority offset for all statements
-that run at init time. It should be placed at the top of the file, and it applies to all following
-statements in the current block and child blocks, up to the next
-init priority statement. The statement::
+Die ``init offset``-Anweisung legt einen Prioritäts-Offset für alle
+Anweisungen fest, die zur Init-Zeit laufen. Sie sollte oben in der Datei
+stehen und gilt für alle folgenden Anweisungen im aktuellen Block und in
+untergeordneten Blöcken bis zur nächsten Init-Prioritäts-Anweisung. Die
+Anweisung::
 
     init offset = 42
 
-sets the priority offset to 42. In::
+setzt den Prioritäts-Offset auf 42. In::
 
     init offset = 2
     define foo = 2
@@ -96,71 +118,81 @@ sets the priority offset to 42. In::
 
     init offset = 0
 
-The first define statement is run at priority 2, which means it runs
-after the second define statement, and hence ``foo`` winds up with
-a value of 2.
+wird die erste Define-Anweisung mit Priorität 2 ausgeführt – also nach der
+zweiten Define-Anweisung –, sodass ``foo`` am Ende den Wert 2 hat.
 
 
-Script Execution
-================
+Skriptausführung (Script Execution)
+===================================
 
-This is when normal Ren'Py statements execute, and when the rules described in :doc:`label` apply.
+Hier werden normale Ren'Py-Anweisungen ausgeführt, und es gelten die in
+:doc:`label` beschriebenen Regeln.
 
-Variables that are changed during this phase are saved when the game is saved, and restored
-when the game is loaded. The game window is shown during the first interaction that occurs during
-this phase.
+Variablen, die in dieser Phase geändert werden, werden beim Speichern des
+Spiels gesichert und beim Laden wiederhergestellt. Das Spielfenster wird
+während der ersten Interaktion angezeigt, die in dieser Phase stattfindet.
 
-Config variables should not be changed once script execution begins, as Ren'Py can cache the values
-of config variables.
+Config-Variablen sollten nicht mehr geändert werden, sobald die
+Skriptausführung begonnen hat, da Ren'Py ihre Werte cachen kann.
 
-Before Splashscreen
--------------------
+Vor dem Splashscreen (Before Splashscreen)
+------------------------------------------
 
-The items in this section run at the start of Ren'Py, or after a return to the main menu. Notably, these
-still run even if the splashscreen is skipped.
+Die Punkte in diesem Abschnitt laufen beim Start von Ren'Py oder nach einer
+Rückkehr ins Hauptmenü. Bemerkenswerterweise laufen sie auch dann, wenn der
+Splashscreen übersprungen wird.
 
-Before the splashscreen is shown, :ref:`default statements <default-statement>` are executed. Then,
-:var:`config.start_callbacks` are run.
+Vor dem Anzeigen des Splashscreens werden
+:ref:`default-Anweisungen <default-statement>` ausgeführt. Danach werden
+:var:`config.start_callbacks` aufgerufen.
 
 Splashscreen
 ------------
 
-If it exists, the :ref:`splashscreen <adding-a-splashscreen>` label is executed until it returns.
+Falls vorhanden, wird das Label :ref:`splashscreen <adding-a-splashscreen>`
+ausgeführt, bis es zurückkehrt.
 
-A splashscreen is only displayed once per time Ren'Py is run, and is skipped when
-script execution restarts.
+Ein Splashscreen wird pro Start von Ren'Py nur einmal angezeigt und bei
+einem Neustart der Skriptausführung übersprungen.
 
-At the end of the splashscreen, even if it is skipped, Ren'Py executes ``scene black`` to clear out
-the splashscreen and provide a default black background.
+Am Ende des Splashscreens – selbst wenn er übersprungen wird – führt Ren'Py
+``scene black`` aus, um den Splashscreen zu entfernen und einen
+standardmäßigen schwarzen Hintergrund bereitzustellen.
 
-Main Menu
----------
+Hauptmenü (Main Menu)
+---------------------
 
-If it exists, the ``before_main_menu`` label is executed. Then, once it returns, the
-:ref:`main_menu <main-menu-screen>` screen is shown, unless a ``main_menu`` label exists, in which
-case it is executed instead. See :ref:`special-labels` for more information.
+Falls vorhanden, wird das Label ``before_main_menu`` ausgeführt. Nach dessen
+Rückkehr wird der Screen :ref:`main_menu <main-menu-screen>` angezeigt,
+sofern kein ``main_menu``-Label existiert; in diesem Fall wird stattdessen
+dieses ausgeführt. Siehe :ref:`special-labels` für weitere Informationen.
 
-The main menu itself is run in its own :ref:`context <context>`. Ren'Py can leave this
-context by calling the :class:`Start` action, which also jumps to a label or to the ``start`` label
-if none is specified. Returning from the ``main_menu`` label also enters the in-game phase at the
-``start`` label, while loading a game enters the in-game phase at the spot where the game was saved.
+Das Hauptmenü selbst läuft in seinem eigenen :ref:`Kontext <context>`.
+Ren'Py kann diesen Kontext verlassen, indem die Aktion :class:`Start`
+aufgerufen wird, die ebenfalls zu einem Label springt oder zum Label
+``start``, falls keines angegeben ist. Die Rückkehr aus dem
+``main_menu``-Label führt ebenfalls in die In-Game-Phase am Label
+``start``, während das Laden eines Spielstands an der Stelle einsteigt, an
+der gespeichert wurde.
 
-In-Game Phase
+In-Game-Phase
 -------------
 
-This is the phase in which an actual playthrough of the game occurs, and this is
-the mode in which players generally spend most of their time. This phase continues
-until the game quits, or the game restarts and the player returns to the main menu.
+In dieser Phase findet der eigentliche Spieldurchlauf statt, und in diesem
+Modus verbringen Spieler in der Regel die meiste Zeit. Diese Phase dauert
+an, bis das Spiel beendet wird oder neu startet und der Spieler ins
+Hauptmenü zurückkehrt.
 
-During the in-game phase, the :class:`ShowMenu` action can be used to display a
-screen in a new context.
+Während der In-Game-Phase kann die Aktion :class:`ShowMenu` verwendet
+werden, um einen Screen in einem neuen Kontext anzuzeigen.
 
-The In-game phase continues until either the player quits or restarts the game
-to return to the main menu. The game may be restarted by returning when no
-call is on the stack, as explained in :doc:`label`. The game may
-also be restarted by the :class:`MainMenu` action or the :func:`renpy.full_restart`
-function.
+Die In-Game-Phase dauert an, bis der Spieler das Spiel entweder beendet oder
+neu startet, um ins Hauptmenü zurückzukehren. Ein Neustart kann durch ein
+``return`` erfolgen, wenn kein Aufruf mehr auf dem Stack liegt (wie in
+:doc:`label` erklärt). Er kann auch durch die Aktion :class:`MainMenu` oder
+die Funktion :func:`renpy.full_restart` ausgelöst werden.
 
-When the game restarts, all non-persistent data is reset to what it was at the
-end of the script init phase, and then the script execution phase begins
-again, skipping the splashscreen.
+Beim Neustart des Spiels werden alle nicht-persistenten Daten auf den Stand
+zurückgesetzt, den sie am Ende der Skript-Init-Phase hatten, und danach
+beginnt die Skriptausführung erneut – unter Überspringen des
+Splashscreens.
