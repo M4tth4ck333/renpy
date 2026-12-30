@@ -1,35 +1,36 @@
 .. _gesture:
 
-Gestures
-========
+Gesten (Gestures)
+=================
 
-Ren'Py includes a gesture recognizer that is enabled when a touchscreen
-is used. This makes it possible for gestures to functions that would
-otherwise require a keyboard and mouse.
+Ren'Py enthält eine Gestenerkennung, die bei Verwendung eines
+Touchscreens aktiviert ist. Dadurch lassen sich Gesten Funktionen
+zuordnen, die sonst Tastatur und Maus erfordern würden.
 
-The gesture recognizer first classifies swipes into 8 compass directions,
-"n", "ne", "e", "se", "s", "sw", "w", "nw". North is considered to be
-towards the top of the screen. It then concatenates the swipes into a string
-using the "_" as a delimiter. For example, if the player swipes down and
-to the right, the string "s_e" will be produced.
+Die Gestenerkennung klassifiziert Wischbewegungen zunächst in 8
+Himmelsrichtungen: ``"n"``, ``"ne"``, ``"e"``, ``"se"``, ``"s"``,
+``"sw"``, ``"w"`` und ``"nw"``. Norden liegt dabei in Richtung des
+oberen Bildschirmrands. Anschließend verkettet sie die Wischbewegungen
+mit ``"_"`` als Trennzeichen zu einem String. Wischt der Spieler zum
+Beispiel nach unten und nach rechts, entsteht der String ``"s_e"``.
 
-Assuming :var:`config.dispatch_gesture` is None, what happens next is that
-gesture is mapped to an event using :var:`config.gestures`. If it is found,
-it is queued using :func:`renpy.queue_event`. Otherwise, the gesture is
-ignored.
+Vorausgesetzt :var:`config.dispatch_gesture` ist ``None``, wird die
+Geste danach über :var:`config.gestures` einem Event zugeordnet. Wird
+sie gefunden, wird sie mit :func:`renpy.queue_event` in die Warteschlange
+eingereiht; andernfalls wird die Geste ignoriert.
 
-Gesture recognition is only enabled when "touch" is present in
-:var:`config.variants`, which should be the case when running on
-a touchscreen device.
+Die Gestenerkennung ist nur aktiv, wenn ``"touch"`` in
+:var:`config.variants` enthalten ist – was bei der Ausführung auf
+einem Touchscreen-Gerät der Fall sein sollte.
 
 .. var:: config.gestures = { "n_s_w_e_w_e" : "progress_screen" }
 
-    A map from gesture to the event activated by the gesture.
+    Zuordnung von einer Geste zu dem durch sie ausgelösten Event.
 
 .. var:: config.dispatch_gesture : Callable
 
-    The function that is used to dispatch gestures. This function is
-    passed the raw gesture string. If it returns non-None, the
-    interaction ends.
+    Die Funktion, die zum Weiterleiten (Dispatching) von Gesten
+    verwendet wird. Ihr wird der rohe Gesten-String übergeben. Gibt sie
+    einen Wert ungleich ``None`` zurück, endet die Interaktion.
 
 .. include:: inc/gesture
