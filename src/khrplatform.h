@@ -4,90 +4,88 @@
 /*
 ** Copyright (c) 2008-2018 The Khronos Group Inc.
 **
-** Permission is hereby granted, free of charge, to any person obtaining a
-** copy of this software and/or associated documentation files (the
-** "Materials"), to deal in the Materials without restriction, including
-** without limitation the rights to use, copy, modify, merge, publish,
-** distribute, sublicense, and/or sell copies of the Materials, and to
-** permit persons to whom the Materials are furnished to do so, subject to
-** the following conditions:
+** Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+** dieser Software und/oder der zugehörigen Dokumentationsdateien (die
+** „Materialien“) erhält, um ohne Einschränkung mit den Materialien zu handeln,
+** einschließlich der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen,
+** Veröffentlichen, Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien
+** der Materialien sowie der Erlaubnis, Personen, denen die Materialien
+** zur Verfügung gestellt werden, dies unter den folgenden Bedingungen zu
+** gestatten:
 **
-** The above copyright notice and this permission notice shall be included
-** in all copies or substantial portions of the Materials.
+** Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+** allen Kopien oder wesentlichen Teilen der Materialien enthalten sein.
 **
-** THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-** EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-** MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-** IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-** CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-** TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-** MATERIALS OR THE USE OR OTHER DEALINGS IN THE MATERIALS.
+** DIE MATERIALIEN WERDEN „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE
+** AUSDRÜCKLICHE ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER
+** NICHT BESCHRÄNKT AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG
+** FÜR EINEN BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER.
+** IN KEINEM FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE,
+** SCHÄDEN ODER SONSTIGE HAFTUNG.
 */
 
-/* Khronos platform-specific types and definitions.
+/* Plattformspezifische Typen und Definitionen von Khronos.
  *
- * The master copy of khrplatform.h is maintained in the Khronos EGL
- * Registry repository at https://github.com/KhronosGroup/EGL-Registry
- * The last semantic modification to khrplatform.h was at commit ID:
- *      67a3e0864c2d75ea5287b9f3d2eb74a745936692
+- Die Master-Kopie von khrplatform.h wird im Khronos-EGL-Registry-Repository
+- unter https://github.com/KhronosGroup/EGL-Registry gepflegt.
+- Die letzte inhaltliche Änderung an khrplatform.h erfolgte unter Commit-ID:
+-      67a3e0864c2d75ea5287b9f3d2eb74a745936692
  *
- * Adopters may modify this file to suit their platform. Adopters are
- * encouraged to submit platform specific modifications to the Khronos
- * group so that they can be included in future versions of this file.
- * Please submit changes by filing pull requests or issues on
- * the EGL Registry repository linked above.
+- Anwender dürfen diese Datei an ihre Plattform anpassen und werden ermutigt,
+- plattformspezifische Änderungen per Pull Request oder Issue im oben genannten
+- Repository einzureichen, damit sie in künftige Versionen einfließen können.
  *
+- Hinweise zur Ablage im System und zur Verwendung enthalten die
+- Implementer's Guidelines:
+-    http://www.khronos.org/registry/implementers_guide.pdf
  *
- * See the Implementer's Guidelines for information about where this file
- * should be located on your system and for more details of its use:
- *    http://www.khronos.org/registry/implementers_guide.pdf
+- Diese Datei sollte von Khronos-Client-API-Headern, die ihre Typen und
+- Makros verwenden, als
+-        #include <KHR/khrplatform.h>
+- eingebunden werden.
  *
- * This file should be included as
- *        #include <KHR/khrplatform.h>
- * by Khronos client API header files that use its types and defines.
+- Die Typen in khrplatform.h sollten nur zur Definition API-spezifischer Typen
+- verwendet werden.
  *
- * The types in khrplatform.h should only be used to define API-specific types.
+- In khrplatform.h definierte Typen:
+-    khronos_int8_t              vorzeichenbehaftet   8  Bit
+-    khronos_uint8_t             vorzeichenlos        8  Bit
+-    khronos_int16_t             vorzeichenbehaftet   16 Bit
+-    khronos_uint16_t            vorzeichenlos        16 Bit
+-    khronos_int32_t             vorzeichenbehaftet   32 Bit
+-    khronos_uint32_t            vorzeichenlos        32 Bit
+-    khronos_int64_t             vorzeichenbehaftet   64 Bit
+-    khronos_uint64_t            vorzeichenlos        64 Bit
+-    khronos_intptr_t            vorzeichenbehaftet   Zeigerbreite
+-    khronos_uintptr_t           vorzeichenlos        Zeigerbreite
+-    khronos_ssize_t             vorzeichenbehaftet   Größe
+-    khronos_usize_t             vorzeichenlos        Größe
+-    khronos_float_t             vorzeichenbehaftet   32-Bit-Gleitkommazahl
+-    khronos_time_ns_t           vorzeichenlos        64-Bit-Zeit in Nanosekunden
+-    khronos_utime_nanoseconds_t vorzeichenlos        Zeitspanne oder absolute Zeit
+-                                                     in Nanosekunden
+-    khronos_stime_nanoseconds_t vorzeichenbehaftet   Zeitspanne in Nanosekunden
+-    khronos_boolean_enum_t      Aufzählungs-Boolean-Typ. Sollte nur als
+-      Basistyp verwendet werden, wenn der Boolean-Typ einer Client-API ein Enum
+-      ist (nicht für APIs mit Integer- oder anderem Boolean-Basistyp).
  *
- * Types defined in khrplatform.h:
- *    khronos_int8_t              signed   8  bit
- *    khronos_uint8_t             unsigned 8  bit
- *    khronos_int16_t             signed   16 bit
- *    khronos_uint16_t            unsigned 16 bit
- *    khronos_int32_t             signed   32 bit
- *    khronos_uint32_t            unsigned 32 bit
- *    khronos_int64_t             signed   64 bit
- *    khronos_uint64_t            unsigned 64 bit
- *    khronos_intptr_t            signed   same number of bits as a pointer
- *    khronos_uintptr_t           unsigned same number of bits as a pointer
- *    khronos_ssize_t             signed   size
- *    khronos_usize_t             unsigned size
- *    khronos_float_t             signed   32 bit floating point
- *    khronos_time_ns_t           unsigned 64 bit time in nanoseconds
- *    khronos_utime_nanoseconds_t unsigned time interval or absolute time in
- *                                         nanoseconds
- *    khronos_stime_nanoseconds_t signed time interval in nanoseconds
- *    khronos_boolean_enum_t      enumerated boolean type. This should
- *      only be used as a base type when a client API's boolean type is
- *      an enum. Client APIs which use an integer or other type for
- *      booleans cannot use this as the base type for their boolean.
+- In khrplatform.h definierte Tokens:
  *
- * Tokens defined in khrplatform.h:
+-    KHRONOS_FALSE, KHRONOS_TRUE Boolean-Enum-Werte für falsch/wahr.
  *
- *    KHRONOS_FALSE, KHRONOS_TRUE Enumerated boolean false/true values.
+-    KHRONOS_SUPPORT_INT64 ist 1 bei Unterstützung von 64-Bit-Integers, sonst 0.
+-    KHRONOS_SUPPORT_FLOAT ist 1 bei Unterstützung von Floats, sonst 0.
  *
- *    KHRONOS_SUPPORT_INT64 is 1 if 64 bit integers are supported; otherwise 0.
- *    KHRONOS_SUPPORT_FLOAT is 1 if floats are supported; otherwise 0.
+- Aufrufkonventions-Makros in dieser Datei:
+-    KHRONOS_APICALL
+-    KHRONOS_APIENTRY
+-    KHRONOS_APIATTRIBUTES
  *
- * Calling convention macros defined in this file:
- *    KHRONOS_APICALL
- *    KHRONOS_APIENTRY
- *    KHRONOS_APIATTRIBUTES
+- Verwendung in Funktionsprototypen:
  *
- * These may be used in function prototypes as:
- *
- *      KHRONOS_APICALL void KHRONOS_APIENTRY funcname(
- *                                  int arg1,
- *                                  int arg2) KHRONOS_APIATTRIBUTES;
+-      KHRONOS_APICALL void KHRONOS_APIENTRY funcname(
+-                                  int arg1,
+-                                  int arg2) KHRONOS_APIATTRIBUTES;
  */
 
 #if defined(__SCITECH_SNAP__) && !defined(KHRONOS_STATIC)
@@ -95,13 +93,12 @@
 #endif
 
 /*-------------------------------------------------------------------------
- * Definition of KHRONOS_APICALL
+- Definition von KHRONOS_APICALL
  *-------------------------------------------------------------------------
- * This precedes the return type of the function in the function prototype.
+- Steht im Funktionsprototyp vor dem Rückgabetyp.
  */
 #if defined(KHRONOS_STATIC)
-    /* If the preprocessor constant KHRONOS_STATIC is defined, make the
-     * header compatible with static linking. */
+    /* Bei gesetztem KHRONOS_STATIC Header kompatibel zu statischem Linken halten. */
 #   define KHRONOS_APICALL
 #elif defined(_WIN32)
 #   define KHRONOS_APICALL __declspec(dllimport)
@@ -114,22 +111,21 @@
 #endif
 
 /*-------------------------------------------------------------------------
- * Definition of KHRONOS_APIENTRY
+- Definition von KHRONOS_APIENTRY
  *-------------------------------------------------------------------------
- * This follows the return type of the function  and precedes the function
- * name in the function prototype.
+- Steht nach dem Rückgabetyp und vor dem Funktionsnamen.
  */
 #if defined(_WIN32) && !defined(_WIN32_WCE) && !defined(__SCITECH_SNAP__)
-    /* Win32 but not WinCE */
+    /* Win32, aber nicht WinCE */
 #   define KHRONOS_APIENTRY __stdcall
 #else
 #   define KHRONOS_APIENTRY
 #endif
 
 /*-------------------------------------------------------------------------
- * Definition of KHRONOS_APIATTRIBUTES
+- Definition von KHRONOS_APIATTRIBUTES
  *-------------------------------------------------------------------------
- * This follows the closing parenthesis of the function prototype arguments.
+- Steht nach der schließenden Klammer der Parameterliste.
  */
 #if defined (__ARMCC_2__)
 #define KHRONOS_APIATTRIBUTES __softfp
@@ -138,13 +134,13 @@
 #endif
 
 /*-------------------------------------------------------------------------
- * basic type definitions
+- Basis-Typdefinitionen
  *-----------------------------------------------------------------------*/
 #if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L) || defined(__GNUC__) || defined(__SCO__) || defined(__USLC__)
 
 
 /*
- * Using <stdint.h>
+- Nutzt <stdint.h>
  */
 #include <stdint.h>
 typedef int32_t                 khronos_int32_t;
@@ -154,13 +150,12 @@ typedef uint64_t                khronos_uint64_t;
 #define KHRONOS_SUPPORT_INT64   1
 #define KHRONOS_SUPPORT_FLOAT   1
 /*
- * To support platform where unsigned long cannot be used interchangeably with
- * inptr_t (e.g. CHERI-extended ISAs), we can use the stdint.h intptr_t.
- * Ideally, we could just use (u)intptr_t everywhere, but this could result in
- * ABI breakage if khronos_uintptr_t is changed from unsigned long to
- * unsigned long long or similar (this results in different C++ name mangling).
- * To avoid changes for existing platforms, we restrict usage of intptr_t to
- * platforms where the size of a pointer is larger than the size of long.
+- Für Plattformen, auf denen unsigned long nicht austauschbar mit intptr_t ist
+- (z. B. CHERI-erweiterte ISAs), kann stdint.h-intptr_t genutzt werden.
+- Ideal wäre (u)intptr_t überall, das könnte aber zu ABI-Brüchen führen
+- (anderes C++-Name-Mangling, falls khronos_uintptr_t von unsigned long auf
+- unsigned long long wechselt). Daher Beschränkung auf Plattformen, bei denen
+- Zeiger größer als long sind.
  */
 #if defined(__SIZEOF_LONG__) && defined(__SIZEOF_POINTER__)
 #if __SIZEOF_POINTER__ > __SIZEOF_LONG__
@@ -171,7 +166,7 @@ typedef uint64_t                khronos_uint64_t;
 #elif defined(__VMS ) || defined(__sgi)
 
 /*
- * Using <inttypes.h>
+- Nutzt <inttypes.h>
  */
 #include <inttypes.h>
 typedef int32_t                 khronos_int32_t;
@@ -184,7 +179,7 @@ typedef uint64_t                khronos_uint64_t;
 #elif defined(_WIN32) && !defined(__SCITECH_SNAP__)
 
 /*
- * Win32
+- Win32
  */
 typedef __int32                 khronos_int32_t;
 typedef unsigned __int32        khronos_uint32_t;
@@ -196,7 +191,7 @@ typedef unsigned __int64        khronos_uint64_t;
 #elif defined(__sun__) || defined(__digital__)
 
 /*
- * Sun or Digital
+- Sun oder Digital
  */
 typedef int                     khronos_int32_t;
 typedef unsigned int            khronos_uint32_t;
@@ -213,7 +208,7 @@ typedef unsigned long long int  khronos_uint64_t;
 #elif 0
 
 /*
- * Hypothetical platform with no float or int64 support
+- Hypothetische Plattform ohne Float- oder Int64-Unterstützung
  */
 typedef int                     khronos_int32_t;
 typedef unsigned int            khronos_uint32_t;
@@ -223,7 +218,7 @@ typedef unsigned int            khronos_uint32_t;
 #else
 
 /*
- * Generic fallback
+- Allgemeiner Fallback
  */
 #include <stdint.h>
 typedef int32_t                 khronos_int32_t;
@@ -237,7 +232,7 @@ typedef uint64_t                khronos_uint64_t;
 
 
 /*
- * Types that are (so far) the same on all platforms
+- Auf allen Plattformen (bisher) identische Typen
  */
 typedef signed   char          khronos_int8_t;
 typedef unsigned char          khronos_uint8_t;
@@ -245,9 +240,8 @@ typedef signed   short int     khronos_int16_t;
 typedef unsigned short int     khronos_uint16_t;
 
 /*
- * Types that differ between LLP64 and LP64 architectures - in LLP64,
- * pointers are 64 bits, but 'long' is still 32 bits. Win64 appears
- * to be the only LLP64 architecture in current use.
+- Typen, die sich zwischen LLP64 und LP64 unterscheiden – bei LLP64 sind
+- Zeiger 64 Bit breit, `long` aber weiterhin 32 Bit (aktuell v. a. Win64).
  */
 #ifdef KHRONOS_USE_INTPTR_T
 typedef intptr_t               khronos_intptr_t;
@@ -270,37 +264,34 @@ typedef unsigned long  int     khronos_usize_t;
 
 #if KHRONOS_SUPPORT_FLOAT
 /*
- * Float type
+- Gleitkommatyp
  */
 typedef          float         khronos_float_t;
 #endif
 
 #if KHRONOS_SUPPORT_INT64
-/* Time types
+/* Zeittypen
  *
- * These types can be used to represent a time interval in nanoseconds or
- * an absolute Unadjusted System Time.  Unadjusted System Time is the number
- * of nanoseconds since some arbitrary system event (e.g. since the last
- * time the system booted).  The Unadjusted System Time is an unsigned
- * 64 bit value that wraps back to 0 every 584 years.  Time intervals
- * may be either signed or unsigned.
+- Repräsentieren eine Zeitspanne in Nanosekunden oder eine absolute, nicht
+- angepasste Systemzeit (Unadjusted System Time, Überlauf alle ~584 Jahre).
+- Zeitspannen können vorzeichenbehaftet oder vorzeichenlos sein.
  */
 typedef khronos_uint64_t       khronos_utime_nanoseconds_t;
 typedef khronos_int64_t        khronos_stime_nanoseconds_t;
 #endif
 
 /*
- * Dummy value used to pad enum types to 32 bits.
+- Platzhalterwert, um Enum-Typen auf 32 Bit aufzufüllen.
  */
 #ifndef KHRONOS_MAX_ENUM
 #define KHRONOS_MAX_ENUM 0x7FFFFFFF
 #endif
 
 /*
- * Enumerated boolean type
+- Aufzählungs-Boolean-Typ
  *
- * Values other than zero should be considered to be true.  Therefore
- * comparisons should not be made against KHRONOS_TRUE.
+- Werte ungleich Null gelten als wahr; Vergleiche sollten nicht gegen
+- KHRONOS_TRUE erfolgen.
  */
 typedef enum {
     KHRONOS_FALSE = 0,
