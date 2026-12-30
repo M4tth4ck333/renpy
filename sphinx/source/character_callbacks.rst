@@ -1,84 +1,90 @@
 .. _character-callbacks:
 
-Character Callbacks
-===================
+Charakter-Callbacks (Character Callbacks)
+=========================================
 
-Ren'Py includes the ability to execute callbacks when various events
-occur during dialogue. This is done by giving the `callback` argument
-to :func:`Character`, or setting the :var:`config.character_callback` or
-:var:`config.all_character_callbacks` variables.
+Ren'Py bietet die Möglichkeit, Callbacks auszuführen, wenn während des
+Dialogs bestimmte Ereignisse auftreten. Dazu übergibst du das Argument
+``callback`` an :func:`Character` oder setzt die Variablen
+:var:`config.character_callback` bzw.
+:var:`config.all_character_callbacks`.
 
-The character callback is called with a single positional argument, the event
-that occurred. Possible events are:
+Der Charakter-Callback wird mit einem einzelnen Positionsargument
+aufgerufen: dem aufgetretenen Ereignis. Mögliche Ereignisse sind:
 
 "begin"
-    Called at the start of a say statement.
+    Wird zu Beginn einer ``say``-Anweisung aufgerufen.
 
 "show"
-    Called before showing each segment of dialogue. Dialogue may be separated
-    into multiple segments by the {w} or {p} text tags, but always consists of
-    at least one segment.
+    Wird vor dem Anzeigen jedes Dialogsegments aufgerufen. Dialoge können
+    durch die Text-Tags ``{w}`` oder ``{p}`` in mehrere Segmente geteilt
+    sein, bestehen aber immer aus mindestens einem Segment.
 
 "show_done"
-    Called after showing each segment of dialogue.
+    Wird nach dem Anzeigen jedes Dialogsegments aufgerufen.
 
 "slow_done"
-    Called after slow text finishes showing. Note that this event may occur
-    after "end", in cases where dialogue does not cause an interaction
-    to occur.
+    Wird aufgerufen, sobald langsamer Text (slow text) vollständig
+    angezeigt wurde. Beachte, dass dieses Ereignis auch nach ``"end"``
+    auftreten kann, wenn ein Dialog keine Interaktion auslöst.
 
 "interact_done"
-    Called after the interaction ends. Note that entering a new context (like the game menu)
-    does not end the interaction.
+    Wird nach dem Ende der Interaktion aufgerufen. Beachte, dass das
+    Betreten eines neuen Kontexts (wie des Spielmenüs) die Interaktion
+    nicht beendet.
 
 "end"
-    Called at the end of a say statement.
+    Wird am Ende einer ``say``-Anweisung aufgerufen.
 
-The callback is called with at the keyword arguments:
+Der Callback wird mit folgenden Schlüsselwortargumenten aufgerufen:
 
-`interact`
-    This is true if the dialogue causes an interaction to occur.
+``interact``
+    Ist ``True``, wenn der Dialog eine Interaktion auslöst.
 
-`type`
-    The type of character (e.g. "nvl", "adv", "bubble").
+``type``
+    Der Typ des Charakters (z. B. ``"nvl"``, ``"adv"``, ``"bubble"``).
 
-`what`
-    The text that is going to be supplied to the what displayable.
+``what``
+    Der Text, der an das ``what``-Displayable übergeben wird.
 
-`multiple`
-    The `multiple` argument to :func:`Character`.
+``multiple``
+    Das Argument ``multiple`` von :func:`Character`.
 
-The "show", "slow_done", and "interact_done" callbacks are also given additional keyword
-arguments:
+Die Callbacks ``"show"``, ``"slow_done"`` und ``"interact_done"``
+erhalten zusätzlich folgende Schlüsselwortargumente:
 
-`start`
-    The start of the current segment of dialogue, in the `what` string.
+``start``
+    Der Anfang des aktuellen Dialogsegments im String ``what``.
 
-`end`
-    The end of the current segment of dialogue, in the `what` string.
+``end``
+    Das Ende des aktuellen Dialogsegments im String ``what``.
 
-`delay`
-    The amount of time Ren'Py will pause after the current segment of dialogue is shown,
-    or None if Ren'Py will pause until the player clicks.
+``delay``
+    Die Zeitspanne, die Ren'Py nach der Anzeige des aktuellen
+    Dialogsegments pausiert, oder ``None``, wenn Ren'Py wartet, bis der
+    Spieler klickt.
 
-`last_segment`
-    True if this is the last segment of dialogue in the say statement, False otherwise.
+``last_segment``
+    ``True``, wenn dies das letzte Dialogsegment der ``say``-Anweisung
+    ist, sonst ``False``.
 
-The "interact_done" callback takes an additional keyword argument:
+Der Callback ``"interact_done"`` erhält ein zusätzliches
+Schlüsselwortargument:
 
-`exception`
-    True if the interaction ended due to an exception, False otherwise. Exceptions include
-    things like loading the game and rollback.
+``exception``
+    ``True``, wenn die Interaktion aufgrund einer Exception beendet wurde,
+    sonst ``False``. Zu den Exceptions zählen etwa das Laden des Spiels
+    und Rollback.
 
-Other values of the positional argument and additional keyword arguments may
-be supplied to the callback. The callback should be written to ignore keyword arguments it
-does not understand.
+Dem Callback können weitere Werte für das Positionsargument sowie
+zusätzliche Schlüsselwortargumente übergeben werden. Der Callback sollte
+so geschrieben sein, dass er unbekannte Schlüsselwortargumente ignoriert.
 
-Example
--------
+Beispiel
+--------
 
-This example plays beeps in place of a character voice, when slow
-text is enabled::
+Dieses Beispiel spielt Pieptöne anstelle einer Charakterstimme ab, wenn
+langsamer Text aktiviert ist::
 
     init python:
         def beepy_voice(event, interact=True, **kwargs):
@@ -94,10 +100,11 @@ text is enabled::
 
     label start:
 
-        pike "So, hanging out on Talos IV, minding my own business, when..."
+        pike "Also, ich hänge auf Talos IV ab, kümmere mich um meinen eigenen Kram, als..."
 
-To specialize a general callback with for specific characters, you can
-pass arguments to the callback function with the `cb_` prefix::
+Um einen allgemeinen Callback für bestimmte Charaktere zu spezialisieren,
+kannst du der Callback-Funktion Argumente mit dem Präfix ``cb_``
+übergeben::
 
     init python:
         def boopy_voice(event, interact=True, boopfile="normal_boop.ogg", **kwargs):
