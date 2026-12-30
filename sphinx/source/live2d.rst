@@ -5,255 +5,299 @@ Live2D Cubism
 
 .. include:: third-party
 
-`Live2D Cubism <https://www.live2d.com/en/>`_ is a system that allows you
-to animate 2D images, such as the character sprites in a visual novel. These
-images are drawn in a series of layers - for example, a layer for pupils and
-irises, a layer for the whites of the eyes, a layer for the eyebrows, and so
-on.
+`Live2D Cubism <https://www.live2d.com/en/>`_ ist ein System, mit dem sich
+2D-Bilder animieren lassen – etwa Charakter-Sprites in einer Visual Novel.
+Diese Bilder werden in einer Reihe von Ebenen gezeichnet, zum Beispiel einer
+Ebene für Pupillen und Iris, einer Ebene für das Augenweiß, einer Ebene für
+die Augenbrauen und so weiter.
 
-The Live2D software lets you associate meshes with each of these layers,
-and then specify how the meshes are deformed (the shape of each mesh is
-changed) as the parameters are adjusted. The Live2D software lets you
-create motion files that determine how these parameters are adjusted over
-time, and expression files that determine expressions.
+Die Live2D-Software erlaubt es, jeder dieser Ebenen Meshes zuzuordnen und
+festzulegen, wie die Meshes verformt werden (also wie sich die Form jedes
+Meshs ändert), wenn Parameter angepasst werden. Mit der Live2D-Software
+lassen sich Bewegungsdateien (Motion-Dateien) erstellen, die bestimmen, wie
+diese Parameter im Zeitverlauf angepasst werden, sowie Ausdrucksdateien
+(Expression-Dateien), die Gesichtsausdrücke festlegen.
 
-Ren'Py's Live2D integration involves taking the files that Live2D produces,
-and using them to define animations that can be displayed in Ren'Py. Ren'Py
-processes the motions and expressions to determine the values of
-the parameters. This is passed to the Cubism SDK for Native, which gives
-Ren'Py back a list of meshes to show. Ren'Py then renders these meshes, and the result is a Live2D character on the screen.
+Die Live2D-Integration von Ren'Py nimmt die von Live2D erzeugten Dateien und
+verwendet sie, um Animationen zu definieren, die in Ren'Py angezeigt werden
+können. Ren'Py verarbeitet die Bewegungen und Ausdrücke, um die Werte der
+Parameter zu ermitteln. Diese werden an das Cubism SDK for Native
+übergeben, das Ren'Py eine Liste der anzuzeigenden Meshes zurückgibt. Ren'Py
+rendert diese Meshes anschließend, und das Ergebnis ist ein Live2D-Charakter
+auf dem Bildschirm.
 
-Ren'Py supports Live2D animations in the Cubism 3, 4 and 5 formats.
-It supports the playback of expressions, motions, poses, and physics.
+Ren'Py unterstützt Live2D-Animationen in den Formaten Cubism 3, 4 und 5. Es
+unterstützt die Wiedergabe von Ausdrücken, Bewegungen, Posen und Physik.
 
-Ren'Py also supports the blend modes and offscreen drawing introduced in
-Cubism 5.3. These require the Cubism Core from Cubism SDK for Native 5-r.5
-or later. With an older Core, models that use these features are drawn
-without them. Models that use blend modes or offscreens take longer to
-render, as each use requires drawing part of the model to a texture.
+Ren'Py unterstützt außerdem die in Cubism 5.3 eingeführten Blend-Modi und das
+Offscreen-Zeichnen. Diese erfordern den Cubism Core aus dem Cubism SDK for
+Native 5-r.5 oder neuer. Mit einem älteren Core werden Modelle, die diese
+Funktionen nutzen, ohne sie gezeichnet. Modelle, die Blend-Modi oder
+Offscreens verwenden, benötigen mehr Zeit zum Rendern, da jede Verwendung das
+Zeichnen eines Teils des Modells in eine Textur erfordert.
 
 .. warning::
 
-    Installing Live2D on iOS requires copying the static libraries into your
-    iOS project by hand.
+    Die Installation von Live2D unter iOS erfordert das manuelle Kopieren der
+    statischen Bibliotheken in dein iOS-Projekt.
 
-Installing Live2D
------------------
+Live2D installieren
+--------------------
 
-Before you can use Live2D, you'll need to download and install the Cubism
-SDK for Native, found on the
-`Live2D website <https://www.live2d.com/en/download/cubism-sdk/download-native/>`_.
-Please note that you may need to purchase a license to use Live2D if your
-business makes more than a certain amount of money a year.
+Bevor du Live2D verwenden kannst, musst du das Cubism SDK for Native von der
+`Live2D-Website <https://www.live2d.com/en/download/cubism-sdk/download-native/>`_
+herunterladen und installieren. Bitte beachte, dass du möglicherweise eine
+Lizenz für Live2D erwerben musst, wenn dein Unternehmen im Jahr mehr als einen
+bestimmten Betrag umsetzt.
 
-Once you've downloaded Live2D, you can install it from the Ren'Py launcher. To
-install, go to "preferences", then click "Install libraries". Place the
-:file:`CubismSdkForNative-5-r.5.zip` file in the Ren'Py SDK directory, which can
-be accessed using the button in the bottom right of the install libraries
-screen. Then click "Install Live2D Cubism SDK for Native". After a short
-amount of time, Live2D will be installed.
+Sobald du Live2D heruntergeladen hast, kannst du es über den Ren'Py-Launcher
+installieren. Gehe dazu auf „Preferences“ und klicke auf „Install
+libraries“. Lege die Datei :file:`CubismSdkForNative-5-r.5.zip` im
+Ren'Py-SDK-Verzeichnis ab, das über die Schaltfläche unten rechts auf dem
+Bildschirm „Install libraries“ geöffnet werden kann. Klicke anschließend auf
+„Install Live2D Cubism SDK for Native“. Nach kurzer Zeit ist Live2D
+installiert.
 
-Defining Animations
--------------------
+Animationen definieren
+----------------------
 
-Live2D animations are defined using the Live2D displayable and the image statement:
+Live2D-Animationen werden mithilfe des Live2D-Displayables und der
+``image``-Anweisung definiert:
 
 .. function:: Live2D(filename, zoom=None, top=0.0, base=1.0, height=1.0, aliases=None, loop=False, fade=None, seamless=None, attribute_function=None, attribute_filter=None, update_function=None, default_fade=1.0, old_beziers=None, deduplication_key=None, pose=None, physics=None, **properties)
 
-    This displayable displays a Live2D animation.
+    Dieses Displayable zeigt eine Live2D-Animation an.
 
     `filename`
-        This may either be a model3.json file defining a Live2D animation, or a
-        directory containing that animation. In the latter case, the last
-        component of the directory is taken, and has .model3.json appended
-        to find the file.
+        Dies kann entweder eine ``model3.json``-Datei sein, die eine
+        Live2D-Animation definiert, oder ein Verzeichnis, das diese Animation
+        enthält. Im letzteren Fall wird die letzte Komponente des
+        Verzeichnisses genommen und mit ``.model3.json`` ergänzt, um die Datei
+        zu finden.
 
-        For example, "Resources/Hiyori" and "Resources/Hiyori/Hiyori.model3.json"
-        are equivalent.
+        Beispielsweise sind ``"Resources/Hiyori"`` und
+        ``"Resources/Hiyori/Hiyori.model3.json"`` äquivalent.
 
     `zoom`
-        If not None, a zoom factor that is applied. This takes precedence
-        over `top` and `base`.
+        Falls nicht ``None``, ein Zoomfaktor, der angewendet wird. Dies hat
+        Vorrang vor `top` und `base`.
 
     `top`
-        The top of the image, for sizing purposes. This is a fraction of the
-        image, with 0.0 being the top and 1.0 the bottom.
+        Die Oberkante des Bildes für Skalierungszwecke. Dies ist ein Anteil des
+        Bildes, wobei ``0.0`` oben und ``1.0`` unten ist.
 
     `base`
-        The bottom of the image, for sizing purposes. This is a fraction of
-        the image, with 0.0 being the top and 1.0 being the bottom. This
-        also becomes the default value of yanchor.
+        Die Unterkante des Bildes für Skalierungszwecke. Dies ist ein Anteil des
+        Bildes, wobei ``0.0`` oben und ``1.0`` unten ist. Dies wird zudem zum
+        Standardwert von ``yanchor``.
 
-        Parts of the model above `top` or below `base` are cropped off by
-        transform properties like :tpref:`blur`. See :ref:`live2d-sizing`.
+        Teile des Modells oberhalb von `top` oder unterhalb von `base` werden
+        durch Transform-Eigenschaften wie :tpref:`blur` abgeschnitten. Siehe
+        :ref:`live2d-sizing`.
 
     `height`
-        The height that the image is scaled to. This is a fraction of the
-        virtual height of the screen.
+        Die Höhe, auf die das Bild skaliert wird. Dies ist ein Anteil der
+        virtuellen Bildschirmhöhe.
 
     `loop`
-        True if the final motion should be looped, False otherwise.
+        ``True``, falls die letzte Bewegung in einer Schleife abgespielt werden
+        soll, sonst ``False``.
 
     `aliases`
-        A dictionary mapping aliases to the motions or expressions they alias.
+        Ein Dictionary, das Aliase den Bewegungen oder Ausdrücken zuordnet,
+        für die sie stehen.
 
     `fade`
-        True if motion fading should be enabled, False if motion fading
-        should not be enabled, and None to use the value of :var:`_live2d_fade`.
+        ``True``, falls Bewegungsüberblendungen (Motion Fading) aktiviert sein
+        sollen, ``False``, falls sie deaktiviert sein sollen, und ``None``, um
+        den Wert von :var:`_live2d_fade` zu verwenden.
 
     `nonexclusive`
-        If not None, this should be a list of names of nonexclusive expressions.
-        Expressions default to being exclusive, with only one being shown at
-        a time. If listed here, any number of nonexclusive expressions can be
-        shown, in addition to one exclusive expression.
+        Falls nicht ``None``, sollte dies eine Liste mit Namen nicht-exklusiver
+        Ausdrücke sein. Standardmäßig sind Ausdrücke exklusiv, sodass jeweils
+        nur einer angezeigt wird. Wenn sie hier aufgeführt sind, können
+        beliebig viele nicht-exklusive Ausdrücke zusätzlich zu einem
+        exklusiven Ausdruck angezeigt werden.
 
     `seamless`
-        This determines if seamless looping should be used. Seamless looping
-        avoids fading between loops of a single motion. This may be True to
-        enable seamless looping all the time, False to disable it all the
-        time, or a set of motions to be looped.
+        Legt fest, ob nahtloses Looping verwendet werden soll. Nahtloses
+        Looping vermeidet das Ein-/Ausblenden zwischen Durchläufen einer
+        einzelnen Bewegung. Dies kann ``True`` sein (dauerhaft aktiviert),
+        ``False`` (dauerhaft deaktiviert) oder eine Menge (Set) von
+        Bewegungen, die geloopt werden sollen.
 
     `default_fade`
-        The default amount of time that is spending fading into our out of
-        a motion or expression. This defaults to 1.0, per Live2D, which
-        might mean that fades happen unexpectedly. Set this to 0.0 to ensure
-        that fading is only done when it is explicitly requested.
+        Die Standarddauer in Sekunden, die zum Ein- oder Ausblenden einer
+        Bewegung oder eines Ausdrucks verwendet wird. Dies ist gemäß Live2D
+        standardmäßig ``1.0``, was zu unerwarteten Überblendungen führen kann.
+        Setze diesen Wert auf ``0.0``, um sicherzustellen, dass Überblendungen
+        nur dann erfolgen, wenn sie explizit angefordert wurden.
 
     `attribute_function`
-        If not None, this is a function that takes a tuple of attributes,
-        and returns a second tuple of attributes. This can be used to replace
-        attributes for the purpose of display only - the attributes it returns
-        are not used when showing an image.  It should ensure
-        that at most one attribute corresponding to an expression is given.
+        Falls nicht ``None``, eine Funktion, die ein Tupel von Attributen
+        entgegennimmt und ein zweites Tupel von Attributen zurückgibt. Damit
+        lassen sich Attribute ausschließlich für die Anzeige ersetzen – die
+        zurückgegebenen Attribute werden nicht verwendet, wenn ein Bild
+        angezeigt wird. Sie sollte sicherstellen, dass höchstens ein Attribut
+        übergeben wird, das einem Ausdruck entspricht.
 
     `attribute_filter`
-        If not None, this is a function that takes a tuple of attributes,
-        and returns a second tuple of attributes. This is usually used to
-        filter out nonexclusive attributes that conflict with each other. The attributes
-        are ordered such that more recently requested attributes come first,
-        meaning that in the case of a conflict, the first attribute should
-        win.
+        Falls nicht ``None``, eine Funktion, die ein Tupel von Attributen
+        entgegennimmt und ein zweites Tupel von Attributen zurückgibt. Damit
+        werden in der Regel nicht-exklusive Attribute herausgefiltert, die in
+        Konflikt zueinander stehen. Die Attribute sind so geordnet, dass
+        kürzer angeforderte Attribute zuerst kommen, was bedeutet, dass im
+        Konfliktfall das erste Attribut gewinnen sollte.
 
     `update_function`
-        If not None, this is a function that is called when the animation
-        is rendered after updating parameters by the current motion and expressions.
-        The function is called with two arguments:
+        Falls nicht ``None``, eine Funktion, die beim Rendern der Animation
+        aufgerufen wird, nachdem die Parameter durch die aktuelle Bewegung und
+        die Ausdrücke aktualisiert wurden. Die Funktion wird mit zwei
+        Argumenten aufgerufen:
 
-        * The Live2D object.
-        * The shown timebase, in seconds.
+- Das Live2D-Objekt.
+- Die angezeigte Zeitbasis (shown timebase) in Sekunden.
 
-        This function is used to dynamically change parameters using the `blend_parameter`
-        method of the passed Live2D object.
-        The function should return a delay, in seconds, after which it will
-        be called again, or None to be called again at the start of the next
-        interaction. The function is also called whenever the displayable is
-        re-rendered.
+        Diese Funktion wird verwendet, um Parameter dynamisch über die
+        Methode `blend_parameter` des übergebenen Live2D-Objekts zu ändern.
+        Die Funktion sollte eine Verzögerung in Sekunden zurückgeben, nach der
+        sie erneut aufgerufen wird, oder ``None``, um erst zu Beginn der
+        nächsten Interaktion erneut aufgerufen zu werden. Die Funktion wird
+        außerdem immer dann aufgerufen, wenn das Displayable neu gerendert
+        wird.
 
     `old_beziers`
-        If True, this uses the old Bezier curve behavior, which uses easing. If False, the Cardano interpretation
-        of beziers is used. If none, the value of :var:`config.live2d_old_beziers` is used.
+        Falls ``True``, wird das alte Bézierkurven-Verhalten verwendet, das
+        Easing nutzt. Falls ``False``, wird die Cardano-Interpretation von
+        Bézierkurven verwendet. Falls ``None``, wird der Wert von
+        :var:`config.live2d_old_beziers` verwendet.
 
     `deduplication_key`
-        If not None, this is a key used to deduplicate Live2D displayables that reference the same `filename` but have different `aliases`, `nonexclusive`, `seamless`, `default_fade`, `attribute_function`, `attribute_filter` and/or `update_function`.
+        Falls nicht ``None``, ein Schlüssel zur Deduplizierung von
+        Live2D-Displayables, die auf denselben `filename` verweisen, aber
+        unterschiedliche Werte für `aliases`, `nonexclusive`, `seamless`,
+        `default_fade`, `attribute_function`, `attribute_filter` und/oder
+        `update_function` haben.
 
     `pose`
-        If True, the model's pose file is used. If False, the pose file is ignored. If None, the value of
-        :var:`config.live2d_pose` is used. See :ref:`live2d-poses`.
+        Falls ``True``, wird die Pose-Datei des Modells verwendet. Falls
+        ``False``, wird die Pose-Datei ignoriert. Falls ``None``, wird der
+        Wert von :var:`config.live2d_pose` verwendet. Siehe
+        :ref:`live2d-poses`.
 
     `physics`
-        If True, the model's physics file is used. If False, the physics file is ignored. If None, the value of
-        :var:`config.live2d_physics` is used. See :ref:`live2d-physics`.
+        Falls ``True``, wird die Physik-Datei des Modells verwendet. Falls
+        ``False``, wird die Physik-Datei ignoriert. Falls ``None``, wird der
+        Wert von :var:`config.live2d_physics` verwendet. Siehe
+        :ref:`live2d-physics`.
 
-    The difference between `attribute_function` and `attribute_filter` is
-    that the former is generally used to compute replacement - the presence
-    of two attributes means one should be replaced by a third. The latter
-    is used to resolve conflicts between attributes, like having a group of
-    attributes where only one is valid.
+    Der Unterschied zwischen `attribute_function` und `attribute_filter`
+    besteht darin, dass Ersteres im Allgemeinen zur Berechnung von Ersetzungen
+    verwendet wird – das Vorhandensein zweier Attribute bedeutet, dass eines
+    durch ein drittes ersetzt werden soll. Letzteres dient zur Auflösung von
+    Konflikten zwischen Attributen, etwa bei einer Gruppe von Attributen, von
+    denen nur eines gültig ist.
 
-    Only `filename` should be given positionally, and all other arguments should
-    be given as keyword arguments.
+    Nur `filename` sollte positionell übergeben werden; alle anderen Argumente
+    sollten als Schlüsselwortargumente (Keyword Arguments) übergeben werden.
 
-    The values of `alias`, `fade`, `nonexclusive`, `seamless`, `default_fade`, `attribute_function`,
-    `attribute_filter` and `update_function` are shared between all Live2D objects that share `filename`,
-    such that these only need to be supplied once as part of the first Live2D object to
-    use `filename`. Live2D objects that use physics and ones that don't keep separate copies of these values.
+    Die Werte von `alias`, `fade`, `nonexclusive`, `seamless`, `default_fade`,
+    `attribute_function`, `attribute_filter` und `update_function` werden
+    zwischen allen Live2D-Objekten geteilt, die denselben `filename` teilen,
+    sodass diese nur einmal als Teil des ersten Live2D-Objekts angegeben werden
+    müssen, das `filename` verwendet. Live2D-Objekte mit Physik und solche
+    ohne Physik behalten separate Kopien dieser Werte.
 
     .. method:: blend_parameter(name, blend, value, weight=1.0)
 
-        This method blends the current value of the parameter with `value`
-        This has no effect outside of `update_function`.
+        Diese Methode mischt den aktuellen Wert des Parameters mit `value`.
+        Außerhalb von `update_function` hat dies keine Wirkung.
 
         `name`
-            A string giving the name of the parameter to change.
+            Eine Zeichenkette mit dem Namen des zu ändernden Parameters.
 
         `blend`
-            One of "Add", "Multiply" or "Overwrite". The blend kind that will be used.
+            Einer der Werte ``"Add"``, ``"Multiply"`` oder ``"Overwrite"``,
+            der die verwendete Mischart angibt.
 
         `value`
-            A float giving the value that will be blended in.
+            Ein Float-Wert, der eingemischt wird.
 
         `weight`
-            A float between 0.0 and 1.0, the weight by which the new value will change the current value.
+            Ein Float zwischen ``0.0`` und ``1.0``, mit dem der neue Wert den
+            aktuellen Wert verändert.
 
     .. method:: blend_opacity(name, blend, value, weight=1.0)
 
-        This method blends the current value of the part opacity with `value`
-        This has no effect outside of `update_function`.
+        Diese Methode mischt den aktuellen Wert der Teil-Deckkraft (Part
+        Opacity) mit `value`. Außerhalb von `update_function` hat dies keine
+        Wirkung.
 
         `name`
-            Name of parameter to change defined for this model.
+            Name des zu ändernden Parameters, der für dieses Modell definiert
+            ist.
 
         `blend`
-            One of "Add", "Multiply" or "Overwrite". The blend kind that will be used.
+            Einer der Werte ``"Add"``, ``"Multiply"`` oder ``"Overwrite"``,
+            der die verwendete Mischart angibt.
 
         `value`
-            A float giving the opacity value that will be blended in.
+            Ein Float-Wert, der den Deckkraftwert einmischt.
 
         `weight`
-            A float between 0.0 and 1.0, the weight by which the new value will change the current value.
+            Ein Float zwischen ``0.0`` und ``1.0``, mit dem der neue Wert den
+            aktuellen Wert verändert.
 
 .. var:: config.live2d_old_beziers = False
 
-    If True, live2d will by default use the old Bezier curve behavior, which usees easing. If False, the Cardano interpretation
-    of beziers is used.
+    Falls ``True``, verwendet Live2D standardmäßig das alte
+    Bézierkurven-Verhalten mit Easing. Falls ``False``, wird die
+    Cardano-Interpretation von Bézierkurven verwendet.
 
 .. var:: config.live2d_pose = True
 
-    If True, Live2D displayables use the pose file of their model, unless the `pose` argument to :func:`Live2D` says
-    otherwise. If False, pose files are ignored by default. See :ref:`live2d-poses`.
+    Falls ``True``, verwenden Live2D-Displayables die Pose-Datei ihres
+    Modells, sofern das Argument `pose` von :func:`Live2D` nichts anderes
+    vorgibt. Falls ``False``, werden Pose-Dateien standardmäßig ignoriert.
+    Siehe :ref:`live2d-poses`.
 
 .. var:: config.live2d_physics = True
 
-    If True, Live2D displayables use the physics file of their model, unless the `physics` argument to :func:`Live2D`
-    says otherwise. If False, physics files are ignored by default. See :ref:`live2d-physics`.
+    Falls ``True``, verwenden Live2D-Displayables die Physik-Datei ihres
+    Modells, sofern das Argument `physics` von :func:`Live2D` nichts anderes
+    vorgibt. Falls ``False``, werden Physik-Dateien standardmäßig ignoriert.
+    Siehe :ref:`live2d-physics`.
 
 .. var:: config.live2d_mask_clipping = True
 
-    If True, the textures Live2D uses for clipping masks are cropped to the bounds of the mask's geometry, which uses
-    less memory. If False, each mask texture covers the model's whole canvas.
+    Falls ``True``, werden die Texturen, die Live2D für Clipping-Masken
+    verwendet, auf die Grenzen der Maskengeometrie zugeschnitten, was weniger
+    Speicher verbraucht. Falls ``False``, deckt jede Maskentextur die gesamte
+    Leinwand des Modells ab.
 
-There is a config variable that can help in debugging what motions and
-expressions were loaded from .model3.json files:
+Eine Config-Variable kann beim Debuggen helfen, welche Bewegungen und
+Ausdrücke aus ``.model3.json``-Dateien geladen wurden:
 
 .. var:: config.log_live2d_loading = False
 
-    If True, loaded path and used motions and expressions will be written to
-    log.txt on start.
+    Falls ``True``, werden der geladene Pfad sowie verwendete Bewegungen und
+    Ausdrücke beim Start in ``log.txt`` geschrieben.
 
-Live2D displayables should be assigned to an image statement::
+Live2D-Displayables sollten einer ``image``-Anweisung zugewiesen werden::
 
     image hiyori = Live2D("Resources/Hiyori", base=.6)
 
-It's also possible to define attributes, and this is very useful when
-defining different zooms and scaling factors. ::
+Es ist auch möglich, Attribute zu definieren; das ist sehr nützlich, wenn
+unterschiedliche Zoom- und Skalierungsfaktoren festgelegt werden sollen. ::
 
     image hiyori close = Live2D("Resources/Hiyori", base=.6)
     image hiyori far = Live2D("Resources/Hiyori", base=.9)
 
-Keep in mind that the user's hardware may be unable to init Live2D, and in that
-case a single call to Live2D() will keep the entire project from loading.
-If your game should be able to work even without Live2D, you could use a wrapper
-or workaround, for example::
+Bedenke, dass die Hardware des Nutzers Live2D unter Umständen nicht
+initialisieren kann; in diesem Fall verhindert ein einzelner Aufruf von
+``Live2D()`` das Laden des gesamten Projekts. Falls dein Spiel auch ohne
+Live2D funktionieren soll, kannst du einen Wrapper oder Workaround verwenden,
+zum Beispiel::
 
     init python:
         def MyLive2D(*args, fallback=Placeholder(text="no live2d"), **kwargs):
@@ -265,171 +309,197 @@ or workaround, for example::
     image kobayashi = MyLive2D(...)
     image eileen moving = MyLive2D(..., fallback="eileen happy")
 
-Using Animations
-----------------
+Animationen verwenden
+---------------------
 
-The usual way to display a Live2D image is to display it using the
-show statement. In addition to any attributes added as part of the
-image statement, the names of expressions and motions can be used.
+Die übliche Art, ein Live2D-Bild anzuzeigen, ist die ``show``-Anweisung.
+Zusätzlich zu den Attributen, die Teil der ``image``-Anweisung sind, können
+die Namen von Ausdrücken und Bewegungen verwendet werden.
 
-Some examples are::
+Einige Beispiele::
 
     show natori exp_00 mtn_01
     show hiyori m10
     show hiyori m10 m01
 
-These use the default names found in the Cubism SDK sample names. The names
-of the motions and expressions are taken from the Live2D files, then forced to lower
-case, and if they begin with the name of the model3.json file (without directories
-or extensions), followed by an underscore, then that prefix is removed. (For example,
-"Hiyori_Motion01" becomes just motion01.)
+Diese verwenden die Standardnamen aus den Beispielen des Cubism SDK. Die
+Namen der Bewegungen und Ausdrücke werden aus den Live2D-Dateien übernommen,
+in Kleinbuchstaben umgewandelt, und falls sie mit dem Namen der
+``model3.json``-Datei (ohne Verzeichnisse oder Erweiterungen) gefolgt von
+einem Unterstrich beginnen, wird dieses Präfix entfernt. (Beispielsweise wird
+``"Hiyori_Motion01"`` einfach zu ``motion01``.)
 
-At most one exclusive expression can be used, and any number of nonexclusive expressions and
-motions can be given. When more than one motion is given, the motions are played in order,
-and the final motion is looped if loop is True.
-This makes it possible for a motion to be played, followed by an idle animation.
-Each motion can only appear once, unless multiple aliases for that motion are created.
+Es kann höchstens ein exklusiver Ausdruck verwendet werden, und eine
+beliebige Anzahl nicht-exklusiver Ausdrücke sowie Bewegungen. Wenn mehr als
+eine Bewegung angegeben wird, werden die Bewegungen der Reihe nach
+abgespielt, und die letzte Bewegung wird geloopt, falls `loop` ``True`` ist.
+Dadurch kann zuerst eine Bewegung abgespielt werden, gefolgt von einer
+Idle-Animation. Jede Bewegung kann nur einmal vorkommen, es sei denn, es
+wurden mehrere Aliase für diese Bewegung angelegt.
 
-There are two special attributes ``null`` and ``still``. The null attribute
-means that no exclusive expression file should be applied, giving the character's
-default expression. The ``still`` motion stops all motion.
+Es gibt zwei spezielle Attribute: ``null`` und ``still``. Das Attribut
+``null`` bedeutet, dass keine exklusive Ausdrucksdatei angewendet werden
+soll, wodurch der Standardausdruck des Charakters angezeigt wird. Die
+Bewegung ``still`` stoppt jede Bewegung.
 
-Nonexclusive expressions persist until removed with attribute negation::
+Nicht-exklusive Ausdrücke bleiben bestehen, bis sie durch Attributnegation
+entfernt werden::
 
     show hiyori -wave
 
 .. _live2d-sizing:
 
-Scaling
--------
+Skalierung
+----------
 
-Many Live2D models are defined at high resolutions, at least in the internal
-coordinate system that the models use. To compensate for this, Ren'Py includes
-two ways to scale down the Live2D model.
+Viele Live2D-Modelle sind in hohen Auflösungen definiert – zumindest im
+internen Koordinatensystem, das die Modelle verwenden. Um das auszugleichen,
+bietet Ren'Py zwei Möglichkeiten, das Live2D-Modell zu verkleinern.
 
-The first is the `zoom` argument. This can directly set the zoom factor of the
-model. If zoom is used, then the other scaling parameters are ignored.
+Die erste ist das Argument `zoom`. Damit lässt sich der Zoomfaktor des
+Modells direkt festlegen. Wird `zoom` verwendet, werden die anderen
+Skalierungsparameter ignoriert.
 
-Otherwise, the `top`, `base`, and `height` arguments are used. The first two
-specify two lines, relative to the top and bottom of the image. (As elsewhere
-in Ren'Py, 0.0 is the top and 1.0 is the bottom.) When these arguments are used,
-two things happen:
+Andernfalls werden die Argumente `top`, `base` und `height` verwendet. Die
+ersten beiden legen zwei Linien relativ zur Ober- und Unterkante des Bildes
+fest. (Wie überall in Ren'Py ist ``0.0`` oben und ``1.0`` unten.) Wenn diese
+Argumente verwendet werden, geschehen zwei Dinge:
 
-* The image is scaled so that the area between `top` and `base` takes up `height`,
-  where `height` is a fraction of the screen.
-* The anchor is adjusted so that `base` will be placed at the bottom of the
-  screen.
+- Das Bild wird so skaliert, dass der Bereich zwischen `top` und `base` den
+  Anteil `height` des Bildschirms einnimmt.
+- Der Anker (Anchor) wird so angepasst, dass `base` am unteren Bildschirmrand
+  liegt.
 
-When figuring out how to scale a Live2D animation, what I do first is adjust the `base` parameter until the right part of the animation is lined
-up with the bottom of the screen. Then:
+Wenn ich herausfinden möchte, wie eine Live2D-Animation skaliert werden soll,
+passe ich zuerst den Parameter `base` an, bis der richtige Teil der Animation
+mit dem unteren Bildschirmrand abschließt. Danach:
 
-* If the image is too big, reduce `height` until it's the right size.
-* If the image is too small, increase `top` to reduce the amount of blank
-  space above the animation.
+- Ist das Bild zu groß, reduziere `height`, bis es die richtige Größe hat.
+- Ist das Bild zu klein, erhöhe `top`, um den Leerraum oberhalb der Animation
+  zu verringern.
 
-When `top` or `base` cut off part of the model, the size of the displayable
-only covers the area between them, and the rest of the model is drawn outside
-of that area. Transform properties that render the displayable to a texture
-first, such as :tpref:`blur`, :tpref:`mesh`, and :tpref:`shader`, only
-include the area between `top` and `base`, so the parts of the model above
-`top` or below `base` will be cropped off. If you want to use these
-properties, use `zoom` to scale the model instead, or use :tpref:`mesh_pad`
-to add room for the parts outside the displayable. ::
+Wenn `top` oder `base` einen Teil des Modells abschneiden, umfasst die Größe
+des Displayables nur den Bereich zwischen ihnen, und der Rest des Modells wird
+außerhalb dieses Bereichs gezeichnet. Transform-Eigenschaften, die das
+Displayable zuerst in eine Textur rendern – wie :tpref:`blur`, :tpref:`mesh`
+und :tpref:`shader` –, enthalten nur den Bereich zwischen `top` und `base`,
+sodass die Teile des Modells oberhalb von `top` oder unterhalb von `base`
+abgeschnitten werden. Wenn du diese Eigenschaften nutzen möchtest, verwende
+stattdessen `zoom` zur Skalierung des Modells oder nutze :tpref:`mesh_pad`,
+um Platz für die Teile außerhalb des Displayables zu schaffen. ::
 
     image hiyori = Live2D("Resources/Hiyori", zoom=0.25)
 
-Motion Fading
--------------
+Bewegungsüberblendung (Motion Fading)
+-------------------------------------
 
-Ren'Py's support for Live2D includes motion fading. Normally, when Ren'Py
-changes from one animation to another, the transition is abrupt - one
-animation is stopped, and the other starts. If a transition occurs,
-both animations are played at the same time.
+Die Live2D-Unterstützung von Ren'Py umfasst Bewegungsüberblendungen.
+Normalerweise ist der Übergang abrupt, wenn Ren'Py von einer Animation zur
+nächsten wechselt – eine Animation wird gestoppt und die andere startet.
+Findet ein Übergang statt, werden beide Animationen gleichzeitig abgespielt.
 
-Live2D supports a different model, in which the old animation can be
-smoothly faded into the new one, but interpolating the parameters. Think
-of this like a character moving their arms into position, rather than
-dissolving from one position to another.
+Live2D unterstützt ein anderes Modell, bei dem die alte Animation durch
+Interpolation der Parameter weich in die neue überblendet werden kann. Stell
+dir das so vor, als würde ein Charakter seine Arme in Position bewegen,
+anstatt von einer Position in die andere zu verblassen.
 
-Motion fading is controlled with the `fade` argument. If it's true,
-motion fading is used, and if it's false, then abrupt changes occur. If None,
-motion fading is controlled by the ``_live2d_fade`` variable:
+Bewegungsüberblendungen werden über das Argument `fade` gesteuert. Ist es
+``True``, wird Motion Fading verwendet; ist es ``False``, erfolgen abrupte
+Wechsel. Bei ``None`` wird das Motion Fading durch die Variable
+``_live2d_fade`` gesteuert:
 
 .. var:: _live2d_fade = True
 
-    If true, Live2D animations use motion fading. If False, animations
-    are transitioned abruptly.
+    Falls ``True``, verwenden Live2D-Animationen Bewegungsüberblendungen.
+    Falls ``False``, werden Animationen abrupt gewechselt.
 
 .. _live2d-poses:
 
-Poses
+Posen
 -----
 
-A Live2D model can have a pose file, named by the ``Pose`` entry of its .model3.json file. A pose file divides parts
-of the model into groups of alternatives, such as two versions of an arm, so that only one part of each group is
-visible at a time.
+Ein Live2D-Modell kann eine Pose-Datei haben, die über den Eintrag ``Pose``
+in seiner ``.model3.json``-Datei benannt ist. Eine Pose-Datei unterteilt Teile
+des Modells in Gruppen von Alternativen – etwa zwei Versionen eines Arms –,
+sodass pro Gruppe jeweils nur ein Teil sichtbar ist.
 
-Ren'Py starts with the first part of each group visible. A motion or expression can select a different part by setting
-the opacity of the parts in the group. A motion can use part opacity curves or parameter curves with the same ids as
-the parts, while an expression uses a parameter with the same id as the part. The first part in the group that has a
-non-zero value is selected, and a part that's already selected keeps its value until it's changed, so selecting a later
-part requires setting the opacity of the current part to 0.
+Ren'Py beginnt damit, dass jeweils der erste Teil jeder Gruppe sichtbar ist.
+Eine Bewegung oder ein Ausdruck kann einen anderen Teil auswählen, indem die
+Deckkraft (Opacity) der Teile in der Gruppe gesetzt wird. Eine Bewegung kann
+Part-Opacity-Kurven oder Parameterkurven mit denselben IDs wie die Teile
+verwenden, während ein Ausdruck einen Parameter mit derselben ID wie das Teil
+verwendet. Der erste Teil in der Gruppe mit einem Wert ungleich null wird
+ausgewählt, und ein bereits ausgewählter Teil behält seinen Wert, bis er
+geändert wird; um einen späteren Teil auszuwählen, muss also die Deckkraft
+des aktuellen Teils auf ``0`` gesetzt werden.
 
-When the selected part changes, the parts crossfade over the time given by the pose file, which defaults to 0.5
-seconds. The part remains selected after the motion or expression ends, until another motion or expression changes it,
-including if the image is hidden and shown again.
+Wenn sich der ausgewählte Teil ändert, blenden die Teile über die in der
+Pose-Datei angegebene Zeit (standardmäßig ``0.5`` Sekunden) ineinander über.
+Der Teil bleibt auch nach Ende der Bewegung oder des Ausdrucks ausgewählt,
+bis eine andere Bewegung oder ein anderer Ausdruck ihn ändert – auch dann,
+wenn das Bild ausgeblendet und erneut angezeigt wird.
 
-Which part is selected isn't saved, and isn't changed by rollback. After a game is loaded, each group begins with its
-first part visible.
+Welcher Teil ausgewählt ist, wird nicht gespeichert und durch Rollback nicht
+geändert. Nach dem Laden eines Spielstands beginnt jede Gruppe mit ihrem
+ersten Teil sichtbar.
 
-An `update_function` runs after the pose is applied, so its ``blend_opacity`` method can be used to change the result.
+Eine `update_function` läuft, nachdem die Pose angewendet wurde, sodass ihre
+Methode ``blend_opacity`` verwendet werden kann, um das Ergebnis zu ändern.
 
 .. _live2d-physics:
 
-Physics
--------
+Physik
+------
 
-A Live2D model can have a physics file, named by the ``Physics`` entry of its .model3.json file. A physics file
-describes pendulums, such as hair or clothing, that swing in response to input parameters like the angle of the head,
-and the parameters they drive in turn. Ren'Py simulates these pendulums while the model is shown, and keeps redrawing
-the model until they come to rest.
+Ein Live2D-Modell kann eine Physik-Datei haben, die über den Eintrag
+``Physics`` in seiner ``.model3.json``-Datei benannt ist. Eine Physik-Datei
+beschreibt Pendel – etwa Haare oder Kleidung –, die auf Eingabeparameter wie
+den Kopfwinkel reagieren, sowie die Parameter, die sie ihrerseits steuern.
+Ren'Py simuliert diese Pendel, solange das Modell angezeigt wird, und zeichnet
+das Modell so lange neu, bis sie zur Ruhe kommen.
 
-Physics is applied after motions, expressions, poses, and the `update_function`, so it responds to parameters they set.
-Each parameter it drives is blended with the value they give, according to the weight given in the physics file. At the
-usual weight of 100, the simulated value replaces the value from the motion.
+Physik wird nach Bewegungen, Ausdrücken, Posen und der `update_function`
+angewendet und reagiert somit auf die dort gesetzten Parameter. Jeder von ihr
+gesteuerte Parameter wird entsprechend der in der Physik-Datei angegebenen
+Gewichtung mit dem dortigen Wert gemischt. Bei der üblichen Gewichtung von
+``100`` ersetzt der simulierte Wert den Wert aus der Bewegung.
 
-This means that motions that animate those parameters themselves, such as motions with the physics baked in, lose
-that animation. Physics can be turned off for such a model by giving False as the `physics` argument to
-:func:`Live2D`, or by default with :var:`config.live2d_physics`, which is False in games that declare compatibility
-with Ren'Py 8.5 or earlier. The `physics` argument takes precedence over the config variable.
+Das bedeutet, dass Bewegungen, die diese Parameter selbst animieren – etwa
+Bewegungen mit eingebackener Physik –, diese Animation verlieren. Für ein
+solches Modell lässt sich die Physik abschalten, indem ``False`` als
+Argument `physics` an :func:`Live2D` übergeben wird, oder standardmäßig über
+:var:`config.live2d_physics`, das in Spielen mit deklarierter Kompatibilität
+zu Ren'Py 8.5 oder älter ``False`` ist. Das Argument `physics` hat Vorrang
+vor der Config-Variable.
 
-Aliasing
---------
+Aliase
+------
 
-The `alias` parameter lets you specify your own names for the motions
-that would otherwise be automatically defined. For example, one could do::
+Mit dem Parameter `alias` kannst du eigene Namen für Bewegungen festlegen,
+die sonst automatisch definiert würden. Zum Beispiel könnte man schreiben::
 
     image hiyori = Live2D("Resources/Hiyori", base=.6, aliases={"idle" : "m01"})
 
-To be able to use::
+Um dann Folgendes verwenden zu können::
 
     show hiyori idle
 
-Instead of::
+Anstelle von::
 
     show hiyori m01
 
 
-Loop and Image Prediction
--------------------------
+Looping und Bildvorhersage (Image Prediction)
+--------------------------------------------
 
-Ren'Py's Live2D support can loop the final animation if the `loop` parameter
-is set to True. If the animation is being looped, it is important to add
-greater than .2 second pauses that Ren'Py can exploit to perform expensive
-image prediction. (This may not be necessary if image prediction and loading
-can happen at other times.)
+Die Live2D-Unterstützung von Ren'Py kann die finale Animation loopen, wenn
+der Parameter `loop` auf ``True`` gesetzt ist. Wenn die Animation geloopt
+wird, ist es wichtig, Pausen von mehr als ``0.2`` Sekunden einzufügen, die
+Ren'Py für aufwendige Bildvorhersage (Image Prediction) nutzen kann. (Das
+ist unter Umständen nicht nötig, wenn Bildvorhersage und Laden zu anderen
+Zeitpunkten erfolgen können.)
 
-Functions
----------
+Funktionen
+----------
 
 .. include:: inc/live2d
