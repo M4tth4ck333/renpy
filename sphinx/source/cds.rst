@@ -1,13 +1,14 @@
-Creator-Defined Statements
-==========================
+Entwicklerdefinierte Anweisungen (Creator-Defined Statements)
+============================================================
 
-Creator-Defined Statements (CDS) allow you to add your own statements to
-Ren'Py's scripting language. This makes it possible to add functionality that
-is not supported by the current syntax.
+Entwicklerdefinierte Anweisungen (Creator-Defined Statements, CDS)
+ermöglichen es dir, eigene Anweisungen zur Skriptsprache von Ren'Py
+hinzuzufügen. Dadurch lassen sich Funktionen umsetzen, die von der
+aktuellen Syntax nicht unterstützt werden.
 
-CDS can be more flexible than the direct Python code equivalent.
+CDS können flexibler sein als die direkte Entsprechung in Python-Code.
 
-For example, picking a line of dialogue at random::
+Zum Beispiel das zufällige Auswählen einer Dialogzeile::
 
     label introduction:
         python:
@@ -17,20 +18,28 @@ For example, picking a line of dialogue at random::
         "[greeting]"
 
 
-Ren'Py's parser does not know ahead of time what happens in the python block or how it should be executed.
-It does not do anything with this code until execution and triggers an error if an exception occurs.
+Der Parser von Ren'Py weiß im Voraus nicht, was im ``python``-Block
+geschieht oder wie er ausgeführt werden soll. Er unternimmt bis zur
+Ausführung nichts mit diesem Code und löst einen Fehler aus, wenn eine
+Exception auftritt.
 
-Using a CDS allows you to:
+Mit einer CDS kannst du:
 
-- Check the correctness of the parsed syntax (For example, check that the items in the list sent to renpy.random.choice have valid text)
+- die Korrektheit der geparsten Syntax prüfen (z. B. sicherstellen, dass
+  die Elemente in der Liste für ``renpy.random.choice`` gültigen Text
+  enthalten),
 
-- Ignore incorrect data at execution (For non-critical functions, it is often better to skip the execution than to throw an exception)
+- fehlerhafte Daten bei der Ausführung ignorieren (bei unkritischen
+  Funktionen ist es oft besser, die Ausführung zu überspringen, als eine
+  Exception zu werfen),
 
-- Predict Displayables (If the function uses them)
+- Displayables vorhersagen (Predict), falls die Funktion sie verwendet,
 
-- Give you addition information during :ref:`lint` (If at runtime an error was ignored you can have a report here).
+- zusätzliche Informationen während :ref:`lint` ausgeben (falls zur
+  Laufzeit ein Fehler ignoriert wurde, kannst du hier einen Bericht
+  anzeigen).
 
-For example, the above behaviour, but written as a CDS::
+Das obige Verhalten als CDS geschrieben::
 
     python early:
         def parse_random(lexer):
@@ -65,7 +74,7 @@ For example, the above behaviour, but written as a CDS::
         )
 
 
-``random`` is now available as a statement::
+``random`` steht nun als Anweisung zur Verfügung::
 
     label introduction:
         random:
@@ -74,39 +83,44 @@ For example, the above behaviour, but written as a CDS::
             "Can I help you?"
 
 
-Using a CDS does not guarantee that the execution will be successful,
-but the better you code your statement, the better Ren'Py can "understand" what
-you expect from it.
+Eine CDS garantiert nicht, dass die Ausführung erfolgreich ist – aber je
+besser du deine Anweisung programmierst, desto besser „versteht“ Ren'Py,
+was du von ihr erwartest.
 
 
-Usage
------
+Verwendung
+----------
 
-Creator-Defined Statements (CDS) must conform to the following rules:
+Entwicklerdefinierte Anweisungen (CDS) müssen den folgenden Regeln
+entsprechen:
 
-- They must be defined in a ``python early`` block.
+- Sie müssen in einem ``python early``-Block definiert werden.
 
-- They cannot be used in the same file in which they are defined.
+- Sie können nicht in derselben Datei verwendet werden, in der sie
+  definiert wurden.
 
-- The file containing the CDS must be loaded earlier than any file that uses it.
-  (Since Ren'Py loads files in the Unicode sort order of their path, it generally makes sense to
-  prefix the name of any file containing a CDS with 01 or some other small number. See :ref:`early-phase` for
-  more information about the order in which Ren'Py loads files, with special details about the  game/libs/ and
-  game/mods/ directories.)
+- Die Datei mit der CDS muss früher geladen werden als jede Datei, die
+  sie verwendet. (Da Ren'Py Dateien in Unicode-Sortierreihenfolge ihres
+  Pfads lädt, ist es meist sinnvoll, den Namen einer CDS-Datei mit ``01``
+  oder einer anderen kleinen Zahl zu beginnen. Siehe :ref:`early-phase`
+  für weitere Informationen zur Ladereihenfolge, inklusive Besonderheiten
+  zu ``game/libs/`` und ``game/mods/``.)
 
-Creator-Defined Statements are registered using the :func:`renpy.register_statement`
-function. This functions takes other functions that perform operations on the content of the CDS.
+CDS werden über die Funktion :func:`renpy.register_statement` registriert.
+Diese Funktion nimmt weitere Funktionen entgegen, die Operationen auf dem
+Inhalt der CDS ausführen.
 
-For example, a new statement named ``line`` that allows lines of text to be specified
-without quotes.
+Zum Beispiel eine neue Anweisung namens ``line``, mit der sich Textzeilen
+ohne Anführungszeichen angeben lassen.
 
 ::
 
     line e "These quotes will show up," Eileen said, "and don't need to be backslashed."
 
-The parse function will be sent the lexed content for parsing.
-The execute function should run an operation on the parsed content.
-The lint function should report any errors in the parsed content.
+Die ``parse``-Funktion erhält den lexikalisch zerlegten Inhalt zum
+Parsen. Die ``execute``-Funktion soll eine Operation auf dem geparsten
+Inhalt ausführen. Die ``lint``-Funktion soll Fehler im geparsten Inhalt
+melden.
 
 ::
 
@@ -139,220 +153,229 @@ The lint function should report any errors in the parsed content.
         )
 
 
-API Reference
--------------
+API-Referenz
+------------
 
 .. include:: inc/statement_register
 
 
-Lexer object
+Lexer-Objekt
 ~~~~~~~~~~~~
 
-A custom statement's parse function takes an instance of a Lexer object.
+Die ``parse``-Funktion einer eigenen Anweisung erhält eine Instanz eines
+``Lexer``-Objekts.
 
 .. class:: Lexer
 
     .. property:: init
 
-        This is true if the lexer is inside an init statement, else false.
+        Ist ``True``, wenn sich der Lexer innerhalb einer ``init``-Anweisung
+        befindet, sonst ``False``.
 
     .. property:: init_priority
 
-        If init is true, this is the priority of the init block.
+        Falls ``init`` ``True`` ist, die Priorität des ``init``-Blocks.
 
     .. method:: error(msg)
 
-        :param str msg: Message to add to the list of detected parsing errors.
+        :param str msg: Meldung, die zur Liste der erkannten Parse-Fehler
+            hinzugefügt wird.
 
-        Add `msg` (with the current position) to the list of detected
-        parsing errors. This interrupts the parsing of the current statement,
-        but does not prevent further parsing.
+        Fügt ``msg`` (mit der aktuellen Position) zur Liste der erkannten
+        Parse-Fehler hinzu. Dies unterbricht das Parsen der aktuellen
+        Anweisung, verhindert aber nicht das weitere Parsen.
 
     .. method:: require(thing, name=None)
 
-        Try to parse `thing` and report an error if it cannot be done.
+        Versucht, ``thing`` zu parsen, und meldet einen Fehler, falls das
+        nicht gelingt.
 
-        If `thing` is a string, try to parse it using :func:`match`.
+        Ist ``thing`` ein String, wird versucht, ihn über :func:`match` zu
+        parsen.
 
-        Otherwise, thing must be another method on this lexer object which is
-        called without arguments.
+        Andernfalls muss ``thing`` eine andere Methode dieses
+        Lexer-Objekts sein, die ohne Argumente aufgerufen wird.
 
-        If `name` is not specified, the name of the method will be used in the
-        message (or `thing` if it's a string), otherwise `name` will be used.
+        Ist ``name`` nicht angegeben, wird der Name der Methode in der
+        Meldung verwendet (bzw. ``thing``, falls es ein String ist), sonst
+        ``name``.
 
     .. method:: eol()
 
-        :return: True if the lexer is at the end of the line, else False.
+        :return: ``True``, wenn der Lexer am Zeilenende steht, sonst
+            ``False``.
         :rtype: bool
 
     .. method:: expect_eol()
 
-        If not at the end of the line, raise an error.
+        Löst einen Fehler aus, wenn nicht am Zeilenende.
 
     .. method:: expect_noblock(stmt)
 
-        Called to indicate this statement does not expect a block.
-        If a block is found, raise an error. `stmt` should be a string,
-        it will be added to the message with an error.
+        Gibt an, dass diese Anweisung keinen Block erwartet. Wird ein Block
+        gefunden, wird ein Fehler ausgelöst. ``stmt`` sollte ein String
+        sein und wird in die Fehlermeldung eingefügt.
 
     .. method:: expect_block(stmt)
 
-        Called to indicate that the statement requires that a non-empty
-        block is present. `stmt` should be a string, it will be added
-        to the message with an error.
+        Gibt an, dass die Anweisung einen nicht-leeren Block erfordert.
+        ``stmt`` sollte ein String sein und wird in die Fehlermeldung
+        eingefügt.
 
     .. method:: has_block()
 
-        :return: True if the current line has a non-empty block, else False.
+        :return: ``True``, wenn die aktuelle Zeile einen nicht-leeren Block
+            hat, sonst ``False``.
         :rtype: bool
 
     .. method:: match(re)
 
-        Match an arbitrary regexp string.
+        Gleicht einen beliebigen regulären Ausdruck (Regexp) ab.
 
-        All of the statements in the lexer that match things are implemented
-        in terms of this function. They first skip whitespace, then attempt
-        to match against the line. If the match succeeds, the matched text
-        is returned. Otherwise, None is returned, and the state of the lexer
-        is unchanged.
+        Alle Lexer-Methoden zum Abgleichen basieren auf dieser Funktion.
+        Sie überspringen zuerst Leerzeichen und versuchen dann den Abgleich
+        gegen die Zeile. Bei Erfolg wird der übereinstimmende Text
+        zurückgegeben; sonst ``None``, und der Zustand des Lexers bleibt
+        unverändert.
 
     .. method:: keyword(s)
 
-        Match `s` as a keyword.
+        Gleicht ``s`` als Schlüsselwort ab.
 
     .. method:: name()
 
-        Match a name. This does not match built-in keywords.
+        Gleicht einen Namen ab. Built-in-Schlüsselwörter werden nicht
+        erkannt.
 
     .. method:: word()
 
-        :return: The text of the matched word.
+        :return: Der Text des erkannten Worts.
         :rtype: str
 
-        Match any word, including keywords.
+        Erkennt jedes Wort, einschließlich Schlüsselwörtern.
 
     .. method:: image_name_component()
 
-        Match an image name component. Unlike a word, an image name
-        component can begin with a number.
+        Erkennt einen Bestandteil eines Bildnamens. Im Gegensatz zu einem
+        Wort darf ein Bestandteil eines Bildnamens mit einer Zahl beginnen.
 
     .. method:: string()
 
-        Match a Ren'Py string.
+        Erkennt einen Ren'Py-String.
 
     .. method:: integer()
 
-        :return: String containing the found integer.
+        :return: String mit der gefundenen Ganzzahl.
         :rtype: str
 
-        Match an integer.
+        Erkennt eine Ganzzahl.
 
     .. method:: float()
 
-        :return: String containing the found floating point number.
+        :return: String mit der gefundenen Gleitkommazahl.
         :rtype: str
 
-        Match a floating point number.
+        Erkennt eine Gleitkommazahl.
 
     .. method:: label_name(declare=False)
 
-        Match a label name, either absolute or relative. If `declare`
-        is true, then the global label name is set. (Note that this does not
-        actually declare the label - the statement is required to do that
-        by returning it from the `label` function.)
+        Erkennt einen Label-Namen (absolut oder relativ). Ist ``declare``
+        ``True``, wird der globale Label-Name gesetzt. (Das deklariert das
+        Label nicht tatsächlich – die Anweisung muss das tun, indem sie es
+        aus der ``label``-Funktion zurückgibt.)
 
     .. method:: simple_expression(expr=None)
 
-        Match a simple Python expression, returns it as a string.
-        This is often used when you expect a variable name.
-        It is not recommended to change the result. The correct action is
-        to evaluate the result in the future.
+        Erkennt einen einfachen Python-Ausdruck und gibt ihn als String
+        zurück. Wird oft verwendet, wenn ein Variablenname erwartet wird.
+        Es wird nicht empfohlen, das Ergebnis zu verändern; stattdessen
+        sollte es später ausgewertet werden.
 
-        `expr` controls when syntax errors in the expression are reported.
-        If true, a syntax error is reported when the game loads, stopping it
-        from starting. If None, the `strict_expression` argument to
-        :func:`renpy.register_statement` decides whether it is reported
-        then, or only if the expression is evaluated. If false, the
-        expression is returned as a plain string that is never checked.
+        ``expr`` steuert, wann Syntaxfehler im Ausdruck gemeldet werden.
+        Bei ``True`` wird beim Laden des Spiels ein Syntaxfehler gemeldet
+        und der Start verhindert. Bei ``None`` entscheidet das Argument
+        ``strict_expression`` von :func:`renpy.register_statement`. Bei
+        ``False`` wird der Ausdruck als reiner, ungeprüfter String
+        zurückgegeben.
 
     .. method:: delimited_python(delim, expr=None)
 
-        Match a Python expression that ends in a `delim`, for example ':'.
-        This is often used when you expect a condition until the delimiter.
-        It is not recommended to change the result. The correct action is
-        to evaluate the result in the future. This raises an error if
-        end of line is reached before the delimiter.
+        Erkennt einen Python-Ausdruck, der mit ``delim`` endet (z. B.
+        ``':'``). Wird oft für Bedingungen bis zum Trennzeichen
+        verwendet. Es wird nicht empfohlen, das Ergebnis zu verändern;
+        stattdessen sollte es später ausgewertet werden. Löst einen Fehler
+        aus, wenn vor ``delim`` das Zeilenende erreicht wird.
 
-        `expr` is as for ``simple_expression``.
+        ``expr`` verhält sich wie bei ``simple_expression``.
 
     .. method:: arguments()
 
-        This must be called before the parentheses with the arguments list,
-        if they are not specified returns None, otherwise
-        returns an object representing the arguments to a function
-        call. This object has an ``evaluate`` method on it that
-        takes an optional `scope` dictionary, and returns a tuple
-        in which the first component is a tuple of positional arguments,
-        and the second component is a dictionary of keyword arguments.
-        Syntax errors in the arguments are reported as decided by the
-        `strict_expression` argument to :func:`renpy.register_statement`.
+        Muss vor den Klammern der Argumentliste aufgerufen werden. Sind
+        keine angegeben, wird ``None`` zurückgegeben; sonst ein Objekt für
+        die Argumente eines Funktionsaufrufs. Es besitzt eine Methode
+        ``evaluate``, die optional ein ``scope``-Dictionary annimmt und ein
+        Tupel aus Positionsargumenten (Tuple) und Schlüsselwortargumenten
+        (Dict) zurückgibt. Syntaxfehler werden wie durch
+        ``strict_expression`` bei :func:`renpy.register_statement`
+        gesteuert.
 
     .. method:: rest(strict=None)
 
-        Skip whitespace, then return the rest of the line.
+        Überspringt Leerzeichen und gibt den Rest der Zeile zurück.
 
-        `strict` controls when syntax errors in the result are reported, if
-        it is evaluated as Python. If true, a syntax error is reported when
-        the game loads, stopping it from starting. If false, a syntax error
-        is only reported if the result is evaluated, so the text need not
-        be Python. If None, the `strict_expression` argument to
-        :func:`renpy.register_statement` decides.
+        ``strict`` steuert, wann Syntaxfehler im Ergebnis gemeldet werden,
+        falls es als Python ausgewertet wird. Bei ``True`` wird beim Laden
+        ein Syntaxfehler gemeldet und der Start verhindert. Bei ``False``
+        nur, wenn das Ergebnis ausgewertet wird (der Text muss also kein
+        Python sein). Bei ``None`` entscheidet ``strict_expression`` von
+        :func:`renpy.register_statement`.
 
     .. method:: checkpoint()
 
-        Return an opaque object representing the current state of the lexer.
+        Gibt ein opakes Objekt zurück, das den aktuellen Zustand des
+        Lexers repräsentiert.
 
     .. method:: revert(o)
 
-        When `o` is the object returned from checkpoint(), reverts the state
-        of the lexer to what it was when checkpoint() was called. (This is
-        used for backtracking.)
+        Setzt den Zustand des Lexers auf den Stand zurück, den er beim
+        Aufruf von ``checkpoint()`` hatte (wird für Backtracking genutzt).
 
     .. method:: subblock_lexer()
 
-        :return: A Lexer for the block associated with the current line.
+        :return: Ein ``Lexer`` für den zur aktuellen Zeile gehörenden
+            Block.
 
     .. method:: advance()
 
-        In a subblock lexer, advance to the next line. This must be called
-        before the first line, so the first line can be parsed. Return True
-        if we've successfully advanced to a line in the block, or False
-        if we have advanced beyond all lines in the block.
+        Rückt in einem Subblock-Lexer zur nächsten Zeile vor. Muss vor der
+        ersten Zeile aufgerufen werden, um sie parsen zu können. Gibt
+        ``True`` zurück, wenn eine Zeile im Block erreicht wurde, sonst
+        ``False``.
 
     .. method:: renpy_statement()
 
-        When called, this parses the current line as a Ren'Py script statement,
-        generating an error if this is not possible. This method returns
-        an opaque object that can be returned from the `next` function passed to
-        :func:`renpy.register_statement`, or passed
-        to :func:`renpy.jump` or :func:`renpy.call`. This object should
-        not be stored except as part of the parse result of the statement.
+        Parst die aktuelle Zeile als Ren'Py-Skriptanweisung und erzeugt
+        bei Unmöglichkeit einen Fehler. Gibt ein opakes Objekt zurück, das
+        von der ``next``-Funktion aus :func:`renpy.register_statement`
+        zurückgegeben oder an :func:`renpy.jump` bzw. :func:`renpy.call`
+        übergeben werden kann. Es sollte nur als Teil des Parse-Ergebnisses
+        gespeichert werden.
 
-        When the statement returned from this completes, control is
-        transferred to the statement after the creator-defined statement.
-        (Which might be the statement created using post_execute).
+        Ist die zurückgegebene Anweisung beendet, geht die Steuerung an
+        die Anweisung nach der CDS über (bzw. an die über
+        ``post_execute`` erzeugte Anweisung).
 
     .. method:: renpy_block(empty=False)
 
-        Parse all of the remaining lines in the current block
-        as Ren'Py script, and return a SubParse corresponding to the
-        first statement in the block. The block is chained together such
-        that all statements in the block are run, and then control is
-        transferred to the statement after this creator-defined statement.
+        Parst alle verbleibenden Zeilen im aktuellen Block als
+        Ren'Py-Skript und gibt ein ``SubParse``-Objekt für die erste
+        Anweisung im Block zurück. Der Block wird so verkettet, dass alle
+        Anweisungen ausgeführt werden und danach die Steuerung an die
+        Anweisung nach der CDS übergeht.
 
-        Note that this parses the current block. In the more likely
-        case that you'd like to parse the subblock of the current
-        statement, the correct way to do that is::
+        Hinweis: Dies parst den aktuellen Block. Für den häufigeren Fall,
+        den Subblock der aktuellen Anweisung zu parsen, ist der richtige
+        Weg::
 
             def mystatement_parse(l):
 
@@ -364,20 +387,19 @@ A custom statement's parse function takes an instance of a Lexer object.
 
                 return { "child" : child }
 
-        `empty`
-            If True, allows an empty block to be parsed. (An empty block
-            is equivalent to a block with a single ``pass`` statement.)
+        ``empty``
+            Bei ``True`` darf ein leerer Block geparst werden (entspricht
+            einem Block mit einer einzelnen ``pass``-Anweisung).
 
-            If False, an empty block triggers an error.
+            Bei ``False`` löst ein leerer Block einen Fehler aus.
 
     .. method:: catch_error()
 
-        This is a context decorator, used in conjunction with the with
-        statement, that catches and reports lexer errors inside its
-        context block, then continues after the block.
+        Ein Kontext-Dekorator für die ``with``-Anweisung, der
+        Lexer-Fehler innerhalb seines Blocks abfängt und meldet und
+        danach fortfährt.
 
-        Here's an example of how it can be used to report multiple errors
-        in a single subblock. ::
+        Beispiel zum Melden mehrerer Fehler in einem Subblock::
 
             def mystatement_parse(l):
 
@@ -396,14 +418,14 @@ A custom statement's parse function takes an instance of a Lexer object.
 
                 return { "strings" : strings }
 
-A function allows you to lex arbitrary strings:
+Eine Funktion erlaubt das Lexen beliebiger Strings:
 
 .. include:: inc/lexer
 
 
-Lint Utility Functions
-~~~~~~~~~~~~~~~~~~~~~~
+Lint-Hilfsfunktionen
+~~~~~~~~~~~~~~~~~~~~
 
-These functions are useful when writing lint functions.
+Diese Funktionen sind nützlich beim Schreiben von ``lint``-Funktionen.
 
 .. include:: inc/lint
