@@ -1,12 +1,15 @@
 import argparse
+import hashlib
+import json
 import os
 import re
-import json
+import sqlite3
 
-import renpy
 import doc
+import renpy
 
 SPHINX = renpy.config.renpy_base + "/sphinx"
+DB_PATH = os.path.join(SPHINX, "docs.sqlite3")
 
 DEPRECATED = ["ui.im."]
 
@@ -15,6 +18,76 @@ NOT_DEPRECATED = [
     "ui.adjustment",
     "im.Data",
 ]
+
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class JsonDocHashDB:
+    """Schlanke SQLite-Ablage für Hashes der generierten renpy.json und Doku-Einträge."""
+
+    def __init__(self, db_path=DB_PATH):
+        self.conn = sqlite3.connect(db_path)
+        self.conn.row_factory = sqlite3.Row
+
+    def init_schema(self):
+        with self.conn:
+            self.conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS doc_artifacts (
+                    path TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+            self.conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS doc_entries (
+                    section TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    PRIMARY KEY (section, name)
+                )
+                """
+            )
+
+    def record_artifact(self, path, kind, digest):
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT INTO doc_artifacts (path, kind, sha256)
+                VALUES (?, ?, ?)
+                ON CONFLICT(path) DO UPDATE SET
+                    kind = excluded.kind,
+                    sha256 = excluded.sha256,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (path, kind, digest),
+            )
+
+    def sync_entries(self, renpy_json):
+        with self.conn:
+            for section, entries in renpy_json.items():
+                for name, entry in entries.items():
+                    digest = sha256_text(json.dumps(entry, sort_keys=True, ensure_ascii=False))
+                    kind = entry[1] if len(entry) > 1 else ""
+                    self.conn.execute(
+                        """
+                        INSERT INTO doc_entries (section, name, kind, sha256)
+                        VALUES (?, ?, ?, ?)
+                        ON CONFLICT(section, name) DO UPDATE SET
+                            kind = excluded.kind,
+                            sha256 = excluded.sha256
+                        """,
+                        (section, name, kind, digest),
+                    )
+
+    def close(self):
+        self.conn.close()
 
 
 class LineIterator:
@@ -27,8 +100,8 @@ class LineIterator:
 
     def add_lines(self, indent, filename):
         """
-        Breaks a file up into (indent, line) pairs. This handles includes
-        and blank lines.
+        Zerlegt eine Datei in (Einrückung, Zeile)-Paare. Behandelt Includes
+        und Leerzeilen.
         """
 
         filename = SPHINX + "/source/" + filename
@@ -56,8 +129,8 @@ class LineIterator:
 
     def next(self):
         """
-        Updates the line iterator to refer to the next line. Returns True if there is a next line, or
-        false if this is the last line in the file.
+        Aktualisiert den Zeilen-Iterator auf die nächste Zeile. Gibt True zurück,
+        wenn eine weitere Zeile vorhanden ist, sonst False.
         """
 
         if self.skip_next:
@@ -72,7 +145,7 @@ class LineIterator:
 
     def skip(self):
         """
-        Skips the next call to .next().
+        Überspringt den nächsten Aufruf von .next().
         """
 
         self.skip_next = True
@@ -80,24 +153,24 @@ class LineIterator:
 
 def early_substitutions(s):
     """
-    Substitutions that are performed on a line before it's checked to see if
-    it contains code.
+    Ersetzungen, die auf eine Zeile angewendet werden, bevor geprüft wird,
+    ob sie Code enthält.
     """
 
-    s = s.replace(".. warning::", "**Warning:**")
-    s = s.replace(".. note::", "**Note:**")
-    s = s.replace(".. seealso::", "See also:")
-    s = s.replace(".. attribute::", "attribute")
+    s = s.replace(".. warning::", "**Warnung:**")
+    s = s.replace(".. note::", "**Hinweis:**")
+    s = s.replace(".. seealso::", "Siehe auch:")
+    s = s.replace(".. attribute::", "Attribut")
 
     return s
 
 
 def rst_to_markdown(s):
     """
-    Converts a reStructuredText string to a Markdown string.
+    Wandelt eine reStructuredText-Zeichenkette in Markdown um.
     """
 
-    # Replaces :kind:`code` with `code`.
+    # Ersetzt :kind:`code` durch `code`.
     s = re.sub(r":\w+:`(.*?)\s*(<.*?>)?`", r"\1", s)
 
     return s
@@ -115,18 +188,17 @@ class Documentation:
                 li = LineIterator(i)
                 self.parse_file(basename, li)
 
-        self.output("renpy", "image", "black", ' = Solid("#000")', "A solid black color.")
+        self.output("renpy", "image", "black", ' = Solid("#000")', "Eine rein schwarze Farbe.")
 
     def parse_file(self, basename, li):
         """
-        Parses a file and updates the documentation with the contents.
+        Parst eine Datei und aktualisiert die Dokumentation mit ihrem Inhalt.
 
         `basename`
-            The basename of the file, without the extension. This isn't currently used, but
-            passed around in case we want to link to Sphinx documentation.
+            Basisname der Datei ohne Erweiterung.
 
         `li`
-            A LineIterator object that provides the lines of the file.
+            LineIterator-Instanz mit den Zeilen der Datei.
         """
 
         while li.next():
@@ -137,19 +209,19 @@ class Documentation:
 
     def parse_name(self, basename, kind, name, rest, li):
         """
-        Parses a name declaration.
+        Parst eine Namensdeklaration.
 
         `basename`
-            The basename of the file, without the extension.
+            Basisname der Datei ohne Erweiterung.
 
         `kind`
-            The kind of the declaration. This is one of "function", "class", or "var".
+            Art der Deklaration: "function", "class" oder "var".
 
         `name`
-            The name of the declaration.
+            Name der Deklaration.
 
         `rest`
-            The rest of the declaration line.
+            Rest der Deklarationszeile.
         """
 
         indent = None
@@ -166,7 +238,7 @@ class Documentation:
                 li.skip()
                 break
 
-            # Look for :: starting a code block.
+            # Auf :: am Ende für einen Codeblock prüfen.
             line = li.line
 
             line = early_substitutions(line)
@@ -180,12 +252,12 @@ class Documentation:
             line = rst_to_markdown(line)
             body += line + "\n"
 
-            # Handle the code block.
+            # Codeblock verarbeiten.
             if code:
                 body += "\n"
                 body += "```\n"
 
-                # Skip blank lines.
+                # Leerzeilen überspringen.
                 while li.next():
                     if li.line:
                         li.skip()
@@ -207,22 +279,22 @@ class Documentation:
 
     def output(self, basename, kind, name, rest, body):
         """
-        Outputs a declaration to the appropriate dictionary.
+        Schreibt eine Deklaration in das passende Dictionary.
 
         `basename`
-            The basename of the file, without the extension.
+            Basisname der Datei ohne Erweiterung.
 
         `kind`
-            The kind of the declaration. This is one of "function", "class", or "var".
+            Art der Deklaration: "function", "class" oder "var".
 
         `name`
-            The name of the declaration.
+            Name der Deklaration.
 
         `rest`
-            The rest of the declaration line.
+            Rest der Deklarationszeile.
 
         `body`
-            The body of the declaration.
+            Inhalt der Deklaration.
         """
 
         accessKind = kind
@@ -251,13 +323,13 @@ class Documentation:
 
     def check_namespaces(self):
         """
-        Checks that all namespaces have at least some documentation.
+        Prüft, ob alle Namensräume mindestens einen Dokumentationseintrag haben.
         """
 
         namespaces = set()
 
         for name in list(self.renpy.keys()) + list(self.config.keys()):
-            if not "." in name:
+            if "." not in name:
                 continue
 
             namespace = name.rpartition(".")[0]
@@ -271,12 +343,27 @@ class Documentation:
                 print("Namespace", i, "is not documented.")
 
 
-def main():
+def build_parser():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default=DB_PATH, help="Pfad zur SQLite-Hash-Datenbank.")
+    ap.add_argument("--out", default=SPHINX + "/renpy.json", help="Zieldatei für renpy.json.")
+    return ap
+
+
+def main(argv=None):
+    ap = build_parser()
+
+    if argv is not None:
+        args = ap.parse_args(argv)
+    elif "get_ipython" in globals() and callable(globals()["get_ipython"]) and globals()["get_ipython"]() is not None:
+        args, _ = ap.parse_known_args([])
+    else:
+        args = ap.parse_args()
 
     d = Documentation()
 
-    def sort(d):
-        return {k: d[k] for k in sorted(d)}
+    def sort(mapping):
+        return {k: mapping[k] for k in sorted(mapping)}
 
     renpy_json = {
         "config": sort(d.config),
@@ -284,8 +371,19 @@ def main():
         "internal": sort(d.internal),
     }
 
-    with open(SPHINX + "/renpy.json", "w") as f:
-        json.dump(renpy_json, f, indent=2)
+    serialized = json.dumps(renpy_json, indent=2)
+    digest = sha256_text(serialized)
+
+    with open(args.out, "w") as f:
+        f.write(serialized)
+
+    db = JsonDocHashDB(args.db)
+    db.init_schema()
+    try:
+        db.record_artifact(args.out, "renpy_json", digest)
+        db.sync_entries(renpy_json)
+    finally:
+        db.close()
 
     d.check_namespaces()
 
