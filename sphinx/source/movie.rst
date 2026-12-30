@@ -1,89 +1,95 @@
 .. _movie:
 
-Movie
-=====
+Movie (Videos)
+==============
 
-Ren'Py is capable of using FFmpeg (included) to play movies using the
-video codecs:
+Ren'Py kann mithilfe von FFmpeg (enthalten) Videos mit den folgenden
+Video-Codecs abspielen:
 
-* AV1
-* VP9
-* VP8
-* Theora
-* MPEG-4 part 2 (including Xvid and DivX)
-* MPEG-2
-* MPEG-1
+- AV1
+- VP9
+- VP8
+- Theora
+- MPEG-4 Part 2 (einschließlich Xvid und DivX)
+- MPEG-2
+- MPEG-1
 
-and the following audio codecs:
+sowie den folgenden Audio-Codecs:
 
-* Opus
-* Vorbis
-* MP3
-* MP2
-* FLAC
-* PCM
+- Opus
+- Vorbis
+- MP3
+- MP2
+- FLAC
+- PCM
 
-inside the following container formats:
+innerhalb der folgenden Container-Formate:
 
-* WebM
-* Matroska
-* Ogg
-* AVI
-* Various kinds of MPEG stream.
+- WebM
+- Matroska
+- Ogg
+- AVI
+- Verschiedene Arten von MPEG-Streams.
 
-(Note that using some of these formats may require patent licenses.
-When in doubt, and especially for commercial games, we recommend using
-AV1, VP9, VP8, or Theora; Opus or Vorbis; and WebM, Matroska, or Ogg.)
+(Beachte, dass die Verwendung einiger dieser Formate Patentlizenzen
+erfordern kann. Im Zweifelsfall – und insbesondere bei kommerziellen
+Spielen – empfehlen wir AV1, VP9, VP8 oder Theora, Opus oder Vorbis sowie
+WebM, Matroska oder Ogg.)
 
-Movies can be displayed fullscreen or in a displayable. Fullscreen movies
-are more efficient. YUV444 movies are not hardware accelerated, use YUV420
-or YUV422 instead.
+Videos können im Vollbildmodus oder in einem Displayable angezeigt werden.
+Vollbild-Videos sind effizienter. YUV444-Videos sind nicht
+hardwarebeschleunigt; verwende stattdessen YUV420 oder YUV422.
 
-Ren'Py's movie decoder does not support movies with alpha channels, but the
-`side_mask` parameter of the :func:`Movie` displayable can be used for that
-purpose. Here is an example of how to use ffmpeg to create a webm file with
-a side-by-side mask from a mov file with an alpha channel. ::
+Der Video-Decoder von Ren'Py unterstützt keine Videos mit Alphakanal, aber
+der Parameter `side_mask` des Displayables :func:`Movie` kann für diesen
+Zweck verwendet werden. Hier ist ein Beispiel, wie man mit ``ffmpeg`` aus
+einer ``.mov``-Datei mit Alphakanal eine ``.webm``-Datei mit einer
+nebeneinanderliegenden Maske (Side-by-Side-Mask) erstellt. ::
 
     ffmpeg -i original.mov -filter:v alphaextract mask.mov
     ffmpeg -i original.mov -i mask.mov -filter_complex "hstack" -codec:v vp8 -crf 10 output.webm
 
-Movies are supported on the Web platform, but the list of supported codecs differs
-from browser to browser. For cross-browser compatibility (especially to support Safari),
-the most efficient combination is H.264 with MP3 (or AAC) in a MP4 file. However, Ren'Py
-does not support H.264 decoding (or AAC), so this combination can only work on the
-Web platform.
+Videos werden auf der Web-Plattform unterstützt, aber die Liste der
+unterstützten Codecs unterscheidet sich von Browser zu Browser. Für
+browserübergreifende Kompatibilität (insbesondere für Safari) ist die
+effizienteste Kombination H.264 mit MP3 (oder AAC) in einer MP4-Datei.
+Ren'Py unterstützt jedoch keine H.264-Dekodierung (oder AAC), sodass diese
+Kombination nur auf der Web-Plattform funktionieren kann.
 
 
-Fullscreen Movies
------------------
+Vollbild-Videos (Fullscreen Movies)
+-----------------------------------
 
-The easiest and most efficient way to display a movie fullscreen is
-to use the :func:`renpy.movie_cutscene` function. This function displays the
-movie fullscreen until it either ends, or the player clicks to dismiss
-it. ::
+Der einfachste und effizienteste Weg, ein Video im Vollbildmodus
+anzuzeigen, ist die Funktion :func:`renpy.movie_cutscene`. Diese Funktion
+zeigt das Video im Vollbildmodus, bis es endet oder der Spieler durch
+Klicken abbricht. ::
 
     $ renpy.movie_cutscene("On_Your_Mark.webm")
 
-Movie Displayables and Movie Sprites
+Movie-Displayables und Movie-Sprites
 ------------------------------------
 
-The Movie displayable can be used to display a movie anywhere Ren'Py can
-show a displayable. For example, a movie can be displayed as the background
-of a menu screen, or as a background.
+Das ``Movie``-Displayable kann verwendet werden, um ein Video überall dort
+anzuzeigen, wo Ren'Py ein Displayable darstellen kann – zum Beispiel als
+Hintergrund eines Menü-Screens oder als Hintergrundbild.
 
-The Movie displayable can also be used to define a movie sprite, which is
-a sprite that is backed by two movies. The primary movie provides the
-color of the sprite. A second movie, the mask movie, provides the alpha
-channel, with white being full opacity and black being full transparency.
+Das ``Movie``-Displayable kann auch zur Definition eines Movie-Sprites
+verwendet werden – also eines Sprites, das auf zwei Videos basiert. Das
+primäre Video liefert die Farbe des Sprites. Ein zweites Video, die
+Masken-Videodatei, liefert den Alphakanal, wobei Weiß volle Deckkraft und
+Schwarz volle Transparenz bedeutet.
 
-Movies played by the Movie displayable loop automatically.
+Videos, die über das ``Movie``-Displayable abgespielt werden, loopen
+automatisch.
 
-Here's an example of defining a movie sprite::
+Hier ist ein Beispiel für die Definition eines Movie-Sprites::
 
     image eileen movie = Movie(play="eileen_movie.webm", side_mask=True)
 
-The movie sprite can be shown using the show statement, which automatically starts the
-movie playing. It will be automatically stopped when the displayable is hidden. ::
+Das Movie-Sprite kann mit der ``show``-Anweisung angezeigt werden, wodurch
+das Video automatisch startet. Es wird automatisch gestoppt, wenn das
+Displayable ausgeblendet wird. ::
 
     show eileen movie
 
@@ -93,8 +99,9 @@ movie playing. It will be automatically stopped when the displayable is hidden. 
 
     e "But there's no point on wasting energy when I'm not around."
 
-A Movie displayable can also be used as part of a screen, provided it is created
-during the init phase (for example, as part of an image statement.) ::
+Ein ``Movie``-Displayable kann auch als Teil eines Screens verwendet werden,
+sofern es während der ``init``-Phase erzeugt wird (zum Beispiel als Teil
+einer ``image``-Anweisung). ::
 
 
     image main_menu = Movie(play="main_menu.ogv")
@@ -103,14 +110,15 @@ during the init phase (for example, as part of an image statement.) ::
         add "main_menu"
         textbutton "Start" action Start() xalign 0.5 yalign 0.5
 
-Multiple movie displayables or sprites can be displayed on the screen at once,
-subject to system performance, and provided all share the same framerate. The
-behavior of Ren'Py when displaying movies with different framerates is
-undefined, but will likely include a significant amount of frame drop.
+Mehrere Movie-Displayables oder Sprites können gleichzeitig auf dem
+Bildschirm angezeigt werden – abhängig von der Systemleistung und vorausgesetzt,
+alle teilen sich dieselbe Framerate. Das Verhalten von Ren'Py bei der
+Anzeige von Videos mit unterschiedlichen Framerates ist undefiniert, wird
+aber wahrscheinlich erhebliche Frame-Drops verursachen.
 
 
-Python Functions
-----------------
+Python-Funktionen
+-----------------
 
 .. include:: inc/movie_cutscene
 .. include:: inc/movie
