@@ -1,3 +1,4 @@
+# Assimp-Basis- und Vektor-/Matrix-Typen
 cdef extern from "assimp/defs.h":
     ctypedef float ai_real
 
@@ -5,7 +6,7 @@ cdef extern from "assimp/types.h":
     cdef enum aiReturn:
         aiReturn_SUCCESS
         aiReturn_FAILURE
-        aiReturn_OUTOFMEMORYn
+        aiReturn_OUTOFMEMORYn  # Tippfehler im Original (meist aiReturn_OUTOFMEMORY)
 
     cdef struct aiString:
         unsigned int length
@@ -29,6 +30,7 @@ cdef extern from "assimp/matrix4x4.h":
         float c1, c2, c3, c4
         float d1, d2, d3, d4
 
+# Post-Processing-Flags und Presets
 cdef extern from "assimp/postprocess.h":
     cdef enum:
         aiProcess_CalcTangentSpace
@@ -69,13 +71,13 @@ cdef extern from "assimp/postprocess.h":
 
         aiProcess_ConvertToLeftHanded
 
+# Mesh-Strukturen
 cdef extern from "assimp/mesh.h":
     cdef enum aiPrimitiveType:
         aiPrimitiveType_POINT
         aiPrimitiveType_LINE
         aiPrimitiveType_TRIANGLE
         aiPrimitiveType_POLYGON
-
 
     cdef struct aiFace:
         unsigned int mNumIndices
@@ -96,8 +98,8 @@ cdef extern from "assimp/mesh.h":
 
         aiFace *mFaces
 
+# Material-Enums, -Eigenschaften und Abfragefunktionen
 cdef extern from "assimp/material.h":
-
     cdef enum aiTextureType:
         aiTextureType_NONE
         aiTextureType_DIFFUSE
@@ -197,6 +199,7 @@ cdef extern from "assimp/material.h":
         int *pOut,
         unsigned int *pMax)
 
+# Eingebettete Texturen
 cdef extern from "assimp/texture.h":
     cdef struct aiTexture:
         unsigned int mWidth
@@ -205,8 +208,8 @@ cdef extern from "assimp/texture.h":
         void *pcData
         aiString mFilename
 
+# Szenengraph
 cdef extern from "assimp/scene.h":
-
     cdef struct aiNode:
         aiMatrix4x4 mTransformation
         aiNode *mParent
@@ -228,6 +231,7 @@ cdef extern from "assimp/scene.h":
         aiTexture **mTextures
         aiMaterial **mMaterials
 
+# C-Import-Hilfsfunktionen und Fehler-Wrapper
 cdef extern from "assimp/cimport.h":
     void aiReleaseImport(const aiScene *pScene)
     const char *aiGetErrorString()
