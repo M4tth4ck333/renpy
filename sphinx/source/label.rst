@@ -1,14 +1,15 @@
-Labels & Control Flow
-=====================
+Labels & Control Flow (Labels und Kontrollfluss)
+===============================================
 
 .. _label-statement:
 
-Label Statement
----------------
+Label-Anweisung (Label Statement)
+---------------------------------
 
-Label statements allow the given name to be assigned to a program point. They
-exist solely to be called or jumped to, either from Ren'Py script, Python
-functions, or from screens. ::
+Label-Anweisungen ermöglichen es, einem Programmpunkt einen Namen
+zuzuweisen. Sie existieren ausschließlich dazu, angesprungen oder
+aufgerufen zu werden – entweder aus einem Ren'Py-Skript, aus
+Python-Funktionen oder aus Screens heraus::
 
     label sample1:
         "Here is 'sample1' label."
@@ -17,11 +18,11 @@ functions, or from screens. ::
         "Here is 'sample2' label."
         "a = [a]"
 
-A label statement may have a block associated with it. In that case, control
-enters the block whenever the label statement is reached, and proceeds with the
-statement after the label statement whenever the end of the block is reached:
-the following code, when jumping to the "origin" label, produces the "a, b, c"
-sequence. ::
+Eine ``label``-Anweisung kann einen zugehörigen Block besitzen. In
+diesem Fall tritt die Steuerung beim Erreichen des Labels in den
+Block ein und setzt nach dessen Ende mit der Anweisung hinter dem
+Label fort: Beim Sprung auf das Label ``origin`` erzeugt der
+folgende Code die Sequenz ``a, b, c``::
 
     label origin:
     "a"
@@ -30,13 +31,14 @@ sequence. ::
     "c"
     return
 
-There are two kinds of labels: *global* and *local* labels. Global labels live
-in one global namespace shared across all project files and thus should have unique
-names per game. A local label on the other hand refer to a global label, so several
-local labels in the game can have the same name, provided they are related to
-different global labels. To declare a local label, prefix its name with a period
-``.``, and put it under a global label which it will belong to.
-For example::
+Es gibt zwei Arten von Labels: *globale* und *lokale* Labels.
+Globale Labels liegen in einem gemeinsamen Namensraum über alle
+Projektdateien hinweg und sollten daher pro Spiel eindeutig sein.
+Ein lokales Label bezieht sich hingegen auf ein globales Label,
+sodass mehrere lokale Labels im Spiel denselben Namen tragen können,
+sofern sie zu unterschiedlichen globalen Labels gehören. Um ein
+lokales Label zu deklarieren, stelle seinem Namen einen Punkt (``.``)
+voran und platziere es unter dem zugehörigen globalen Label::
 
     label global_label:
         "Under a global label.."
@@ -47,33 +49,37 @@ For example::
         "And another!"
         jump .local_label
 
-A local label can also be declared by its full name, consisting of the global
-label name followed by the local label name, separated by a dot. This will not
-declare the global label. ::
+Ein lokales Label kann auch über seinen vollständigen Namen
+deklariert werden – bestehend aus globalem Label-Namen, Punkt und
+lokalem Label-Namen. Das deklariert das globale Label nicht::
 
     label global_label.yet_another_local:
         "Yet another!"
         jump .local_label
 
-Local labels can be referenced directly inside the same global label they are
-declared in, or by their full name, consisting of global and local name parts::
+Lokale Labels lassen sich direkt innerhalb desselben globalen Labels
+referenzieren oder über ihren vollständigen Namen aus globalem und
+lokalem Teil::
 
     label another_global:
         "Now lets jump inside a local label located somewhere else."
         jump global_label.local_name
 
-The label statement may take an optional list of parameters. These parameters
-are processed as described in :pep:`570`, with two exceptions:
+Die ``label``-Anweisung kann eine optionale Parameterliste
+annehmen. Diese Parameter werden wie in :pep:`570` beschrieben
+verarbeitet – mit zwei Ausnahmen:
 
-First, the values of default parameters are evaluated at call time.
+Erstens werden Standardwerte von Parametern erst zum Zeitpunkt des
+Aufrufs ausgewertet.
 
-Second, the variables are scoped dynamically, rather than lexically. This means
-that when a variable gets its value from a label parameter, it will be reverted
-(to the previous value of the variable if it had one, or to the absence of the
-variable otherwise) when a return statement is reached. It also means that given
-a statement using a certain variable, that variable may or may not get its value
-from a label parameter depending on how the statement was reached ; that is not
-possible in pure Python code. ::
+Zweitens sind die Variablen dynamisch statt lexikalisch gebunden
+(scoped). Erhält eine Variable ihren Wert über einen
+Label-Parameter, wird sie beim Erreichen einer ``return``-Anweisung
+auf ihren vorherigen Zustand zurückgesetzt (auf den früheren Wert
+oder auf „nicht vorhanden“). Dadurch kann eine Variable in derselben
+Anweisung je nach Ausführungsweg über einen Label-Parameter
+belegt sein oder nicht – etwas, das in reinem Python nicht
+möglich ist::
 
     default a = 3
 
@@ -90,29 +96,33 @@ possible in pure Python code. ::
         e "a = [a]" # displays 5 or 3 depending on what path was taken
         return
 
-It doesn't generally make sense to have a label with parameters be reached by a
-jump or a previous statement. For an example of labels with parameters, see the
-:ref:`call statement <call-statement>`.
+Es ist im Allgemeinen wenig sinnvoll, ein Label mit Parametern per
+``jump`` oder aus einer vorangehenden Anweisung heraus zu erreichen.
+Ein Beispiel für Labels mit Parametern findet sich bei der
+:ref:`call-Anweisung <call-statement>`.
 
 
 .. _jump-statement:
 
-Jump Statement
---------------
+Jump-Anweisung (Jump Statement)
+-------------------------------
 
-The jump statement is used to transfer control to the given label.
+Die ``jump``-Anweisung übergibt die Steuerung an das angegebene
+Label.
 
-If the ``expression`` keyword is present, the expression following it is
-evaluated, and the string so computed is used as the label name of the
-statement to jump to. If the ``expression`` keyword is not present, the label
-name of the statement to jump to must be explicitly given.
+Ist das Schlüsselwort ``expression`` vorhanden, wird der folgende
+Ausdruck ausgewertet und der berechnete String als Label-Name für
+den Sprung verwendet. Fehlt ``expression``, muss der Label-Name
+explizit angegeben werden.
 
-A local label name can be passed, either with ``expression`` or without,
-and either with the global label prepended ("global_label.local_label"),
-or starting with a dot (".local_label").
+Ein lokaler Label-Name kann mit oder ohne ``expression`` übergeben
+werden – entweder mit vorangestelltem globalem Label
+(``"global_label.local_label"``) oder mit führendem Punkt
+(``".local_label"``).
 
-Unlike call, jump does not push the next statement onto a stack. As a
-result, there's no way to return to where you've jumped from. ::
+Im Gegensatz zu ``call`` legt ``jump`` die nächste Anweisung nicht
+auf den Stack. Daher gibt es keine Möglichkeit, an die
+Ausgangsstelle zurückzukehren::
 
     label loop_start:
 
@@ -122,33 +132,36 @@ result, there's no way to return to where you've jumped from. ::
 
 .. _call-statement:
 
-Call Statement
---------------
+Call-Anweisung (Call Statement)
+-------------------------------
 
-The call statement is used to transfer control to the given label. It
-also pushes the next statement onto the call stack, allowing the return statement
-to return control to the statement following the call.
+Die ``call``-Anweisung übergibt die Steuerung an das angegebene
+Label und legt zugleich die nächste Anweisung auf den Call-Stack,
+sodass ``return`` an die Stelle nach dem Aufruf zurückkehren kann.
 
-If the ``expression`` keyword is present, the expression following it is evaluated, and the
-resulting string is used as the name of the label to call. If the
-``expression`` keyword is not present, the name of the label to call must be
-explicitly given.
+Ist das Schlüsselwort ``expression`` vorhanden, wird der folgende
+Ausdruck ausgewertet und der resultierende String als Name des
+aufzurufenden Labels genutzt. Fehlt ``expression``, muss der Name
+explizit angegeben werden.
 
-A local label name can be passed, either with ``expression`` or without,
-and either with the global label prepended ("global_label.local_label"),
-or starting with a dot (".local_label").
+Ein lokaler Label-Name kann mit oder ohne ``expression`` übergeben
+werden – entweder mit vorangestelltem globalem Label
+(``"global_label.local_label"``) oder mit führendem Punkt
+(``".local_label"``).
 
-If the optional ``from`` clause is present, it has the effect of including a label
-statement with the given name as the statement immediately following the call
-statement. An explicit label helps to ensure that saved games with return
-stacks can return to the proper place when loaded on a changed script.
+Ist die optionale ``from``-Klausel angegeben, wirkt sie so, als
+würde unmittelbar nach der ``call``-Anweisung eine ``label``-Anweisung
+mit diesem Namen stehen. Ein explizites Label hilft sicherzustellen,
+dass Spielstände mit Return-Stacks nach Skriptänderungen an die
+richtige Stelle zurückkehren können.
 
-The call statement may take arguments, which are processed as described in :pep:`448`.
+Die ``call``-Anweisung kann Argumente entgegennehmen, die wie in
+:pep:`448` beschrieben verarbeitet werden.
 
-When using a call expression with an arguments list, the ``pass`` keyword must
-be inserted between the expression and the arguments list. Otherwise, the
-arguments list will be parsed as part of the expression, not as part of the
-call. ::
+Bei einem ``call expression`` mit Argumentliste muss das
+Schlüsselwort ``pass`` zwischen Ausdruck und Argumentliste stehen.
+Andernfalls wird die Argumentliste als Teil des Ausdrucks und nicht
+als Teil des Aufrufs geparst::
 
     label start:
 
@@ -173,130 +186,139 @@ call. ::
 
 .. warning::
 
-    Publishing a game without ``from`` clauses for each ``call`` statement
-    is dangerous, if you intend to publish updates of the game later on.
-    If no such clauses are added, and if you edit the file containing the
-    ``call`` instruction, there is a potential risk for saves made inside
-    the called label to become broken.
+    Ein Spiel ohne ``from``-Klauseln an den ``call``-Anweisungen zu
+    veröffentlichen ist riskant, falls du später Updates ausliefern
+    möchtest. Fehlen solche Klauseln und bearbeitest du die Datei mit
+    dem ``call``, können Spielstände, die innerhalb des aufgerufenen
+    Labels gespeichert wurden, unbrauchbar werden.
 
-    Using the "Add from clauses to calls" option when building a game's
-    distribution can solve that issue.
+    Die Option „Add from clauses to calls“ beim Erstellen der
+    Distribution löst dieses Problem.
 
 .. _return-statement:
 
-Return Statement
-----------------
+Return-Anweisung (Return Statement)
+-----------------------------------
 
-The ``return`` statement pops the top statement off of the call stack, and transfers
-control to it. If the call stack is empty, the return statement restarts
-Ren'Py, returning control to the main menu.
+Die ``return``-Anweisung entnimmt die oberste Anweisung vom
+Call-Stack und übergibt ihr die Steuerung. Ist der Call-Stack leer,
+startet ``return`` Ren'Py neu und kehrt zum Hauptmenü zurück.
 
-If the optional expression is given to return, it is evaluated, and it's result
-is stored in the ``_return`` variable. This variable is dynamically scoped to each
-context.
+Wird ``return`` ein optionaler Ausdruck übergeben, wird dieser
+ausgewertet und das Ergebnis in der Variable ``_return`` gespeichert.
+Diese Variable ist pro Kontext dynamisch gebunden.
 
 .. _special-labels:
 
-Special Labels
---------------
+Spezielle Labels (Special Labels)
+---------------------------------
 
-The following labels are used by Ren'Py:
+Die folgenden Labels werden von Ren'Py verwendet:
 
 ``start``
-    By default, Ren'Py jumps to this label when the game starts.
+    Standardmäßig springt Ren'Py beim Spielstart zu diesem Label.
 
 ``quit``
-    If it exists, this label is called in a new context when the user
-    quits the game.
+    Falls vorhanden, wird dieses Label in einem neuen Kontext
+    aufgerufen, wenn der Nutzer das Spiel beendet.
 
 ``after_load``
-    If it exists, this label is called when a game is loaded. It can be
-    use to fix data when the game is updated. If data is changed by this
-    label, :func:`renpy.block_rollback` should be called to prevent those
-    changes from being reverted if the player rolls back past the load
-    point.
+    Falls vorhanden, wird dieses Label beim Laden eines Spielstands
+    aufgerufen. Es kann genutzt werden, um Daten nach einem
+    Spiel-Update zu korrigieren. Werden hier Daten geändert, sollte
+    :func:`renpy.block_rollback` aufgerufen werden, damit die
+    Änderungen beim Zurückrollen über den Ladepunkt hinaus nicht
+    rückgängig gemacht werden.
 
 ``before_load``
-    If it exists, this label is called in a new context just before a game
-    is loaded. It can be used to prepare for the load, by changing music or
-    displaying an animation.
+    Falls vorhanden, wird dieses Label in einem neuen Kontext kurz
+    vor dem Laden eines Spielstands aufgerufen. Es eignet sich zur
+    Vorbereitung (z. B. Musikwechsel oder Animation).
 
-    Once this label returns, Ren'Py will proceed with the load. The screen
-    will not be updated until after the load is complete, so animations
-    will not be run. When the load is finished, the state of the game will
-    be replaced by the load state, and so changed in this label will be lost.
+    Nach Rückkehr aus diesem Label führt Ren'Py den Ladevorgang aus.
+    Der Screen wird erst nach Abschluss des Ladens aktualisiert,
+    Animationen laufen bis dahin also nicht. Sobald das Laden fertig
+    ist, wird der Spielzustand durch den geladenen Zustand ersetzt;
+    Änderungen aus diesem Label gehen dabei verloren.
 
 ``splashscreen``
-    If it exists, this label is called when the game is first run, before
-    showing the main menu. Please see :ref:`Adding a Splashscreen <adding-a-splashscreen>`.
+    Falls vorhanden, wird dieses Label beim ersten Start des Spiels
+    vor dem Hauptmenü aufgerufen (siehe
+    :ref:`Adding a Splashscreen <adding-a-splashscreen>`).
 
 ``before_main_menu``
-    If it exists, this label is called before the main menu. It is used in
-    rare cases to set up the main menu, for example by starting a movie
-    playing in the background.
+    Falls vorhanden, wird dieses Label vor dem Hauptmenü aufgerufen.
+    Es wird in seltenen Fällen zur Vorbereitung des Hauptmenüs
+    genutzt, etwa um ein Hintergrundvideo zu starten.
 
 ``main_menu``
-    If it exists, this label is called instead of the main menu. If it returns,
-    Ren'Py will start the game at the ``start`` label. For example, the
-    following will immediately start the game without displaying the
-    main menu. ::
+    Falls vorhanden, wird dieses Label anstelle des Hauptmenüs
+    aufgerufen. Kehrt es zurück, startet Ren'Py das Spiel am
+    ``start``-Label. So startet der folgende Code das Spiel sofort
+    ohne Hauptmenü::
 
         label main_menu:
             return
 
 ``after_warp``
-    If it is existed, this label is called after a warp but before the warped-to
-    statement executes. Please see :ref:`Warping to a line <warping_to_a_line>`.
+    Falls vorhanden, wird dieses Label nach einem Warp, aber vor der
+    Ausführung der Zielanweisung aufgerufen (siehe
+    :ref:`Warping to a line <warping_to_a_line>`).
 
 ``hide_windows``
-    If it exists, this label is called when the player hides the windows with
-    the right mouse button or the H key. If this returns true, the hide is
-    cancelled (it's assumed the hide has occurred). Otherwise, the hide
-    continues.
+    Falls vorhanden, wird dieses Label aufgerufen, wenn der Spieler
+    die Fenster mit der rechten Maustaste oder der ``H``-Taste
+    ausblendet. Gibt es einen wahren Wert zurück, wird das
+    Ausblenden abgebrochen (es wird angenommen, dass es bereits
+    erfolgt ist); andernfalls fährt Ren'Py fort.
 
-Ren'Py also uses the following labels to show some of the :doc:`special screens <screen_special>`:
+Außerdem nutzt Ren'Py die folgenden Labels, um einige der
+:doc:`Spezial-Screens <screen_special>` anzuzeigen:
 
-* ``main_menu_screen``
-* ``load_screen``
-* ``save_screen``
-* ``preferences_screen``
-* ``joystick_preferences_screen``
+- ``main_menu_screen``
+- ``load_screen``
+- ``save_screen``
+- ``preferences_screen``
+- ``joystick_preferences_screen``
 
-Labels & Control Flow Functions
--------------------------------
+Labels- und Kontrollfluss-Funktionen
+------------------------------------
 
 .. include:: inc/label
 
 .. _context:
 
-Contexts
---------
+Kontexte (Contexts)
+-------------------
 
-Contexts are used internally by Ren'Py to manage the changeable and saveable
-state of the game. Contexts include:
+Kontexte werden von Ren'Py intern genutzt, um den veränderbaren und
+speicherbaren Zustand des Spiels zu verwalten. Zu einem Kontext
+gehören:
 
-* the currently running Ren'Py statement,
-* the call stack, as described above, and the names and former values of dynamic
-  variables created by :func:`renpy.dynamic`,
-* the images currently being shown (and information about them like their attributes,
-  the transforms applied to them and so on),
-* the screens being shown, and the variables inside them,
-* the audio that is playing or queued.
+- die aktuell laufende Ren'Py-Anweisung,
+- der Call-Stack (wie oben beschrieben) sowie Namen und frühere
+  Werte dynamischer Variablen aus :func:`renpy.dynamic`,
+- die aktuell angezeigten Bilder (inklusive Informationen wie
+  Attributen und angewendeten Transforms),
+- die angezeigten Screens und deren Variablen,
+- das aktuell abgespielte oder in der Warteschlange liegende Audio.
 
-Most of the time there is only one context at play, and only one instance of each
-of these elements exists. This changes when entering the main or game menus;
-everything above can be changed, and will be restored when leaving the menu
-context. Some of these changes are automatic, like the screens layer being
-cleared when entering a context.
+Meistens ist nur ein einziger Kontext aktiv, und von jedem dieser
+Elemente existiert nur eine Instanz. Das ändert sich beim Betreten
+des Haupt- oder Spielmenüs: Alles oben Genannte kann verändert
+werden und wird beim Verlassen des Menü-Kontexts wiederhergestellt.
+Einige Änderungen geschehen automatisch, etwa das Leeren der
+Screen-Ebene beim Eintritt in einen Kontext.
 
-Ren'Py also creates new contexts as part of :ref:`replay` and when
-:func:`hiding the interface <HideInterface>`.
+Ren'Py erzeugt außerdem neue Kontexte im Rahmen von
+:ref:`Replays <replay>` sowie beim
+:func:`Ausblenden der Oberfläche <HideInterface>`.
 
-The creation of :ref:`screen language <screens>` has considerably lessened the need
-for creating contexts.
+Durch die Einführung der :ref:`Screen-Sprache <screens>` ist der
+Bedarf, eigene Kontexte zu erzeugen, deutlich gesunken.
 
-Rollback is only enabled in the base context (meaning, when there is only
-one context), and only the base context is saved, which is why the game menu
-uses a context.
+Rollback ist nur im Basiskontext aktiv (also wenn nur ein Kontext
+vorliegt), und nur der Basiskontext wird gespeichert – weshalb das
+Spielmenü einen eigenen Kontext nutzt.
 
 .. include:: inc/context
