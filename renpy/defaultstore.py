@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -22,6 +22,10 @@
 from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
 from renpy.compat import PY2, basestring, bchr, bord, chr, open, pystr, range, round, str, tobytes, unicode  # *
 
+import json
+import os
+import sys
+from typing import Any
 
 from renpy.minstore import *
 
@@ -487,8 +491,156 @@ _quit_slot = None
 # The directory in which Ren'Py saves screenshots.
 _screenshot_pattern = None
 
-# Make these available to user code.
-import sys
-import os
 
+def _store_snapshot() -> dict[str, Any]:
+    """Serialisierbarer Snapshot des defaultstore (ohne interne Module/Callables)."""
+    return {
+        "config": {
+            "screen_width": getattr(_config, "screen_width", None),
+            "screen_height": getattr(_config, "screen_height", None),
+            "developer": getattr(_config, "developer", None),
+            "locked": getattr(_config, "locked", None),
+            "name": getattr(_config, "name", None),
+            "version": getattr(_config, "version", None),
+        },
+        "runtime": {
+            "main_menu": main_menu,
+            "_menu": _menu,
+            "_window": _window,
+            "_window_subtitle": _window_subtitle,
+            "_rollback": _rollback,
+            "_begin_rollback": _begin_rollback,
+            "_skipping": _skipping,
+            "_dismiss_pause": _dismiss_pause,
+            "_autosave": _autosave,
+            "_live2d_fade": _live2d_fade,
+            "mouse_visible": mouse_visible,
+            "suppress_overlay": suppress_overlay,
+        },
+        "caches": {
+            "cache_pin_count": len(_cache_pin_set),
+            "predict_set_count": len(_predict_set),
+            "predict_shader_count": len(_predict_shader),
+            "predict_screen_keys": sorted(_predict_screen.keys()),
+        },
+        "last_say": {
+            "who": repr(_last_say_who),
+            "what": repr(_last_say_what),
+            "args": [repr(a) for a in _last_say_args],
+            "kwargs": {k: repr(v) for k, v in _last_say_kwargs.items()},
+        },
+        "curried_factories": [
+            name
+            for name in (
+                "Alpha", "Position", "Pan", "Move", "Motion", "Revolve",
+                "Zoom", "RotoZoom", "FactorZoom", "SizeZoom",
+                "Fade", "Dissolve", "ImageDissolve", "AlphaDissolve",
+                "CropMove", "PushMove", "Pixellate",
+                "OldMoveTransition", "MoveTransition", "MoveFactory",
+                "MoveIn", "MoveOut", "ZoomInOut", "RevolveInOut",
+                "MultipleTransition", "ComposeTransition", "Pause", "SubTransition",
+            )
+        ],
+    }
+
+
+def _store_jsonpath_query(expr: str, data: dict[str, Any] | None = None) -> list[Any]:
+    """
+    Minimaler JSONPath-Evaluator (ohne Pflicht-Abhängigkeit).
+    Unterstützt: $.a.b, $.a[*], $.a[0], sowie optional jsonpath_ng falls installiert.
+    """
+    doc = _store_snapshot() if data is None else data
+
+    try:
+        from jsonpath_ng import parse as _jp_parse  # type: ignore
+
+        return [match.value for match in _jp_parse(expr).find(doc)]
+    except ImportError:
+        pass
+
+    if not expr.startswith("$"):
+        raise ValueError("JSONPath muss mit '$' beginnen.")
+
+    tokens = [t for t in expr[1:].lstrip(".").split(".") if t]
+    current: list[Any] = [doc]
+
+    for tok in tokens:
+        nxt: list[Any] = []
+        if tok.endswith("[*]"):
+            key = tok[:-3]
+            for item in current:
+                val = item.get(key) if (key and isinstance(item, dict)) else item
+                if isinstance(val, list):
+                    nxt.extend(val)
+                elif isinstance(val, dict):
+                    nxt.extend(val.values())
+        elif "[" in tok and tok.endswith("]"):
+            key, idx_str = tok[:-1].split("[", 1)
+            idx = int(idx_str)
+            for item in current:
+                val = item.get(key) if (key and isinstance(item, dict)) else item
+                if isinstance(val, list) and -len(val) <= idx < len(val):
+                    nxt.append(val[idx])
+        else:
+            for item in current:
+                if isinstance(item, dict) and tok in item:
+                    nxt.append(item[tok])
+        current = nxt
+
+    return current
+
+
+def _store_to_ipynb(
+    output_path: str | None = None,
+    *,
+    jsonpath_expr: str = "$.runtime",
+) -> dict[str, Any]:
+    """Erzeugt ein nbformat-v4 Notebook-Dict und schreibt es optional als .ipynb."""
+    snap = _store_snapshot()
+    selected = _store_jsonpath_query(jsonpath_expr, snap)
+
+    nb: dict[str, Any] = {
+        "nbformat": 4,
+        "nbformat_minor": 5,
+        "metadata": {
+            "kernelspec": {
+                "display_name": "Python 3",
+                "language": "python",
+                "name": "python3",
+            },
+            "language_info": {"name": "python"},
+            "renpy_jsonpath": jsonpath_expr,
+        },
+        "cells": [
+            {
+                "cell_type": "markdown",
+                "metadata": {},
+                "source": [
+                    "# Ren'Py `defaultstore` Snapshot\n",
+                    f"- JSONPath: `{jsonpath_expr}`\n",
+                ],
+            },
+            {
+                "cell_type": "code",
+                "execution_count": None,
+                "metadata": {},
+                "outputs": [],
+                "source": [
+                    "import json\n",
+                    f"selected = {json.dumps(selected, indent=2, ensure_ascii=False)}\n",
+                    f"snapshot = {json.dumps(snap, indent=2, ensure_ascii=False)}\n",
+                    "selected\n",
+                ],
+            },
+        ],
+    }
+
+    if output_path is not None:
+        with open(output_path, "w", encoding="utf-8") as fh:
+            json.dump(nb, fh, indent=2, ensure_ascii=False)
+
+    return nb
+
+
+# Make these available to user code.
 globals()["renpy"] = renpy.exports
