@@ -4,340 +4,359 @@
 Android
 =======
 
-Ren'Py support devices running the Android operating system, such as
-smartphones and tablets. While these devices do not support 100% of
-Ren'Py's functionality, with minimal modification visual novels can be
-packaged and ported to these devices.
+Ren'Py unterstützt Geräte mit dem Betriebssystem Android, wie etwa
+Smartphones und Tablets. Auch wenn diese Geräte nicht 100 % des
+Funktionsumfangs von Ren'Py unterstützen, lassen sich Visual Novels mit
+minimalen Anpassungen für diese Geräte paketieren und portieren.
 
-RAPT – the Ren'Py Android Packaging Tool – is a program, downloaded separately
-from Ren'Py, that creates an Android package for testing or release purposes.
+RAPT – das Ren'Py Android Packaging Tool – ist ein Programm, das separat
+von Ren'Py heruntergeladen wird und ein Android-Paket für Test- oder
+Release-Zwecke erstellt.
 
-Ren'Py runs on Android 5.0 and later, on devices that support OpenGL ES 3.0. It
-will not start on a device that only supports OpenGL ES 2.0. Older devices may
-also lack the resources to run larger games properly.
+Ren'Py läuft ab Android 5.0 auf Geräten, die OpenGL ES 3.0 unterstützen.
+Auf Geräten, die nur OpenGL ES 2.0 unterstützen, startet es nicht. Älteren
+Geräten fehlen unter Umständen auch die Ressourcen, um größere Spiele
+ordnungsgemäß auszuführen.
 
-Required Language
-=================
+Erforderlicher Text (Required Language)
+=======================================
 
-Some of the libraries used by RAPT are licensed under the terms
-of the GNU Lesser/Library General Public License. You'll need to comply
-with the terms of that license to distribute Ren'Py. We believe including
-the following language in your app's description will suffice, but check
-with a lawyer to be sure.
+Einige der von RAPT verwendeten Bibliotheken stehen unter den Bedingungen
+der GNU Lesser/Library General Public License. Du musst die Bedingungen
+dieser Lizenz einhalten, um Ren'Py zu vertreiben. Wir gehen davon aus, dass
+die Aufnahme des folgenden Textes in die Beschreibung deiner App ausreicht,
+kläre das zur Sicherheit aber mit einem Anwalt ab.
 
     This program contains free software licensed under a number of licenses,
     including the GNU Lesser General Public License. A complete list of
     software is available at https://www.renpy.org/l/license/.
 
 
-User Instructions
-=================
+Benutzerhinweise
+================
 
-When a Ren'Py game has been launched on Android, the following
-keybindings work:
+Wenn ein Ren'Py-Spiel unter Android gestartet wurde, funktionieren die
+folgenden Tastenbelegungen:
 
 `Home`
-     Returns to the Android home screen, suspending the Ren'Py
-     game. As part of the suspend process, Ren'Py will automatically
-     save the game. If necessary, the save will be automatically
-     loaded when the user returns to the game.
+     Kehrt zum Android-Startbildschirm zurück und pausiert das
+     Ren'Py-Spiel. Als Teil des Pausiervorgangs speichert Ren'Py das
+     Spiel automatisch. Falls erforderlich, wird der Spielstand beim
+     Zurückkehren automatisch geladen.
 
 `Volume Up`, `Volume Down`
-     Controls Android's media volume.
+     Steuert die Medienlautstärke von Android.
 
 
 .. _android-platform-differences:
 
-Platform Differences
-====================
-
-There are many important differences between the touch-based Android
-platform and the mouse-based platforms that Ren'Py supports. Changes
-due to the Android software and hardware are:
-
-* The touchscreen is treated as if it was a mouse. However, it will
-  only produce mouse events when the user is actively touching the
-  screen.
-
-In addition, there are a few changes that may be necessary due to
-human factors:
-
-* Since Android smartphones can be smaller than a computer monitor, it
-  may be necessary to increase text size.
-
-* Since touch input is less accurate than mouse input, touch-based
-  buttons need to be larger than mouse-based ones.
-
-To help you adapt to these differences, Ren'Py for Android
-automatically selects screen variants based on the
-device's screen size and capabilities. See :ref:`screen-variants` for
-more information.
-
-Due to the security policy of mobile devices, MultiPersistent functionality
-is limited only to this game and its updates, i.e. it cannot be shared by
-another game.
-
-
-Testing and Emulation
+Plattformunterschiede
 =====================
 
-For testing purposes, Ren'Py supports three Android emulation modes. These
-are accessed from the Android screen of the launcher.
+Zwischen der touchbasierten Android-Plattform und den mausbasierten
+Plattformen, die Ren'Py unterstützt, gibt es viele wichtige Unterschiede.
+Änderungen aufgrund der Android-Software und -Hardware sind:
+
+- Der Touchscreen wird wie eine Maus behandelt. Er erzeugt jedoch nur
+  dann Maus-Events, wenn der Benutzer den Bildschirm aktiv berührt.
+
+Zusätzlich können einige Anpassungen wegen menschlicher Faktoren
+erforderlich sein:
+
+- Da Android-Smartphones kleiner als ein Computermonitor sein können,
+  kann es nötig sein, die Textgröße zu erhöhen.
+
+- Da Touch-Eingaben ungenauer als Maus-Eingaben sind, müssen
+  touchbasierte Schaltflächen größer sein als mausbasierte.
+
+Damit du dich leichter an diese Unterschiede anpassen kannst, wählt
+Ren'Py für Android automatisch Screen-Varianten anhand von
+Bildschirmgröße und Fähigkeiten des Geräts aus. Weitere Informationen
+findest du unter :ref:`screen-variants`.
+
+Aufgrund der Sicherheitsrichtlinien mobiler Geräte ist die
+MultiPersistent-Funktionalität auf dieses Spiel und dessen Updates
+beschränkt, d. h. sie kann nicht mit einem anderen Spiel geteilt werden.
+
+
+Testen und Emulation
+====================
+
+Zu Testzwecken unterstützt Ren'Py drei Android-Emulationsmodi. Diese sind
+über den Android-Bildschirm des Launchers erreichbar.
 
 Phone
-    This mode emulates an Android phone. Touch emulation is performed
-    using the mouse, but only when the mouse button is held down. Escape
-    is mapped to the menu button, and Page Up is mapped to the back button.
+    Dieser Modus emuliert ein Android-Smartphone. Die Touch-Emulation
+    erfolgt über die Maus, aber nur bei gedrückter Maustaste. Escape ist
+    auf die Menütaste gemappt und Bild auf (Page Up) auf die Zurück-Taste.
 
 Tablet
-    This mode emulates an Android tablet. Touch emulation is performed
-    using the mouse, but only when the mouse button is held down. Escape
-    is mapped to the menu button, and Page Up is mapped to the back button.
+    Dieser Modus emuliert ein Android-Tablet. Die Touch-Emulation
+    erfolgt über die Maus, aber nur bei gedrückter Maustaste. Escape ist
+    auf die Menütaste gemappt und Bild auf (Page Up) auf die Zurück-Taste.
 
 Television
-    This mode emulates a television-based Android device
-    console. The keyboard is mapped to remote or controller input, with the
-    arrow keys providing navigation. Select is enter, Escape is menu, and
-    page-up is back.
+    Dieser Modus emuliert eine fernsehbasierte Android-Gerätekonsole.
+    Die Tastatur ist auf Fernbedienungs- oder Controller-Eingaben
+    gemappt, wobei die Pfeiltasten zur Navigation dienen. Auswählen ist
+    Eingabe (Enter), Escape ist Menü und Bild auf (Page Up) ist Zurück.
 
-    This mode also displays an overlay showing the Television-unsafe area.
-    Content in the Television-unsafe area may not display on all televisions.
+    Dieser Modus blendet außerdem ein Overlay ein, das den
+    fernsehunsicheren Bereich (Television-unsafe area) zeigt. Inhalte in
+    diesem Bereich werden möglicherweise nicht auf allen Fernsehern
+    angezeigt.
 
-While these emulators can be used to quickly test your project, it's best to
-also test on real hardware. The emulators do not deal with some human-factors
-issues, like the size of a user's fingers.
+Auch wenn diese Emulatoren für schnelle Tests deines Projekts genutzt
+werden können, solltest du zusätzlich auf echter Hardware testen. Die
+Emulatoren bilden manche menschlichen Faktoren – wie die Größe der
+Finger eines Benutzers – nicht ab.
 
 
 .. highlight:: none
 
 .. _android-building:
 
-Building Android Applications
-=============================
+Android-Anwendungen erstellen
+==============================
 
 
-Ren'Py contains tools that help you take a packaging-centric approach
-to Android game development. In this approach, you will use a PC to
-build an Android package and upload it to your device. You can then
-run the game like any Android application. When it works correctly,
-you can upload the package you make to Google Play and other app
-stores.
+Ren'Py enthält Werkzeuge, die dir einen paketzentrierten Ansatz für die
+Entwicklung von Android-Spielen ermöglichen. Dabei nutzt du einen PC, um
+ein Android-Paket zu erstellen und auf dein Gerät hochzuladen. Danach
+kannst du das Spiel wie jede andere Android-Anwendung ausführen. Wenn es
+korrekt funktioniert, kannst du das erzeugte Paket bei Google Play und
+anderen App-Stores hochladen.
 
-Building an Android application consists of four steps:
+Das Erstellen einer Android-Anwendung besteht aus vier Schritten [Hinweis:
+im Text folgen unten fünf nummerierte Punkte]:
 
-1. Download and install the Java Development Kit
-   and Android USB Drivers (scroll down for links).
+1. Java Development Kit und Android USB-Treiber herunterladen und
+   installieren (Links weiter unten).
 
-2. Use the launcher to install the Android SDK.
+2. Den Launcher verwenden, um das Android SDK zu installieren.
 
-3. Use the launcher to generate keys.
+3. Den Launcher verwenden, um Schlüssel (Keys) zu generieren.
 
-4. Use the launcher to configure the Android build.
+4. Den Launcher verwenden, um den Android-Build zu konfigurieren.
 
-5. Use the launcher to build the Android application.
+5. Den Launcher verwenden, um die Android-Anwendung zu erstellen.
 
-Once you've finished these steps, you'll have a runnable Android
-package. You'll only need to run step 3 when you decide to make changes to your
-game's configuration or when configuring a new game entirely; you'll run step
-4 most often, whenever you need to make a new build of your game.
+Sobald du diese Schritte abgeschlossen hast, besitzt du ein lauffähiges
+Android-Paket. Schritt 3 musst du nur ausführen, wenn du Änderungen an
+der Konfiguration deines Spiels vornimmst oder ein komplett neues Spiel
+konfigurierst; Schritt 4 führst du am häufigsten aus, immer wenn du einen
+neuen Build deines Spiels erstellen musst.
 
 
-Step 1: Installing the Dependencies
------------------------------------
+Schritt 1: Abhängigkeiten installieren
+-------------------------------------
 
-There are three things you may need to manually download and install
-before you can build packages:
+Es gibt drei Dinge, die du vor dem Erstellen von Paketen unter Umständen
+manuell herunterladen und installieren musst:
 
 **Java Development Kit.**
-The Java Development Kit (JDK) contains several tools that are used by
-RAPT, including the tools used to generate keys and sign
-packages. It can be downloaded from:
+Das Java Development Kit (JDK) enthält mehrere Werkzeuge, die von RAPT
+verwendet werden – darunter Tools zum Generieren von Schlüsseln und zum
+Signieren von Paketen. Es kann heruntergeladen werden unter:
 
     https://adoptopenjdk.net/releases.html
     https://adoptium.net/temurin/releases/?version=21
 
-You'll need version 21 of the JDK.
+Du benötigst Version 21 des JDK.
 
-Please note that the developer-focused JDK is different from the
-user-focused JRE, and you'll need the JDK to create Android packages.
+Bitte beachte, dass sich das auf Entwickler ausgerichtete JDK von der auf
+Nutzer ausgerichteten JRE unterscheidet; zum Erstellen von Android-Paketen
+benötigst du das JDK.
 
 
-**Android Device.**
-You'll also want to set your device up for development. You'll want to enable
-developer mode on your device, and set up your computer for Android development.
-Instructions on how to set up your computer can be found at:
+**Android-Gerät.**
+Du solltest dein Gerät außerdem für die Entwicklung einrichten. Dazu musst
+du den Entwicklermodus auf dem Gerät aktivieren und deinen Computer für
+die Android-Entwicklung vorbereiten. Eine Anleitung zur Einrichtung des
+Computers findest du unter:
 
     https://developer.android.com/studio/run/device
 
-You can also run your app in an x86_64 image on the Android emulator (note
-that x86 is not supported). Setting the emulator up is outside of the scope
-of this document.
+Du kannst deine App auch in einem x86_64-Image im Android-Emulator
+ausführen (beachte, dass x86 nicht unterstützt wird). Die Einrichtung des
+Emulators geht über den Rahmen dieses Dokuments hinaus.
 
 
-Step 2: Set up the Android SDK and Development Environment
+Schritt 2: Android SDK und Entwicklungsumgebung einrichten
 ----------------------------------------------------------
 
-The next step is to set up the Android SDK and the rest of your
-development environment. This step will:
+Der nächste Schritt besteht darin, das Android SDK und den Rest deiner
+Entwicklungsumgebung einzurichten. Dieser Schritt erledigt Folgendes:
 
-* Check that the JDK is installed properly.
-* Install the Android SDK.
-* Use the Android SDK to install the appropriate development
-  packages.
+- Prüft, ob das JDK korrekt installiert ist.
+- Installiert das Android SDK.
+- Nutzt das Android SDK, um die passenden Entwicklungspakete zu
+  installieren.
 
-This step requires Internet access.
+Dieser Schritt erfordert Internetzugang.
 
-To perform this step, choose "Install SDK" from the
-Android screen in the Ren'Py Launcher. RAPT will report on what it's
-doing. It will also prompt you to accept the licenses.
+Um diesen Schritt auszuführen, wähle „Install SDK“ auf dem
+Android-Bildschirm im Ren'Py-Launcher. RAPT berichtet über den aktuellen
+Fortschritt und fordert dich außerdem auf, die Lizenzen zu akzeptieren.
 
-If you don't want to download the SDK each time, you can create a file
-named sdk.txt containing a single line that is the path to the
-already-installed SDK.
+Wenn du das SDK nicht jedes Mal herunterladen möchtest, kannst du eine
+Datei namens ``sdk.txt`` anlegen, die in einer einzigen Zeile den Pfad zu
+dem bereits installierten SDK enthält.
 
-Step 3: Generate keys
----------------------
+Schritt 3: Schlüssel generieren
+-------------------------------
 
-After this, choose "Generate Keys" to generate Android and Bundle
-keys for your package.
+Wähle danach „Generate Keys“, um Android- und Bundle-Schlüssel für dein
+Paket zu generieren.
 
 .. warning::
 
-    The keys generated by RAPT are created with a standard
-    passphrase. You need to make sure you do not lose access to these
-    files.
+    Die von RAPT generierten Schlüssel werden mit einer Standard-Passphrase
+    erstellt. Du musst sicherstellen, dass du den Zugriff auf diese
+    Dateien nicht verlierst.
 
-    You should keep the android.keystore and bundle.keystore files in
-    a safe place. You should also back it up, because without the
-    key, you won't be able to upload the generated applications.
+    Du solltest die Dateien ``android.keystore`` und ``bundle.keystore``
+    an einem sicheren Ort aufbewahren. Erstelle außerdem ein Backup, denn
+    ohne den Schlüssel kannst du die erzeugten Anwendungen nicht
+    hochladen.
 
-    You should make sure that these files are never made public,
-    especially if version control is being used.
+    Stelle sicher, dass diese Dateien niemals öffentlich gemacht werden,
+    insbesondere wenn eine Versionskontrolle verwendet wird.
 
-When creating Android keys, Ren'Py will back them up to the same place it
-backs up script files. This isn't a substitute for making your own backups.
+Beim Erstellen der Android-Schlüssel sichert Ren'Py sie an demselben Ort,
+an dem auch Skriptdateien gesichert werden. Das ersetzt keine eigenen
+Backups.
 
-Step 4: Configure Your Game
----------------------------
+Schritt 4: Spiel konfigurieren
+------------------------------
 
-Before building a package, you must give Ren'Py some information
-about the Android build of your game. To do this, choose "Configure"
-from the Android screen of the Ren'Py launcher.
+Bevor du ein Paket erstellst, musst du Ren'Py einige Informationen über
+den Android-Build deines Spiels mitteilen. Wähle dazu „Configure“ auf dem
+Android-Bildschirm des Ren'Py-Launchers.
 
-If you need to change the information you can re-run the configure command.
-Your previous choices will be remembered.
+Wenn du Angaben ändern musst, kannst du den Configure-Befehl erneut
+ausführen. Deine bisherigen Auswahlen bleiben erhalten.
 
-Step 5: Build and Install the Package
--------------------------------------
+Schritt 5: Paket erstellen und installieren
+-------------------------------------------
 
-Finally, you can build and install the package.  You'll first want to
-choose between one of the two release modes:
+Abschließend kannst du das Paket erstellen und installieren. Zuerst
+solltest du dich für einen der beiden Release-Modi entscheiden:
 
 Play Bundle
-    Play bundle releases are in the Android App Bundle (AAB) format,
-    and are suitable only for upload to the Google Play store, though
-    such releases can also be installed on Play-enabled Android devices.
+    Play-Bundle-Releases liegen im Android-App-Bundle-Format (AAB) vor
+    und eignen sich nur für den Upload in den Google Play Store, auch wenn
+    solche Releases auf Geräten mit Play-Unterstützung installiert werden
+    können.
 
-    Play bundles may be up to 2 GB in size, but this is divided into
-    4 500MB fast-follow pack files, with each file in your game assigned
-    to one of the four bundles. This may be an issue with four files -
-    a game won't be able to fit 5 files of 300 MB in size, as there will
-    only be room for one in each of the four pack files.
+    Play Bundles dürfen bis zu 2 GB groß sein, sind aber auf 4
+    Fast-Follow-Pack-Dateien zu je 500 MB aufgeteilt, wobei jede Datei
+    deines Spiels einem der vier Bundles zugewiesen wird. Bei vier
+    Dateien kann das ein Problem sein – ein Spiel mit 5 Dateien zu je
+    300 MB passt nicht hinein, da in jedem der vier Pack-Files nur Platz
+    für eine Datei ist.
 
 Universal APK
-    Universal APK release are suitable for direct installation onto
-    Android devices, either through Ren'Py, ADB, non-Play app stores,
-    or sideloading through the web.
+    Universal-APK-Releases eignen sich für die direkte Installation auf
+    Android-Geräten – über Ren'Py, ADB, App-Stores außerhalb von Play oder
+    Sideloading über das Web.
 
-    Universal APKs can be up to 2 GB in size, with no restrictions on
-    the contents.
+    Universal APKs können bis zu 2 GB groß sein, ohne Einschränkungen
+    hinsichtlich des Inhalts.
 
-There are three commands which allow you to perform various combinations
-of building the package, installing it on your device, and launching the
-application for testing.
+Es gibt drei Befehle, mit denen du verschiedene Kombinationen aus
+Paket-Build, Installation auf dem Gerät und Starten der Anwendung zum
+Testen ausführen kannst.
 
-You may need to uninstall the app when switching between release modes.
+Beim Wechseln zwischen den Release-Modi musst du die App unter Umständen
+deinstallieren.
 
 
-Very Large Games
+Sehr große Spiele
 ================
 
-It's possible to build games that are larger than 2 GB. This is done using
-the :doc:`downloader`, with a small game being included in the Play
-bundle or Universal APK, and the rest of the game being downloaded
-from a capable web server.
+Es ist möglich, Spiele zu erstellen, die größer als 2 GB sind. Das
+geschieht mithilfe von :doc:`downloader`, wobei ein kleines Spiel im
+Play Bundle oder in der Universal APK enthalten ist und der Rest des
+Spiels von einem geeigneten Webserver heruntergeladen wird.
 
 
-Icon and Presplash Images
-=========================
+Icon- und Presplash-Bilder
+==========================
 
 Icon
------
+----
 
-Ren'Py will create an icon from your app from two files in the game's
-base directory:
+Ren'Py erstellt aus zwei Dateien im Basisverzeichnis des Spiels ein Icon
+für deine App:
 
 android-icon_foreground.png
-    The foreground layer of the icon. This should be 432x432 pixels
-    and transparent.
+    Die Vordergrundebene des Icons. Diese sollte 432x432 Pixel groß und
+    transparent sein.
 
 
 android-icon_background.png
-    The background layer of the icon. This should be 432x432 pixels
-    and opaque.
+    Die Hintergrundebene des Icons. Diese sollte 432x432 Pixel groß und
+    deckend (opaque) sein.
 
-Android adaptive icons work by masking the two layers of the icon to an area that
-is at least 132x132 pixels, in the center. The area outside of this safe
-space may be shown, but it might be masked out, too. Bleeding outside
-of the safe area is encouraged. The two layers might move a little relative
-to each other when the icon is dragged around.
+Adaptive Android-Icons maskieren die beiden Ebenen des Icons auf einen
+Bereich, der in der Mitte mindestens 132x132 Pixel groß ist. Der Bereich
+außerhalb dieser Sicherheitszone wird unter Umständen angezeigt, kann aber
+auch ausmaskiert werden. Ein Hinausragen über die Sicherheitszone hinaus
+(Bleeding) ist erwünscht. Beim Verschieben des Icons können sich die
+beiden Ebenen leicht gegeneinander bewegen.
 
-For more information about adaptive icons, please check out:
+Weitere Informationen zu adaptiven Icons findest du unter:
 
     https://medium.com/google-design/designing-adaptive-icons-515af294c783
 
-Note that 1dp corresponds to 4 actual pixels.
+Beachte, dass 1dp 4 realen Pixeln entspricht.
 
-When generating the application, Ren'Py will convert these files to an
-appropriate size for each device, and will generate static icons for devices
-that do not support adaptive icons.
+Beim Generieren der Anwendung wandelt Ren'Py diese Dateien für jedes
+Gerät in eine passende Größe um und erzeugt statische Icons für Geräte,
+die keine adaptiven Icons unterstützen.
 
 .. _android-presplash:
 
 Presplash
 ---------
 
-The presplash is shown before Ren'Py fully loads, before the main splashscreen
-starts. It's especially important on Android, as the first time Ren'Py runs
-it will unpack supporting files, which make take some time.
+Der Presplash wird angezeigt, bevor Ren'Py vollständig geladen ist und
+bevor der eigentliche Splashscreen startet. Das ist auf Android besonders
+wichtig, da Ren'Py beim ersten Start Hilfsdateien entpackt, was einige
+Zeit dauern kann.
 
 android-presplash.jpg
-    The image that's used when the app is loading. This should be surrounded
-    by 1px of a monocolored border. When displayed, the image is scaled to
-    fit available space while preserving aspect ratio, and the rest of the
-    screen is filled with the border color.
+    Das Bild, das beim Laden der App verwendet wird. Es sollte von einem
+    1px breiten, einfarbigen Rand umgeben sein. Bei der Anzeige wird das
+    Bild unter Beibehaltung des Seitenverhältnisses skaliert, um den
+    verfügbaren Platz auszufüllen; der restliche Bildschirm wird mit der
+    Randfarbe gefüllt.
 
 android-downloading.jpg
-    The image that's used when the app is downloading assets from Google
-    Play Asset delivery. This should be surrounded
-    by 1px of a monocolored border. When displayed, the image is scaled to
-    fit available space while preserving aspect ratio, and the rest of the
-    screen is filled with the border color.
+    Das Bild, das verwendet wird, wenn die App Assets über Google Play
+    Asset Delivery herunterlädt. Es sollte von einem 1px breiten,
+    einfarbigen Rand umgeben sein. Bei der Anzeige wird das Bild unter
+    Beibehaltung des Seitenverhältnisses skaliert, um den verfügbaren
+    Platz auszufüllen; der restliche Bildschirm wird mit der Randfarbe
+    gefüllt.
 
-    A 20px-high progress bar is displayed 20px from the bottom, left, and
-    right sides of the screen, showing download progress.
+    20px vom unteren, linken und rechten Bildschirmrand entfernt wird ein
+    20px hoher Fortschrittsbalken angezeigt, der den Download-Fortschritt
+    zeigt.
 
 .. _pyjnius:
 
 Pyjnius
 =======
 
-When running on Android, a version of the `Pyjnius <https://pyjnius.readthedocs.io/en/latest/>`__
-library is available. This allows advanced creators to call into the Android
-libraries.
+Bei der Ausführung unter Android steht eine Version der Bibliothek
+`Pyjnius <https://pyjnius.readthedocs.io/en/latest/>`__ zur Verfügung.
+Damit können fortgeschrittene Entwickler Android-Bibliotheken aufrufen.
 
-It may be necessary to get the main activity. It can be found in the mActivity
-field in the org.renpy.android.PythonSDLActivity class. For example::
+Unter Umständen muss die Haupt-Activity abgerufen werden. Sie befindet
+sich im Feld ``mActivity`` der Klasse
+``org.renpy.android.PythonSDLActivity``. Zum Beispiel::
 
     init python:
         if renpy.android:
@@ -349,20 +368,23 @@ field in the org.renpy.android.PythonSDLActivity class. For example::
 
 .. _android-permissions:
 
-Permissions
-===========
+Berechtigungen (Permissions)
+============================
 
-While Ren'Py doesn't require additional permissions to run, if your
-game uses Pyjnius to call into Android, it might be necessary to
-request permissions. Ren'Py has a variable and two functions to
-interact with the Android permissions system.
+Auch wenn Ren'Py für die Ausführung keine zusätzlichen Berechtigungen
+benötigt, kann es notwendig sein, Berechtigungen anzufordern, falls dein
+Spiel Pyjnius nutzt, um Android-Funktionen aufzurufen. Ren'Py stellt eine
+Variable und zwei Funktionen für die Interaktion mit dem
+Android-Berechtigungssystem bereit.
 
 .. var:: build.android_permissions = [ ]
 
-    This is a list of strings, with each string giving the full name
-    of an Android permission. For example, "android.permission.WRITE_EXTERNAL_STORAGE".
-    This simply declares that the application might request these permissions, it's
-    necessary to use renpy.check_permission and renpy.request_permission as necessary
-    to request the permission.
+    Dies ist eine Liste von Strings, wobei jeder String den vollständigen
+    Namen einer Android-Berechtigung angibt – zum Beispiel
+    ``"android.permission.WRITE_EXTERNAL_STORAGE"``. Dies deklariert
+    lediglich, dass die Anwendung diese Berechtigungen anfordern könnte;
+    zum eigentlichen Anfordern musst du bei Bedarf
+    ``renpy.check_permission`` und ``renpy.request_permission``
+    verwenden.
 
 .. include:: inc/android_permission
