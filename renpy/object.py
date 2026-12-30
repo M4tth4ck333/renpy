@@ -1,26 +1,24 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
 
-# Allow pickling NoneType.
+# Pickling für NoneType erlauben.
 import builtins
 import functools
 import inspect
@@ -32,25 +30,24 @@ builtins.NoneType = type(None)  # type: ignore
 
 class Object:
     """
-    Our own base class. Contains methods to simplify serialization.
+    Eigene Basisklasse mit Methoden zur Vereinfachung der Serialisierung.
     """
 
     __version__ = 0
     """
-    Version of the type. Setting this on instance would be silently ignored.
-    This is used when type is changed in a way that requires a some extra
-    work to be done when unpickling the object. When you only add a new field,
-    you could use class variable with a sensible default value.
+    Version des Typs. Das Setzen auf einer Instanz wird stillschweigend ignoriert.
+    Wird verwendet, wenn ein Typ so geändert wurde, dass beim Unpickling zusätzliche
+    Arbeit nötig ist. Für reine neue Felder reicht meist ein Klassenattribut mit
+    sinnvollem Standardwert.
     """
 
     nosave = []
     """
-    A list of field names that would be automatically removed from the
-    pickle data. This is used to prevent storing unpickleable, cached
-    or otherwise unnecessary data.
+    Liste von Feldnamen, die automatisch aus den Pickle-Daten entfernt werden.
+    Verhindert das Speichern nicht pickelbarer, gecachter oder unnötiger Daten.
 
-    This is a class variable, and setting it on an instance would be
-    silently ignored.
+    Ist ein Klassenattribut; das Setzen auf einer Instanz wird stillschweigend
+    ignoriert.
     """
 
     def __getstate__(self):
@@ -65,17 +62,16 @@ class Object:
 
     after_setstate = None
     """
-    If not None, this should be a method that is called with no arguments
-    after the object is unpickled.
+    Falls nicht None, eine Methode ohne Argumente, die nach dem Unpickling
+    aufgerufen wird.
 
-    This is mostly used to set values for `nosave` fields.
+    Wird meist genutzt, um Werte für `nosave`-Felder zu setzen.
     """
 
     def after_upgrade(self, version):
         """
-        This is called after the object is unpickled, and the version
-        in pickled object is different from the version of the type.
-        `version` is the version of the pickled object.
+        Wird nach dem Unpickling aufgerufen, wenn die Version im Pickle-Objekt
+        von der Typversion abweicht. `version` ist die Version des Pickle-Objekts.
         """
 
         raise NotImplementedError
@@ -93,10 +89,10 @@ class Object:
 
     def __init_subclass__(cls):
         if getattr(cls, "__slots__", None):
-            raise TypeError("nonempty __slots__ not supported for subtype of 'renpy.object.Object'")
+            raise TypeError("Nicht-leere __slots__ werden für Untertypen von 'renpy.object.Object' nicht unterstützt")
 
         if cls.__version__ and cls.after_upgrade is Object.after_upgrade:
-            raise TypeError(f"class {cls.__name__} does not override 'after_upgrade' method")
+            raise TypeError(f"Klasse {cls.__name__} überschreibt die Methode 'after_upgrade' nicht")
 
         super().__init_subclass__()
 
@@ -106,8 +102,8 @@ sentinels = {}
 
 class Sentinel:
     """
-    This is used to represent a sentinel object. There will be exactly one
-    sentinel object with a name existing in the system at any time.
+    Repräsentiert ein Sentinel-Objekt. Zu jedem Zeitpunkt existiert im System
+    genau ein Sentinel-Objekt pro Namen.
     """
 
     def __new__(cls, name):
@@ -132,7 +128,7 @@ class Sentinel:
 @functools.lru_cache(maxsize=50)
 def _takes_keyword(f: Callable[..., Any], name: str) -> bool:
     """
-    The cached implementation of takes_keyword. The callable must be hashable.
+    Gecachte Implementierung von `takes_keyword`. Das Callable muss hashbar sein.
     """
 
     try:
@@ -153,19 +149,21 @@ def _takes_keyword(f: Callable[..., Any], name: str) -> bool:
 
 def takes_keyword(f: Callable[..., Any], name: str) -> bool:
     """
-    Returns True if `f` can be called with the keyword argument `name`, because it has a parameter with that
-    name that is not positional-only, or because it accepts ``**kwargs``.
+    Gibt True zurück, wenn `f` mit dem Keyword-Argument `name` aufgerufen werden
+    kann (kein reiner Positions-Parameter oder akzeptiert ``**kwargs``).
 
-    This is meant for deciding whether to pass an optional keyword argument to a callable that may predate it,
-    such as a function a game assigns to a config variable. If the signature of `f` can't be determined (as
-    with some callables implemented in C), this returns False, so only the oldest calling convention is used.
+    Gedacht für optionale Keyword-Argumente an Callables, die älter als die
+    Schnittstelle sein können (z. B. Funktionen auf `config`-Variablen). Kann die
+    Signatur nicht ermittelt werden (wie bei manchen C-Callables), wird False
+    zurückgegeben, sodass nur die älteste Aufrufkonvention greift.
 
-    Results are cached for the 50 most recently used callables, so `f` should be a long-lived object. An
-    unhashable `f` is supported, but is not cached.
+    Ergebnisse werden für die 50 zuletzt genutzten Callables gecacht; `f` sollte
+    daher langlebig sein. Nicht hashbare Callables werden unterstützt, aber nicht
+    gecacht.
     """
 
     try:
         return _takes_keyword(f, name)
     except TypeError:
-        # f is not hashable.
+        # f ist nicht hashbar.
         return _takes_keyword.__wrapped__(f, name)
