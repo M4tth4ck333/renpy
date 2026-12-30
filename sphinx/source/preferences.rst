@@ -1,277 +1,294 @@
 ====================
-Preference Variables
+Einstellungsvariablen (Preference Variables)
 ====================
 
-Preference variables store the values of Ren'Py preferences. While the value
-of a preference should be set at runtime using the :func:`Preference` action,
-preference variables should be used in conjunction with the default statement
-to set the default value of a preference.
+Einstellungsvariablen (Preference Variables) speichern die Werte der
+Ren'Py-Einstellungen. Während der Wert einer Einstellung zur Laufzeit über
+die Aktion :func:`Preference` gesetzt werden sollte, sollten
+Einstellungsvariablen in Verbindung mit der ``default``-Anweisung
+verwendet werden, um den Standardwert einer Einstellung festzulegen.
 
-For example::
+Beispielsweise setzt::
 
     default preferences.text_cps = 40
 
-sets the default text speed to 40 characters per second. The default statement
-only sets the value of the preference if the default has changed since the
-preference was set. For example, if the player changes the speed to 50,
-it will remain at 50 over future runs of the game. If, in an upgrade, the
-default is set to 42, the player's setting will be changed to 42. (The player
-can then change it again.)
+die Standard-Textgeschwindigkeit auf 40 Zeichen pro Sekunde. Die
+``default``-Anweisung setzt den Wert der Einstellung nur dann, wenn sich
+der Standardwert seit dem Setzen der Einstellung geändert hat. Ändert der
+Spieler die Geschwindigkeit etwa auf 50, bleibt sie über zukünftige
+Spielstarts hinweg bei 50. Wird in einem Update der Standardwert auf 42
+gesetzt, wird die Einstellung des Spielers auf 42 geändert (und der
+Spieler kann sie danach erneut ändern).
 
 .. var:: preferences.afm_after_click = False
 
-    If True, the auto-forward mode will be continued after a click. If False,
-    a click will end auto-forward mode. The equivalent of the "auto-forward
-    after click" preference.
+    Falls ``True``, wird der Auto-Forward-Modus nach einem Klick
+    fortgesetzt. Falls ``False``, beendet ein Klick den Auto-Forward-Modus.
+    Entspricht der Einstellung „auto-forward after click“.
 
 .. var:: preferences.afm_enable = False
 
-    If True, auto-forward move is enabled, otherwise False. The equivalent
-    of the "auto-forward time" preference.
+    Falls ``True``, ist der Auto-Forward-Modus aktiviert, sonst ``False``.
+    Entspricht der Einstellung „auto-forward time“.
 
 .. var:: preferences.afm_time = 15
 
-    The amount of time to wait for auto-forward mode. Bigger numbers are
-    slower, though the conversion to wall time is complicated, as the
-    speed takes into account line length. The equivalent of the
-    "auto-forward" preference.
+    Die Wartezeit für den Auto-Forward-Modus. Größere Zahlen bedeuten ein
+    langsameres Tempo, wobei die Umrechnung in Echtzeit komplex ist, da die
+    Geschwindigkeit die Zeilenlänge berücksichtigt. Entspricht der
+    Einstellung „auto-forward“.
 
 .. var:: preferences.desktop_rollback_side = "disable"
 
-    When on a desktop platform, touches or clicks to this side of the window
-    cause rollback to occur. One of "left", "right", or "disable". This is
-    the equivalent of the "rollback side" preference when on a desktop
-    platform.
+    Auf Desktop-Plattformen löst ein Berühren oder Klicken auf diese Seite
+    des Fensters ein Rollback aus. Einer der Werte ``"left"``, ``"right"``
+    oder ``"disable"``. Entspricht auf Desktop-Plattformen der Einstellung
+    „rollback side“.
 
 .. var:: preferences.mobile_rollback_side = "disable"
 
-    When on a mobile platform, touches or clicks to this side of the window
-    cause rollback to occur. One of "left", "right", or "disable". This is
-    the equivalent of the "rollback side" preference when on a mobile
-    platform.
+    Auf Mobilplattformen löst ein Berühren oder Klicken auf diese Seite des
+    Fensters ein Rollback aus. Einer der Werte ``"left"``, ``"right"`` oder
+    ``"disable"``. Entspricht auf Mobilplattformen der Einstellung
+    „rollback side“.
 
 .. var:: preferences.language = None
 
-    The language that the player has selected to use when running the game.
-    This is None for the default language or a string containing a language
-    the game is translated to.
+    Die Sprache, die der Spieler beim Ausführen des Spiels ausgewählt hat.
+    Dies ist ``None`` für die Standardsprache oder eine Zeichenkette mit
+    einer Sprache, in die das Spiel übersetzt wurde.
 
-    This can be used to set the default language, and can be read to determine
-    the current language. The :func:`Language` action can be used to change
-    the language.
+    Kann verwendet werden, um die Standardsprache festzulegen, und kann
+    gelesen werden, um die aktuelle Sprache zu bestimmen. Mit der Aktion
+    :func:`Language` lässt sich die Sprache ändern.
 
-    See :doc:`translation` for more information.
+    Weitere Informationen findest du unter :doc:`translation`.
 
 .. var:: preferences.emphasize_audio = False
 
-    If True, Ren'Py will emphasize the audio channels found in :var:`config.emphasize_audio_channels`
-    by reducing the volume of other channels. (For example, reducing the music volume when voice
-    is playing.) If False, this doesn't happen.
+    Falls ``True``, hebt Ren'Py die Audiokanäle aus
+    :var:`config.emphasize_audio_channels` hervor, indem die Lautstärke
+    anderer Kanäle reduziert wird (z. B. Absenken der Musiklautstärke,
+    während Sprachausgabe läuft). Falls ``False``, geschieht dies nicht.
 
 .. var:: preferences.fullscreen = False
 
-    This is True when Ren'Py is in fullscreen mode, and False when it
-    is running in a window. The equivalent of the "display" preference.
+    Ist ``True``, wenn Ren'Py im Vollbildmodus läuft, und ``False``, wenn es
+    in einem Fenster läuft. Entspricht der Einstellung „display“.
 
 .. var:: preferences.gl_framerate = None
 
-    This is either an integer, or None. If not None, it's a target framerate
-    that Ren'Py will attempt to achieve. If this is set low (for example, to
-    30), on a monitor with a high framerate (say, 60 frames per second),
-    Ren'Py will only draw on every other frame.
+    Entweder eine Ganzzahl oder ``None``. Falls nicht ``None``, ist dies eine
+    Zielframerate, die Ren'Py zu erreichen versucht. Ist dieser Wert niedrig
+    gesetzt (z. B. auf 30), zeichnet Ren'Py auf einem Monitor mit hoher
+    Framerate (etwa 60 FPS) nur jedes zweite Frame.
 
-    If None, Ren'Py will attempt to draw at the monitor's full framerate.
+    Falls ``None``, versucht Ren'Py, mit der vollen Framerate des Monitors
+    zu zeichnen.
 
 .. var:: preferences.gl_powersave = True
 
-    This determines how often Ren'Py will redraw an unchanging screen. If True,
-    Ren'Py will only draw the screen 5 times a second. If False, it will always
-    draw at the full framerate possible.
+    Legt fest, wie oft Ren'Py einen unveränderten Screen neu zeichnet. Falls
+    ``True``, zeichnet Ren'Py den Screen nur 5-mal pro Sekunde. Falls
+    ``False``, wird immer mit der maximal möglichen Framerate gezeichnet.
 
 .. var:: preferences.gl_tearing = False
 
-    This determines if tearing (True) or frameskip (False) is the preferred
-    behavior when the game can't keep up with its intended framerate.
+    Legt fest, ob Tearing (``True``) oder Frameskip (``False``) das
+    bevorzugte Verhalten ist, wenn das Spiel seine vorgesehene Framerate
+    nicht halten kann.
 
 .. var:: preferences.mouse_move = True
 
-    If True, the mouse will automatically move to a selected button. If False,
-    it will not. The equivalent of the "automatic move" preference.
+    Falls ``True``, bewegt sich der Mauszeiger automatisch zu einer
+    ausgewählten Schaltfläche. Falls ``False``, geschieht dies nicht.
+    Entspricht der Einstellung „automatic move“.
 
 .. var:: preferences.show_empty_window = True
 
-    If True, the window show and window auto statements will function. If
-    False, those statements are disabled. The equivalent of the "show empty window"
-    preference.
+    Falls ``True``, funktionieren die Anweisungen ``window show`` und
+    ``window auto``. Falls ``False``, sind diese Anweisungen deaktiviert.
+    Entspricht der Einstellung „show empty window“.
 
 .. var:: preferences.skip_after_choices = False
 
-    If True, skipping will resume after a choice. If False, a choice will
-    prevent Ren'Py from skipping. The equivalent of the "after choices"
-    preference.
+    Falls ``True``, wird das Überspringen nach einer Auswahl fortgesetzt.
+    Falls ``False``, verhindert eine Auswahl, dass Ren'Py weiter
+    überspringt. Entspricht der Einstellung „after choices“.
 
 .. var:: preferences.skip_unseen = False
 
-    When True, Ren'Py will skip all text. When False, Ren'Py will
-    only skip text that has been read by the player in any session.
-    The equivalent of the "skip" preference.
+    Falls ``True``, überspringt Ren'Py sämtlichen Text. Falls ``False``,
+    überspringt Ren'Py nur Text, den der Spieler in irgendeiner Session
+    bereits gelesen hat. Entspricht der Einstellung „skip“.
 
 .. var:: preferences.text_cps = 0
 
-    The speed of text display. 0 is infinite, otherwise this is the number
-    of characters per second to show. The equivalent of the "text speed"
-    preference.
+    Die Geschwindigkeit der Textanzeige. ``0`` steht für unendlich, sonst
+    ist dies die Anzahl der angezeigten Zeichen pro Sekunde. Entspricht der
+    Einstellung „text speed“.
 
 .. var:: preferences.transitions = 2
 
-    Determines which transitions should be shown. 2 shows all transitions,
-    0 shows no transitions. (1 is reserved.) The equivalent of the
-    "transitions" preference.
+    Legt fest, welche Übergänge angezeigt werden sollen. ``2`` zeigt alle
+    Übergänge, ``0`` zeigt keine Übergänge. (``1`` ist reserviert.)
+    Entspricht der Einstellung „transitions“.
 
 .. var:: preferences.video_image_fallback = False
 
-    If True, images are displayed instead of videosprites. If False,
-    video sprites are displayed normally. The equivalent (inverted) of the
-    "video sprites" preference.
+    Falls ``True``, werden Bilder anstelle von Videosprites angezeigt. Falls
+    ``False``, werden Videosprites normal angezeigt. Das (invertierte)
+    Gegenstück zur Einstellung „video sprites“.
 
 .. var:: preferences.voice_sustain = False
 
-    If True, voice keeps playing until finished, or another voice line
-    replaces it. If False, the voice line ends when the line of dialogue
-    advances. The equivalent of the "voice sustain" preference.
+    Falls ``True``, spielt die Sprachausgabe weiter, bis sie beendet ist oder
+    eine andere Sprachzeile sie ersetzt. Falls ``False``, endet die
+    Sprachzeile, wenn zum nächsten Dialog gewechselt wird. Entspricht der
+    Einstellung „voice sustain“.
 
 .. var:: preferences.wait_voice = True
 
-    If True, auto-forward mode will wait for voice files and self-voicing to
-    finish before advancing. If False, it will not. The equivalent of the
-    "wait for voice" preference.
+    Falls ``True``, wartet der Auto-Forward-Modus vor dem Weiterschalten,
+    bis Sprachdateien und Self-Voicing beendet sind. Falls ``False``, tut
+    er das nicht. Entspricht der Einstellung „wait for voice“.
 
 .. var:: preferences.system_cursor = False
 
-    If True, the system cursor is forced to be used, ignoring the value of
-    :var:`config.mouse` and :var:`config.mouse_displayable`. If False, it
-    will not. The equivalent of the "system cursor" preference.
+    Falls ``True``, wird die Verwendung des Systemcursors erzwungen und der
+    Wert von :var:`config.mouse` sowie :var:`config.mouse_displayable`
+    ignoriert. Falls ``False``, geschieht dies nicht. Entspricht der
+    Einstellung „system cursor“.
 
 .. var:: preferences.audio_when_minimized = True
 
-    If False, audio channels are stopped when the window is minimized,
-    and resumed when the window is restored. If True, window state will
-    have no effect on audio.
-    The equivalent of the "audio when minimized" preference.
+    Falls ``False``, werden Audiokanäle gestoppt, wenn das Fenster
+    minimiert wird, und fortgesetzt, wenn es wiederhergestellt wird. Falls
+    ``True``, hat der Fensterzustand keinen Einfluss auf das Audio.
+    Entspricht der Einstellung „audio when minimized“.
 
 .. var:: preferences.audio_when_unfocused = True
 
-    If False, audio channels are stopped when the window loses keyboard focus,
-    and resumed when the window regains keyboard focus. If True, keyboard focus
-    will have no effect on audio.
-    The equivalent of the "audio when unfocused" preference.
+    Falls ``False``, werden Audiokanäle gestoppt, wenn das Fenster den
+    Tastaturfokus verliert, und fortgesetzt, wenn es ihn zurückerhält.
+    Falls ``True``, hat der Tastaturfokus keinen Einfluss auf das Audio.
+    Entspricht der Einstellung „audio when unfocused“.
 
 .. var:: preferences.web_cache_preload = False
 
-    If True the game files will be loaded into the web browser's cache,
-    allowing the game to be played offline. If False, the game files will
-    not be loaded into the web browser's cache, and the game will require
-    internet access to play.
-    The equivalent of the "web cache preload" preference.
+    Falls ``True``, werden die Spieldateien in den Cache des Webbrowsers
+    geladen, sodass das Spiel offline gespielt werden kann. Falls
+    ``False``, werden die Spieldateien nicht in den Browser-Cache geladen,
+    und zum Spielen ist Internetzugang erforderlich. Entspricht der
+    Einstellung „web cache preload“.
 
 .. var:: preferences.voice_after_game_menu = False
 
-    If True, voice will continue playing after the game menu is shown. If False,
-    voice will be stopped when the game menu is shown. The equivalent of the
-    "voice after menu" preference.
+    Falls ``True``, läuft die Sprachausgabe weiter, nachdem das Spielmenü
+    angezeigt wurde. Falls ``False``, wird die Sprachausgabe beim Öffnen
+    des Spielmenüs gestoppt. Entspricht der Einstellung „voice after menu“.
 
 .. var:: preferences.restore_window_position = True
 
-    If True, Ren'Py will attempt to restore the window position when the game
-    is restarted. If False, Ren'Py will not attempt to restore the window
-    position. The equivalent of the "restore window position" preference.
+    Falls ``True``, versucht Ren'Py beim Neustart des Spiels, die
+    Fensterposition wiederherzustellen. Falls ``False``, wird dies nicht
+    versucht. Entspricht der Einstellung „restore window position“.
 
 .. var:: preferences.force_mono = False
 
-    If True, Ren'Py will mix stereo audio to mono before playing it. If False,
-    stereo audio will be played normally.
+    Falls ``True``, mischt Ren'Py Stereo-Audio vor dem Abspielen in Mono
+    um. Falls ``False``, wird Stereo-Audio normal abgespielt.
 
 .. var:: preferences.tts_voice = None
 
-    The name of the self-voicing voice to use. If None, the default voice is used. The equivalent of the "self voicing voice"
-    preference. The precise set of voices available varies by platform, and computer within the platform.
-    For any given computer, :func:`renpy.get_tts_voices` returns possible values this can be set to.
+    Der Name der Stimme für das Self-Voicing. Falls ``None``, wird die
+    Standardstimme verwendet. Entspricht der Einstellung „self voicing
+    voice“. Die genau verfügbaren Stimmen variieren je nach Plattform und
+    Rechner innerhalb der Plattform. Für einen gegebenen Rechner liefert
+    :func:`renpy.get_tts_voices` mögliche Werte.
 
 .. var:: preferences.tts_speed = 1.0
 
-    The speed of self-voicing. This is a number between 1.0 and 3.0, with 1.0 being the slowest and 3.0 being the fastest.
-    The equivalent of the "self voicing speed" preference.
+    Die Geschwindigkeit des Self-Voicing. Eine Zahl zwischen ``1.0`` und
+    ``3.0``, wobei ``1.0`` am langsamsten und ``3.0`` am schnellsten ist.
+    Entspricht der Einstellung „self voicing speed“.
 
 
 .. _mixer-defaults:
 
-Mixer Defaults
---------------
+Mixer-Standardwerte (Mixer Defaults)
+------------------------------------
 
-These variables may only be set with the ``default`` statement.
+Diese Variablen dürfen nur mit der ``default``-Anweisung gesetzt werden.
 
 .. var:: preferences.volume.main = 1.0
 
-    The default volume of the main mixer, which is applied to all channels in
-    addition to the per-channel mixer.This should be a number between 0.0 and 1.0, with 1.0 being full volume.
+    Die Standardlautstärke des Haupt-Mixers (Main Mixer), die zusätzlich zum
+    kanalbezogenen Mixer auf alle Kanäle angewendet wird. Sollte eine Zahl
+    zwischen ``0.0`` und ``1.0`` sein, wobei ``1.0`` volle Lautstärke ist.
 
 .. var:: preferences.volume.music = 1.0
 
-    The default volume of the music mixer, which is used for the music and
-    movie channels. This should be a number between 0.0 and 1.0,
-    with 1.0 being full volume.
+    Die Standardlautstärke des Musik-Mixers, der für die Kanäle ``music``
+    und ``movie`` verwendet wird. Sollte eine Zahl zwischen ``0.0`` und
+    ``1.0`` sein, wobei ``1.0`` volle Lautstärke ist.
 
 .. var:: preferences.volume.sfx = 1.0
 
-    The default volume of the sfx mixer, which is used for the sound and
-    audio channels. This should be a number between 0.0 and 1.0,
-    with 1.0 being full volume.
+    Die Standardlautstärke des SFX-Mixers, der für die Kanäle ``sound`` und
+    ``audio`` verwendet wird. Sollte eine Zahl zwischen ``0.0`` und ``1.0``
+    sein, wobei ``1.0`` volle Lautstärke ist.
 
 .. var:: preferences.volume.voice = 1.0
 
-    The default volume of the voice mixer, which is used for the voice
-    channel (and hence the voice statement, auto-voice, etc.).
-    This should be a number between 0.0 and 1.0, with 1.0 being full volume.
+    Die Standardlautstärke des Voice-Mixers, der für den ``voice``-Kanal
+    (und damit für die ``voice``-Anweisung, Auto-Voice usw.) verwendet
+    wird. Sollte eine Zahl zwischen ``0.0`` und ``1.0`` sein, wobei
+    ``1.0`` volle Lautstärke ist.
 
-If channels defined using :func:`renpy.music.register_channel` are used, the
-default volume of those channels can be set using the preferences.volume.`mixer`
-syntax, where `mixer` is the name of the mixer.
+Werden Kanäle verwendet, die über :func:`renpy.music.register_channel`
+definiert wurden, lässt sich deren Standardlautstärke über die Syntax
+``preferences.volume.mixer`` festlegen, wobei ``mixer`` der Name des
+Mixers ist.
 
-As an example, this will set the music mixer to 75% and the sfx mixer to 50%::
+Dieses Beispiel setzt den Musik-Mixer auf 75 % und den SFX-Mixer auf
+50 %::
 
     default preferences.volume.music = 0.75
     default preferences.volume.sfx = 0.5
 
 
-Mixer Functions
----------------
+Mixer-Funktionen (Mixer Functions)
+----------------------------------
 
-See :ref:`volume` for more details about mixers.
+Weitere Details zu Mixern findest du unter :ref:`volume`.
 
 .. function:: preferences.set_mixer(mixer, volume)
 
-    Sets `mixer` to `volume`.
+    Setzt `mixer` auf `volume`.
 
     `mixer`
-        A string giving the name of the mixer. By default, the mixers
-        are "main", "music", "sfx", and "voice" ("main" being a special mixer).
+        Eine Zeichenkette mit dem Namen des Mixers. Standardmäßig sind die
+        Mixer ``"main"``, ``"music"``, ``"sfx"`` und ``"voice"`` (wobei
+        ``"main"`` ein spezieller Mixer ist).
 
     `volume`
-        A number between 0.0 and 1.0, where 0.0 is -40 dB (power), and 1.0 is 0 dB
-        (power).
+        Eine Zahl zwischen ``0.0`` und ``1.0``, wobei ``0.0`` für -40 dB
+        (Leistung) und ``1.0`` für 0 dB (Leistung) steht.
 
 .. function:: preferences.get_mixer(mixer)
 
-    Gets the volume for `mixer`. If the mixer is muted, this returns
-    0.0. The is returns a number between 0.0 and 1.0, where 0.0 is -40 dB
-    (power) and 1.0 is 0 dB (power).
+    Liest die Lautstärke für `mixer` aus. Ist der Mixer stummgeschaltet,
+    wird ``0.0`` zurückgegeben. Zurückgegeben wird eine Zahl zwischen
+    ``0.0`` und ``1.0``, wobei ``0.0`` für -40 dB (Leistung) und ``1.0``
+    für 0 dB (Leistung) steht.
 
 .. function:: preferences.set_mute(mixer, mute)
 
-    Sets the mute setting for `mixer`. If `mute` is true, the mixer is muted.
-    If `mute` is false, the mixer's volume is reverted to its value before
-    it was muted.
+    Setzt die Stummschaltung für `mixer`. Ist `mute` wahr, wird der Mixer
+    stummgeschaltet. Ist `mute` falsch, wird die Lautstärke des Mixers auf
+    den Wert vor der Stummschaltung zurückgesetzt.
 
 .. function:: preferences.get_mute(mixer)
 
-    Gets the mute setting for `mixer`.
+    Liest die Stummschaltung für `mixer` aus.
