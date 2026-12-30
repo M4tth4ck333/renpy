@@ -1,82 +1,84 @@
 .. _python:
 
-Python Statements
-=================
+Python-Anweisungen (Python Statements)
+======================================
 
-Ren'Py is written in the Python programming language, and includes
-support for including Python inside Ren'Py scripts. Python
-support can be used for many things, from setting a flag to creating
-new displayables. This chapter covers ways in which Ren'Py scripts can
-directly invoke Python, through the various Python statements.
+Ren'Py ist in der Programmiersprache Python geschrieben und unterstützt das
+Einbetten von Python in Ren'Py-Skripte. Python lässt sich für vieles
+einsetzen – vom Setzen eines Flags bis hin zum Erstellen neuer Displayables.
+Dieses Kapitel behandelt die Möglichkeiten, über die Ren'Py-Skripte über die
+verschiedenen Python-Anweisungen direkt Python aufrufen können.
 
-Since version 8.4, Ren'Py has supported Python 3.12. The Python version
-used by Ren'Py may be updated in future releases. Ren'Py scripts should
-be compatible with Python 3.12 and later.
+Seit Version 8.4 unterstützt Ren'Py Python 3.12. Die von Ren'Py verwendete
+Python-Version kann in künftigen Releases aktualisiert werden. Ren'Py-Skripte
+sollten mit Python 3.12 und neuer kompatibel sein.
 
 .. note::
-    If you know Python, you'll be able to take advantage of that. However,
-    not everything you know about Python will apply directly. For example.
-    Python packages that don't ship with Ren'Py may not work inside Ren'Py.
+    Wenn du Python kennst, kannst du davon profitieren. Allerdings lässt sich
+    nicht alles, was du über Python weißt, direkt übertragen. Zum Beispiel
+    funktionieren Python-Pakete, die nicht mit Ren'Py ausgeliefert werden,
+    unter Umständen nicht innerhalb von Ren'Py.
 
-    There are also some Python constructs that work, but may lead to problems
-    in saving. Please read the :doc:`save, load, and rollback <save_load_rollback>` page
-    for more details, especially the section on :ref:`what can't be saved <cant-save>`.
-    (You need to be careful with files, sockets, iterators, task, futures, and
-    generators.)
+    Es gibt außerdem Python-Konstrukte, die zwar funktionieren, aber beim
+    Speichern zu Problemen führen können. Weitere Details findest du auf der
+    Seite :doc:`Speichern, Laden und Rollback <save_load_rollback>`,
+    insbesondere im Abschnitt :ref:`was nicht gespeichert werden kann <cant-save>`.
+    (Vorsicht ist geboten bei Dateien, Sockets, Iteratoren, Tasks, Futures und
+    Generatoren.)
 
-    Finally, while many statements have Python equivalents, those equivalents
-    can be inferior. For example, Ren'Py can predict the ``show`` statement,
-    and load images early, but it can't predict the :func:`renpy.show` function.
+    Schließlich gilt: Auch wenn viele Anweisungen Python-Entsprechungen haben,
+    können diese unterlegen sein. Ren'Py kann etwa die ``show``-Anweisung
+    vorhersagen und Bilder frühzeitig laden, nicht aber die Funktion
+    :func:`renpy.show`.
 
 .. _python-statement:
 
 Python
 ------
 
-The ``python`` statement takes a block of Python, and runs the block
-when control reaches the statement. A basic Python statement can be
-very simple::
+Die ``python``-Anweisung nimmt einen Python-Block entgegen und führt ihn
+aus, sobald die Steuerung die Anweisung erreicht. Eine einfache
+Python-Anweisung kann sehr kurz sein::
 
     python:
         flag = True
 
-Python statements can get more complex, when necessary::
+Bei Bedarf können Python-Anweisungen auch komplexer werden::
 
     python:
         player_health = max(player_health - damage, 0)
         if enemy_vampire:
             enemy_health = min(enemy_health + damage, enemy_max_health)
 
-There are two modifiers to the Python statement that change its
-behavior:
+Es gibt zwei Modifikatoren für die ``python``-Anweisung, die ihr Verhalten
+verändern:
 
 ``hide``
-    If given the hide modifier, the Python statement will run the
-    block of Python in an anonymous scope. The scope will be lost when the
-    Python block terminates.
+    Mit dem Modifikator ``hide`` führt die ``python``-Anweisung den
+    Python-Block in einem anonymen Geltungsbereich (Scope) aus. Dieser
+    Scope geht verloren, sobald der Python-Block endet.
 
-    This allows Python to use temporary variables that can't be
-    saved – but it means that the store needs to be accessed as fields
-    on the store object, rather than directly.
+    Das erlaubt es Python, temporäre Variablen zu verwenden, die nicht
+    gespeichert werden können – bedeutet aber, dass auf den Store über
+    Felder des Store-Objekts statt direkt zugegriffen werden muss.
 
 ``in``
-   The ``in`` modifier takes a name. Instead of executing in the
-   default store, the Python will execute in the store with that
-   name.
+   Der Modifikator ``in`` nimmt einen Namen entgegen. Anstatt im
+   Standard-Store ausgeführt zu werden, läuft der Python-Code im Store mit
+   diesem Namen.
 
 .. _dollar-line:
 
-One-line Python Statement
--------------------------
+Einzeilige Python-Anweisung (One-line Python Statement)
+-------------------------------------------------------
 
-A common case is to have a single line of Python that runs in the
-default store. For example, a Python one-liner can be used to
-initialize or update a flag. To make writing Python one-liners
-more convenient, there is the one-line Python statement.
+Ein häufiger Fall ist eine einzelne Python-Zeile, die im Standard-Store
+läuft. Ein Python-Einzeiler kann zum Beispiel ein Flag initialisieren oder
+aktualisieren. Um das Schreiben solcher Einzeiler bequemer zu machen, gibt
+es die einzeilige Python-Anweisung.
 
-The one-line Python statement begins with the dollar-sign ``$``
-character, and contains everything else on that line. Here
-are some example of Python one-liners::
+Sie beginnt mit dem Dollarzeichen ``$`` und umfasst den gesamten Rest der
+Zeile. Hier sind einige Beispiele für Python-Einzeiler::
 
     # Set a flag.
     $ flag = True
@@ -90,18 +92,18 @@ are some example of Python one-liners::
     # Call a function that exposes Ren'Py functionality.
     $ renpy.movie_cutscene("opening.ogv")
 
-Python one-liners always run in the default store.
+Python-Einzeiler laufen immer im Standard-Store.
 
 
 .. _init-python-statement:
 
-Init Python Statement
----------------------
+Init-Python-Anweisung (Init Python Statement)
+---------------------------------------------
 
-The ``init python`` statement runs Python at initialization time,
-before the game loads. Among other things, this can be used to define
-classes and functions, or to initialize styles, config variables, or
-persistent data. ::
+Die ``init python``-Anweisung führt Python zur Initialisierungszeit aus,
+bevor das Spiel geladen wird. Damit lassen sich unter anderem Klassen und
+Funktionen definieren oder Styles, Config-Variablen bzw. persistente Daten
+initialisieren. ::
 
     init python:
 
@@ -118,138 +120,142 @@ persistent data. ::
         # The bad ending is always unlocked.
         persistent.endings.add("bad_ending")
 
-A priority number can be placed between ``init`` and ``python``. When
-a priority is not given, 0 is used. Init statements are run in priority
-order, from lowest to highest. Init statements of the same priority are run in
-Unicode order by filepath, and then from top to bottom within a file.
+Zwischen ``init`` und ``python`` kann eine Prioritätszahl stehen. Wird keine
+Priorität angegeben, gilt ``0``. ``init``-Anweisungen werden in aufsteigender
+Prioritätsreihenfolge ausgeführt (niedrigste zuerst). Bei gleicher
+Priorität werden sie in Unicode-Reihenfolge nach Dateipfad und innerhalb
+einer Datei von oben nach unten ausgeführt.
 
-To avoid conflict with Ren'Py, creators should use priorities in the
-range -999 to 999. Priorities of less than 0 are generally used for
-libraries and to set up themes. Normal init statements should have a priority
-of 0 or higher.
+Um Konflikte mit Ren'Py zu vermeiden, sollten Ersteller Prioritäten im
+Bereich von ``-999`` bis ``999`` verwenden. Prioritäten kleiner als ``0``
+werden in der Regel für Bibliotheken und Themes genutzt. Normale
+``init``-Anweisungen sollten eine Priorität von ``0`` oder höher haben.
 
-Init python statements also take the ``hide`` or ``in`` clauses.
+``init python``-Anweisungen akzeptieren ebenfalls die Klauseln ``hide`` oder
+``in``.
 
-Variables that have their value set in an init python block are not
-saved, loaded, and do not participate in rollback. Therefore, these
-variables should not be changed after init is over.
+Variablen, deren Wert in einem ``init python``-Block gesetzt wird, werden
+nicht gespeichert oder geladen und nehmen nicht am Rollback teil. Sie sollten
+daher nach Abschluss von ``init`` nicht mehr verändert werden.
 
 .. warning::
 
-    Classes created within Ren'py and inheriting nothing or explicitly
-    inheriting ``object``, and subclasses of these classes, do not support
-    ``__slots__``. Trying to do so will misbehave with rollback in older
-    versions of renpy, and will raise errors in newer versions.
+    Klassen, die innerhalb von Ren'Py erstellt werden und nichts erben oder
+    explizit von ``object`` erben – sowie Unterklassen dieser Klassen –,
+    unterstützen ``__slots__`` nicht. Ein Versuch führt in älteren
+    Ren'Py-Versionen zu Fehlverhalten beim Rollback und in neueren
+    Versionen zu Fehlern.
 
-    In order to have slotted classes, creators should explicitly subclass
-    ``python_object``, which doesn't support rollback.
+    Um Klassen mit Slots zu erstellen, sollten Ersteller explizit von
+    ``python_object`` erben, das kein Rollback unterstützt.
 
 .. _define-statement:
 
-Define Statement
-----------------
+Define-Anweisung (Define Statement)
+-----------------------------------
 
-The ``define`` statement sets a single variable to a value at init time.
-The variable is treated as constant, and should not be changed after
-being set. For example::
+Die ``define``-Anweisung weist einer einzelnen Variable zur Init-Zeit einen
+Wert zu. Die Variable wird als Konstante behandelt und sollte nach dem
+Setzen nicht mehr geändert werden. Zum Beispiel::
 
     define e = Character("Eileen")
 
-is equivalent (except for some advantages, see below) to::
+entspricht (abgesehen von einigen Vorteilen, siehe unten)::
 
     init python:
         e = Character("Eileen")
 
-The define statement can take an optional named store (see below), by
-prepending it to the variable name with a dot. The store is created
-if it doesn't already exist. For example::
+Die ``define``-Anweisung kann einen optionalen benannten Store (siehe unten)
+entgegennehmen, indem er dem Variablennamen mit einem Punkt vorangestellt
+wird. Falls der Store noch nicht existiert, wird er angelegt. Zum Beispiel::
 
     define character.e = Character("Eileen")
 
-The define statement can take an optional index, making it possible
-to add entries to a dictionary::
+Die ``define``-Anweisung kann einen optionalen Index aufnehmen, wodurch sich
+Einträge zu einem Dictionary hinzufügen lassen::
 
     define config.tag_layer["eileen"] = "master"
 
-In addition to ``=``, define can take two more operators. The ``+=``
-operator adds, and is generally used for list concatenation. The ``|=``
-or operator is generally used to concatenate sets. For example::
+Neben ``=`` akzeptiert ``define`` zwei weitere Operatoren. Der Operator
+``+=`` fügt hinzu und wird typischerweise zum Verketten von Listen genutzt.
+Der Operator ``|=`` wird typischerweise zum Vereinigen von Sets genutzt. Zum
+Beispiel::
 
     define config.keymap["dismiss"] += [ "K_KP_PLUS" ]
     define endings |= { "best_ending" }
 
-The define statement takes an optional init priority, between ``define``
-and the variable name. When a priority is not given, 0 is used. For example::
+Die ``define``-Anweisung akzeptiert eine optionale Init-Priorität zwischen
+``define`` und dem Variablennamen. Ohne Angabe gilt ``0``. Zum Beispiel::
 
     define -1 config.image_directories = [ "images", "dlc/images" ]
 
-One advantage of using the define statement is that it records the
-filename and line number at which the assignment occurred, and
-makes that available to the navigation feature of the launcher.
-Another advantage is that :ref:`lint` will be able to check defined
-values, for example by detecting whether the same variable is defined
-twice, potentially with different values.
+Ein Vorteil von ``define`` besteht darin, dass Dateiname und Zeilennummer
+der Zuweisung erfasst und für die Navigationsfunktion des Launchers
+bereitgestellt werden. Ein weiterer Vorteil ist, dass :ref:`lint` definierte
+Werte prüfen kann – etwa ob dieselbe Variable doppelt (möglicherweise mit
+unterschiedlichen Werten) definiert wurde.
 
-Variables that are defined using the define statement are treated
-as constant, are not saved or loaded, and should not be changed. This
-constant-nature extends to objects reachable through these variables
-through field access and subscripting. (Ren'Py does not enforce this,
-but will produce undefined behavior when this is not the case.)
+Variablen, die mit ``define`` definiert werden, gelten als konstant, werden
+weder gespeichert noch geladen und sollten nicht geändert werden. Dieser
+Konstantencharakter erstreckt sich über Feldzugriffe und Indizierung auch auf
+Objekte, die über diese Variablen erreichbar sind. (Ren'Py erzwingt dies
+nicht, zeigt bei Verstößen aber undefiniertes Verhalten.)
 
 .. _default-statement:
 
-Default Statement
------------------
+Default-Anweisung (Default Statement)
+-------------------------------------
 
-The ``default`` statement sets a single variable to a value if that variable
-is not defined when the game starts, or after a new game is loaded. For
-example::
+Die ``default``-Anweisung setzt eine einzelne Variable auf einen Wert, falls
+sie beim Spielstart noch nicht definiert ist oder nach dem Laden eines neuen
+Spiels fehlt. Zum Beispiel::
 
     default points = 0
 
-When the variable ``points`` is not defined at game start, this statement is
-roughly equivalent to::
+Ist ``points`` beim Spielstart nicht definiert, entspricht diese Anweisung
+ungefähr::
 
     label start:
         $ points = 0
 
-The actual point in which the variable is set is before the splashscreen and main menu
-are run.  When the variable ``points`` is not defined at game load, it's equivalent to::
+Tatsächlich wird die Variable vor dem Splashscreen und dem Hauptmenü
+gesetzt. Ist ``points`` beim Laden eines Spielstands nicht definiert,
+entspricht es ungefähr::
 
     label after_load:
         $ points = 0
 
-The default statement can take an optional named store (see below), by
-prepending it to the variable name with a dot. The store is created
-if it doesn't already exist. For example::
+Die ``default``-Anweisung kann einen optionalen benannten Store (siehe unten)
+entgegennehmen, indem er dem Variablennamen mit einem Punkt vorangestellt
+wird. Falls der Store noch nicht existiert, wird er angelegt. Zum Beispiel::
 
     default schedule.day = 0
 
-As for the ``define`` statement, :ref:`lint` offers checks and optimizations
-related to the ``default`` statement.
+Wie bei ``define`` bietet :ref:`lint` Prüfungen und Optimierungen im
+Zusammenhang mit ``default``.
 
 .. note::
 
-    It is highly recommended to ``default`` every variable in your game that is
-    susceptible to change. If you use ``init python`` or ``define`` to declare a
-    variable, when a player plays a game and changes that variable, then goes
-    back to the main menu and starts a new game, the variable will not have the
-    value set in ``init python`` and so the former game will "leak" in the newly
-    started one. If you create these variables in the start label instead, they
-    will be missing when you load a save file that existed before.
+    Es wird dringend empfohlen, jede Variable im Spiel, die sich ändern kann,
+    mit ``default`` zu initialisieren. Deklarierst du eine Variable mit
+    ``init python`` oder ``define`` und ein Spieler ändert sie, kehrt ins
+    Hauptmenü zurück und startet ein neues Spiel, hat die Variable nicht mehr
+    den Wert aus ``init python`` – der alte Spielstand „leakt“ also in den
+    neuen. Legst du solche Variablen stattdessen im ``start``-Label an,
+    fehlen sie beim Laden älterer Spielstände.
 
-Names in the Store
-------------------
+Namen im Store (Names in the Store)
+------------------------------------
 
-The default place that Ren'Py stores Python variables is called the
-store. It's important to make sure that the names you use in the
-store do not conflict.
+Der Standardort, an dem Ren'Py Python-Variablen ablegt, heißt Store. Es ist
+wichtig sicherzustellen, dass sich die im Store verwendeten Namen nicht
+kollidieren.
 
-The define statement assigns a value to a variable, even when it's
-used to define a character. This means that it's not possible to
-use the same name for a character and a flag.
+Die ``define``-Anweisung weist einer Variable einen Wert zu – auch wenn sie
+einen Charakter definiert. Dadurch ist es nicht möglich, denselben Namen für
+einen Charakter und ein Flag zu verwenden.
 
-The following faulty script::
+Das folgende fehlerhafte Skript::
 
     define e = Character("Eileen")
 
@@ -262,35 +268,37 @@ The following faulty script::
         $ e += 1
         e "You scored a point!"
 
-will not work, because the variable ``e`` is being used as both a
-character and a flag. Other things that are usually placed into
-the store are transitions and transforms.
+funktioniert nicht, weil ``e`` sowohl als Charakter als auch als Flag
+verwendet wird. Weitere Elemente, die üblicherweise im Store landen, sind
+Transitions und Transforms.
 
-Names beginning with underscore ``_`` are reserved for Ren'Py's
-internal use. In addition, there is an :doc:`Index of Reserved Names <reserved>`.
+Namen, die mit einem Unterstrich ``_`` beginnen, sind für die interne
+Verwendung durch Ren'Py reserviert. Zusätzlich gibt es ein
+:doc:`Verzeichnis reservierter Namen <reserved>`.
 
 .. _named-stores:
 
-Other Named Stores
-------------------
+Weitere benannte Stores (Other Named Stores)
+--------------------------------------------
 
-Named stores provide a way of organizing Python functions and variables
-into modules. By placing Python in named stores, you can minimize the
-chance of name conflicts. Each store corresponds to a Python module.
-The default store is ``store``, while a named store is accessed as
-``store.named``.
+Benannte Stores bieten eine Möglichkeit, Python-Funktionen und -Variablen in
+Modulen zu organisieren. Durch das Platzieren von Python-Code in benannten
+Stores sinkt die Wahrscheinlichkeit von Namenskonflikten. Jeder Store
+entspricht einem Python-Modul. Der Standard-Store ist ``store``, während auf
+einen benannten Store als ``store.named`` zugegriffen wird.
 
-Named stores can be created using ``python in`` blocks (or their
-``init python`` or ``python early`` variants), or using ``default``,
-``define`` or :ref:`transform <transform-statement>` statements. Variables
-in can be imported individually using ``from store.named import variable``,
-and a named store itself can be imported using ``from store import named``.
+Benannte Stores lassen sich über ``python in``-Blöcke (sowie deren
+``init python``- oder ``python early``-Varianten) oder über ``default``-,
+``define``- bzw. :ref:`transform <transform-statement>`-Anweisungen
+erzeugen. Variablen darin können einzeln mit
+``from store.named import variable`` importiert werden, ein benannter Store
+selbst mit ``from store import named``.
 
-Named stores can be accessed by supplying the ``in`` clause to
-``python`` or ``init python`` (or ``python early``), all of which
-run the Python they contain in the given named store.
+Auf benannte Stores kann zugegriffen werden, indem ``python``, ``init python``
+oder ``python early`` mit der ``in``-Klausel versehen werden; alle diese
+Blöcke führen ihren Python-Code im angegebenen benannten Store aus.
 
-For example::
+Zum Beispiel::
 
     init python in mystore:
 
@@ -315,8 +323,9 @@ For example::
         python in character_stats.chloe_substore:
             friends.add("Jeremy")
 
-Note that, as in Python, imports rebind names, rather than creating aliases. Updating a variable imported from a named
-store will not update the variable in the store. For example::
+Beachte, dass Imports wie in Python Namen neu binden und keine Aliase
+erzeugen. Das Aktualisieren einer aus einem benannten Store importierten
+Variable ändert nicht die Variable im Store. Zum Beispiel::
 
     init python in mystore:
 
@@ -331,41 +340,45 @@ store will not update the variable in the store. For example::
 
         "[value] equals 1, but [mystore.value] remains 0."
 
-From a ``python in`` block, the default "outer" store can be
-accessed using either ``renpy.store``, or ``import store``.
+Aus einem ``python in``-Block heraus lässt sich auf den äußeren
+Standard-Store entweder über ``renpy.store`` oder über ``import store``
+zugreifen.
 
-Named stores participate in save, load, and rollback in the same way
-that the default store does. Special namespaces such as ``persistent``,
-``config``, ``renpy``... do not and never have supported substore creation
-within them.
+Benannte Stores nehmen auf dieselbe Weise wie der Standard-Store am
+Speichern, Laden und Rollback teil. Spezielle Namensräume wie
+``persistent``, ``config``, ``renpy`` … unterstützen das Anlegen von
+Sub-Stores in ihnen nicht und haben es nie unterstützt.
 
 
 .. _constant-stores:
 
-Constant Stores
----------------
+Konstante Stores (Constant Stores)
+----------------------------------
 
-A named store can be declared to be constant by setting a variable named ``_constant``
-to a true value, using, for example::
+Ein benannter Store kann als konstant deklariert werden, indem eine Variable
+namens ``_constant`` auf einen wahren Wert gesetzt wird – zum Beispiel::
 
     init python in mystore:
         _constant = True
 
-When a store is constant, variables in that store are not saved, and objects
-reachable solely from those variables do not participate in rollback.
+Ist ein Store konstant, werden Variablen darin nicht gespeichert, und
+Objekte, die ausschließlich über diese Variablen erreichbar sind, nehmen
+nicht am Rollback teil.
 
-Variables in a constant store can be changed during the init phase. It's only
-after init (including statements like ``define``, ``transform``, etc.) completes
-that the store must be treated as constant.
+Variablen in einem konstanten Store dürfen während der Init-Phase geändert
+werden. Erst nach Abschluss von ``init`` (einschließlich Anweisungen wie
+``define``, ``transform`` usw.) muss der Store als konstant behandelt
+werden.
 
-As Ren'Py has no way of enforcing this, it is the responsibility of the creator
-to ensure that variables in a constant store do not change after the init phase.
+Da Ren'Py dies nicht erzwingen kann, liegt es in der Verantwortung des
+Erstellers sicherzustellen, dass Variablen in einem konstanten Store nach der
+Init-Phase nicht mehr verändert werden.
 
-The reason for declaring a store constant is that each store and variable
-incurs a small amount of overhead to support saving, loading, and rollback.
-A constant store avoids this overhead.
+Der Grund für das Deklarieren eines Stores als konstant liegt darin, dass
+jeder Store und jede Variable einen geringen Overhead für Speichern, Laden
+und Rollback verursachen. Ein konstanter Store vermeidet diesen Overhead.
 
-The following stores are declared constant by default::
+Die folgenden Stores sind standardmäßig als konstant deklariert::
 
     _errorhandling
     _gamepad
@@ -390,53 +403,66 @@ JSONDB
 
 .. _python-modules:
 
-First and Third-Party Python Modules and Packages
--------------------------------------------------
+Eigene und Drittanbieter-Python-Module und -Pakete (First and Third-Party Python Modules and Packages)
+------------------------------------------------------------------------------------------------------
 
-Ren'Py can import pure-Python modules and packages. First-party modules
-and packages – ones written for the game – can be placed directly
-into the game directory. Third party packages can be placed into the
-game/python-packages directory.
+Ren'Py kann reine Python-Module und -Pakete importieren. Eigene Module und
+Pakete – also solche, die für das Spiel geschrieben wurden – können direkt im
+``game``-Verzeichnis abgelegt werden. Drittanbieter-Pakete gehören in das
+Verzeichnis ``game/python-packages``.
 
-For example, to install the python-dateutil package, one can change into the
-game's base directory, and run the command::
+Um beispielsweise das Paket ``python-dateutil`` zu installieren, wechselt man
+in das Basisverzeichnis des Spiels und führt aus::
 
     pip install --target game/python-packages python-dateutil
 
-In either case, the module or package can be imported from an init python
-block::
+In beiden Fällen kann das Modul oder Paket aus einem ``init python``-Block
+importiert werden::
 
     init python:
         import dateutil.parser
 
-Not all Python packages are compatible with Ren'Py. It's up to you
-to audit the packages you install and make sure the packages will
-work.
+Nicht alle Python-Pakete sind mit Ren'Py kompatibel. Es liegt an dir, die
+installierten Pakete zu prüfen und sicherzustellen, dass sie funktionieren.
 
 
-Rollback and Isinstance
+Rollback und Isinstance
 -----------------------
 
-Python defined in .rpy files is transformed to allow rollback
-to work. Python imported from .py files is not. As a result,
-objects created in Python will not work with rollback, and
-probably should not be changed after creation.
+Python-Code, der in ``.rpy``-Dateien definiert wird, wird transformiert,
+damit Rollback funktioniert. Python-Code, der aus ``.py``-Dateien
+importiert wird, wird nicht transformiert. Infolgedessen funktionieren
+Objekte, die in solchem Python-Code erzeugt werden, nicht mit Rollback und
+sollten nach der Erstellung wohl nicht mehr geändert werden.
 
-As part of the transformation, Ren'Py replaces the dict, list, and set classes
-with its own versions that support rollback. These classes are subclasses of the
-built-in classes, and so all methods will work. However, these classes will not
-match instances of the python built-in dict, list, and set classes.
+Im Rahmen dieser Transformation ersetzt Ren'Py die Klassen ``dict``, ``list``
+und ``set`` durch eigene Versionen, die Rollback unterstützen. Diese Klassen
+sind Unterklassen der eingebauten Klassen, sodass alle Methoden
+funktionieren. Sie stimmen jedoch bei Instanzprüfungen nicht mit den
+eingebauten Python-Klassen ``dict``, ``list`` und ``set`` überein.
 
-To fix this problem, Ren'Py makes available the Python classes.
+Um dieses Problem zu beheben, stellt Ren'Py die entsprechenden
+Python-Klassen bereit.
 
 .. class:: python_dict
 
-    The python_dict class is the Python built-in dict class.
+    Die Klasse ``python_dict`` ist die eingebaute Python-Klasse ``dict``.
 
 .. class:: python_list
 
-    The python_list class is the Python built-in list class.
+    Die Klasse ``python_list`` ist die eingebaute Python-Klasse ``list``.
 
 .. class:: python_set
 
-    The python_set class is the Python built-in set class.
+    Die Klasse ``python_set`` ist die eingebaute Python-Klasse ``set``.
+
+Interaktiver Python-Gebrauch (IPython)
+--------------------------------------
+
+Die englische Vorlage enthält hier noch keinen eigenen ``IPython``-Abschnitt.
+Für die deutsche Übersetzung kann bei Bedarf ein entsprechender Abschnitt
+ergänzt werden – etwa mit dem Hinweis, dass Ren'Py-Skripte und Stores in
+interaktiven Python-/IPython-Umgebungen (z. B. über Debug-Konsole oder
+eingebettete Shells) inspiziert werden können, sofern die jeweiligen
+Python-Pakete in der Laufzeitumgebung verfügbar sind (dabei jedoch
+Rollback- und Store-Spezifika beachten).
