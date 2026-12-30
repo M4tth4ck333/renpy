@@ -1,93 +1,102 @@
-Speech Bubbles
-==============
+Sprechblasen (Speech Bubbles)
+=============================
 
-Ren'Py supports dialogue that's displayed in speech bubbles, which can be
-interactively positioned on the screen. This provides an alternative to
-the textboxes used by ADV-style games, and the full screen dialogue used
-by NVL-mode.
+Ren'Py unterstützt Dialoge, die in Sprechblasen angezeigt und interaktiv
+auf dem Bildschirm positioniert werden können. Das bietet eine Alternative
+zu den Textboxen von ADV-Spielen und den Vollbild-Dialogen des NVL-Modus.
 
-To use speech bubbles your game, you'll have to define Characters with
-an image tag, a kind of ``bubble``. For example, ::
+Um Sprechblasen in deinem Spiel zu nutzen, musst du ``Character``-Objekte
+mit einem Image-Tag und dem ``kind`` ``bubble`` definieren. Zum Beispiel::
 
     define e = Character(None, image="eileen", kind=bubble) # Eileen
     define l = Character(None, image="lucy", kind=bubble)   # Lucy
 
-While a name is supported, in general the speaking character will be
-implied by the tails of the bubble, so the name can be omitted.
+Ein Name wird zwar unterstützt, in der Regel wird der sprechende Charakter
+aber durch die Spitzen (Tails) der Blase angedeutet, sodass der Name
+weggelassen werden kann.
 
-You may then use these characters to write dialogue normally.
+Danach kannst du diese Charaktere ganz normal für Dialoge verwenden.
 
-To position the balloons, hit shift+B to display the speech bubble editor.
-For each character that has a speech balloon, this will have two buttons
-in it.
+Um die Sprechblasen zu positionieren, drücke ``Shift+B``, um den
+Sprechblasen-Editor anzuzeigen. Für jeden Charakter mit Sprechblase
+enthält dieser zwei Schaltflächen.
 
-Pressing the area button will launch the speech bubble editor. This editor
-lets you drag to select the area where the speech bubble will be placed,
-on a grid. When you complete the drag, the speech bubble will change
-locations.
+Ein Klick auf die Area-Schaltfläche startet den Sprechblasen-Editor. In
+diesem Editor kannst du per Drag-and-Drop auf einem Raster den Bereich
+auswählen, in dem die Sprechblase platziert wird. Sobald du das Ziehen
+beendest, wechselt die Sprechblase an diese Position.
 
-Pressing the properties buttons will select between sets of properties
-associated with the speech bubble. For the default speech bubble, the
-different properties control the position of the speech bubble tail.
+Ein Klick auf die Properties-Schaltflächen wählt zwischen verschiedenen
+Eigenschaftssätzen (Sets of Properties) aus, die zur Sprechblase gehören.
+Bei der Standard-Sprechblase steuern diese Eigenschaften die Position der
+Sprechblasen-Spitze.
 
-Once you've changed the area or properties for a character (or group of
-characters with the same image tags), those properties remain set until
-changed again, or until the next scene statement.
+Sobald du den Bereich oder die Eigenschaften für einen Charakter (oder eine
+Gruppe von Charakteren mit denselben Image-Tags) geändert hast, bleiben
+diese Werte gesetzt, bis sie erneut geändert werden oder bis zur nächsten
+``scene``-Anweisung.
 
-When the area or properties are being set on the current line of dialogue,
-the corresponding line is brighter. If the values are being inherited from
-a prior line of dialogue or the default, the button is dimmed out. Right
-clicking on a button will prevent the current line from setting the value.
+Wenn Bereich oder Eigenschaften für die aktuelle Dialogzeile gesetzt sind,
+erscheint die entsprechende Zeile heller. Werden die Werte von einer
+vorherigen Zeile oder vom Standard geerbt, ist die Schaltfläche abgeblendet.
+Ein Rechtsklick auf eine Schaltfläche verhindert, dass die aktuelle Zeile
+den Wert setzt.
 
 .. _retained-bubbles:
 
-Retained Bubbles
-----------------
+Beibehaltene Blasen (Retained Bubbles)
+--------------------------------------
 
-Ren'Py supports a mode in which bubbles are retained between lines of
-dialogue, so they pop up one by one, until the previous bubbles are
-cleared from the screen. To enable this mode, set a bubble character's
-`retain` property to True::
+Ren'Py unterstützt einen Modus, in dem Blasen zwischen Dialogzeilen
+erhalten bleiben und nacheinander aufpoppen, bis die vorherigen Blasen
+vom Bildschirm entfernt werden. Um diesen Modus zu aktivieren, setze die
+Eigenschaft ``retain`` eines Bubble-Charakters auf ``True``::
 
     define e = Character(None, image="eileen", kind=bubble, retain=True)
 
-Once that's done, the bubbles will keep popping up. Each bubble will
-need to be placed individually, so bubbles don't overlap. In the bubble editor,
-pressing the "(clear retained bubbles)" button will remove all of the
-retained bubbles from the screen, except for the most recent.
+Sobald das erledigt ist, poppen die Blasen immer weiter auf. Jede Blase
+muss einzeln platziert werden, damit sie sich nicht überlappen. Im
+Blasen-Editor entfernt ein Klick auf „(clear retained bubbles)“ alle
+beibehaltenen Blasen vom Bildschirm – mit Ausnahme der neuesten.
 
-When :ref:`warping to a line <warping_to_a_line>`, bubble dialogue reconstructs
-retained bubbles and dialogue history along the replayed path. Bubble layout
-properties and automatic clearing rules still apply; non-retained bubbles
-are not left on screen by replay.
+Beim :ref:`Zurückspringen zu einer Zeile <warping_to_a_line>` rekonstruiert
+der Blasen-Dialog beibehaltene Blasen und die Dialoghistorie entlang des
+erneut abgespielten Pfads. Layout-Eigenschaften der Blasen und automatische
+Löschregeln gelten weiterhin; nicht beibehaltene Blasen bleiben beim Replay
+nicht auf dem Bildschirm.
 
-Tips
-----
+Tipps
+-----
 
-The speech bubbles use the same identifiers used by the translation system,
-see the :ref:`Translation Tips <translation-tips>` for more information
-about them. These identifiers can change if:
+Die Sprechblasen verwenden dieselben Identifikatoren wie das
+Übersetzungssystem; siehe :ref:`Translation Tips <translation-tips>` für
+mehr Informationen. Diese Identifikatoren können sich ändern, wenn:
 
-* The text of a line changes.
-* Another line with the same text inside the same label is added or removed.
-* A label before the line is added or removed (however, adding or removing
-  a label with the ``hide`` clause will not change the translation identifier).
+- sich der Text einer Zeile ändert,
+- eine weitere Zeile mit demselben Text innerhalb desselben Labels
+  hinzugefügt oder entfernt wird,
+- ein Label vor der Zeile hinzugefügt oder entfernt wird (das Hinzufügen
+  oder Entfernen eines Labels mit der ``hide``-Klausel ändert den
+  Übersetzungs-Identifikator jedoch nicht).
 
-If you edit a scene, it's suggested that you replay through it to make sure
-the changes did not affect speech bubble placement.
+Wenn du eine Szene bearbeitest, empfiehlt es sich, sie erneut
+durchzuspielen, um sicherzustellen, dass die Änderungen die Platzierung der
+Sprechblasen nicht beeinträchtigt haben.
 
-It's possible to apply transforms to the speech bubble by editing the :ref:`bubble-screen`.
+Durch Bearbeiten des :ref:`bubble-screen` lassen sich Transforms auf die
+Sprechblase anwenden.
 
 .. _bubble-ctc:
 
-If you'd like a CTC indicator to be part of the bubble screen, consider giving the
-`ctc_position` argument to Character the value of "screen-variable". You may also need
-to add::
+Falls ein CTC-Indikator (Click-to-Continue) Teil des Bubble-Screens sein
+soll, gib dem Argument ``ctc_position`` von ``Character`` den Wert
+``"screen-variable"``. Außerdem musst du gegebenenfalls am Ende des
+Bubble-Screens Folgendes ergänzen, falls es noch nicht vorhanden ist::
 
     showif ctc:
         add ctc
 
-to the end of the bubble screen, if this is not present. You'd then define the character as:
+Den Charakter würdest du dann so definieren::
 
     define e = Character(
         None,
@@ -97,54 +106,59 @@ to the end of the bubble screen, if this is not present. You'd then define the c
         ctc=Transform("ctc_image.png", align=(0.5, 1.0))
 
 
-Configuration Variables
+Konfigurationsvariablen
 -----------------------
 
-The speech bubble system is controlled by variables in the ``bubble`` namespace,
-and by the ``bubble`` screen and its associated styles.
+Das Sprechblasensystem wird über Variablen im Namensraum ``bubble`` sowie
+über den Screen ``bubble`` und die zugehörigen Styles gesteuert.
 
-The ``bubble`` namespace contains the following variables:
+Der Namensraum ``bubble`` enthält die folgenden Variablen:
 
 .. var:: bubble.area_property = "window_area"
 
-    The name of the property that contains the area of the speech bubble. This is given as if
-    it was supplied to :func:`Character`, with the same prefixing system. By default, this is
-    ``"window_area"``, which means that the area is given as a property to the window displayable.
-    Another useful choice is ``"show_area"``, which will cause the area to be supplied as the
-    `area` argument to the bubble screen.
+    Der Name der Eigenschaft, die den Bereich der Sprechblase enthält.
+    Er wird so angegeben, als wäre er an :func:`Character` übergeben
+    worden, inklusive desselben Präfix-Systems. Standardmäßig ist dies
+    ``"window_area"``, was bedeutet, dass der Bereich als Eigenschaft an
+    das ``window``-Displayable übergeben wird. Eine weitere sinnvolle Wahl
+    ist ``"show_area"``, wodurch der Bereich als Argument ``area`` an den
+    Bubble-Screen übergeben wird.
 
 .. var:: bubble.clear_retain_statements = [ "call screen", "menu",  "say", "say-centered", "say-nvl", "scene", ]
 
-    This is a list of statements that will automatically cause retained bubbles to be cleared.
+    Eine Liste von Anweisungen, die automatisch das Löschen
+    beibehaltener Blasen auslösen.
 
 .. var:: bubble.cols = 24
 
-    The granularity of the grid that's used to position and size speech bubbles,
-    in the horizontal direction.
+    Die Rasterfeinheit in horizontaler Richtung, die zum Positionieren und
+    Größenanpassen von Sprechblasen verwendet wird.
 
 .. var:: bubble.db_filename = "bubble.json"
 
-    The database file, stored in the game directory, that contains the
-    speech bubble information.
+    Die Datenbankdatei im ``game``-Verzeichnis, die die Informationen zu
+    den Sprechblasen enthält.
 
 .. var:: bubble.default_area = (15, 1, 8, 5)
 
-    This is the default area that speech bubbles are placed in, if no other
-    area is specified. This is a tuple of the form (x, y, w, h),
-    where each value is a number of grid cells.
+    Der Standardbereich, in dem Sprechblasen platziert werden, sofern kein
+    anderer Bereich angegeben ist. Ein Tupel der Form ``(x, y, w, h)``,
+    wobei jeder Wert eine Anzahl an Rasterzellen angibt.
 
 .. var:: bubble.expand_area = { ... }
 
-    This is a map from the name of a set of properties to a (left, top, right, bottom)
-    tuple. If found in this set, the area of the speech bubble is expanded by the
-    given number of pixels.
+    Eine Zuordnung vom Namen eines Eigenschaftssatzes zu einem Tupel
+    ``(left, top, right, bottom)``. Ist der Name in diesem Set enthalten,
+    wird der Bereich der Sprechblase um die angegebene Anzahl an Pixeln
+    erweitert.
 
-    This makes the speech bubble bigger than the area the creator dragged out.
-    The intent is that this can be used to drag out the body of the speech
-    bubble without concern for the tail, and also for the text itself to stay
-    put when the set of properties is changed and the tail moves.
+    Dadurch wird die Sprechblase größer als der Bereich, den der Ersteller
+    aufgezogen hat. Ziel ist es, den Körper der Blase ohne Rücksicht auf
+    die Spitze aufziehen zu können – und dafür zu sorgen, dass der Text an
+    seiner Position bleibt, wenn der Eigenschaftssatz gewechselt wird und
+    sich die Spitze verschiebt.
 
-    By default, this is::
+    Standardmäßig ist dies::
 
         define bubble.expand_area = {
             "bottom_left" : (0, 0, 0, 22),
@@ -155,25 +169,26 @@ The ``bubble`` namespace contains the following variables:
 
 .. var:: bubble.layer = "screens"
 
-    The layer that non-retained bubbles are placed on.
+    Die Ebene (Layer), auf der nicht beibehaltene Blasen platziert werden.
 
 .. var:: bubble.properties = { ... }
 
-    These are properties, apart from the area, that can be used to customize
-    the speech bubble. This is a map from the name of a set of properties
-    to a dictionary of properties and values. These properties supersede those
-    given to the character, and are then supplied to the ``bubble`` screen.
+    Eigenschaften abseits des Bereichs, mit denen sich die Sprechblase
+    anpassen lässt. Eine Zuordnung vom Namen eines Eigenschaftssatzes zu
+    einem Dictionary aus Eigenschaften und Werten. Diese Eigenschaften
+    überschreiben die dem Charakter übergebenen Werte und werden dann an
+    den Screen ``bubble`` übergeben.
 
-    This uses the same prefixing system as :func:`Character` does. Properties
-    beginning with ``window_`` have the prefix removed, and are passed to the
-    displayable with id "window" in the bubble screen, which is the bubble
-    itself. Properties with ``what_`` have the prefix removed, and are passed
-    to the displayable with id "what" in the bubble screen, which is the text
-    of the bubble. Properties with ``who_`` are handled similarly, and given
-    to the characters name. Properties with ``show_`` are given as arguments
-    to the bubble screen itself.
+    Dies nutzt dasselbe Präfix-System wie :func:`Character`. Eigenschaften
+    mit ``window_`` verlieren das Präfix und werden an das Displayable mit
+    der ID ``"window"`` im Bubble-Screen übergeben (die Blase selbst).
+    Eigenschaften mit ``what_`` verlieren das Präfix und werden an das
+    Displayable mit der ID ``"what"`` übergeben (der Text der Blase).
+    Eigenschaften mit ``who_`` werden analog behandelt und an den Namen des
+    Charakters übergeben. Eigenschaften mit ``show_`` werden als Argumente
+    an den Bubble-Screen selbst übergeben.
 
-    In a new game, screens.rpy includes::
+    In einem neuen Spiel enthält ``screens.rpy``::
 
         define bubble.frame = Frame("gui/bubble.png", 55, 55, 55, 95)
 
@@ -199,42 +214,44 @@ The ``bubble`` namespace contains the following variables:
             },
         }
 
-    The bubble.frame variable is just used to make defining bubble.properties
-    easier. Then for each of the four styles of bubble, the bubble is flipped
-    so the tail is in the right place, and the padding is adjusted to leave
-    room for the tail.
+    Die Variable ``bubble.frame`` dient nur dazu, die Definition von
+    ``bubble.properties`` zu vereinfachen. Für jeden der vier Blasenstile
+    wird die Blase so gespiegelt, dass die Spitze an der richtigen Stelle
+    sitzt, und das Padding wird angepasst, um Platz für die Spitze zu
+    lassen.
 
 .. var:: bubble.properties_order = [ ]
 
-    This is a list of the names of the sets of properties, in the order they should
-    be cycled through in the speech bubble editor. If the names of the sets of properties
-    are not given, the properties are cycled through in alphabetical order.
+    Eine Liste mit den Namen der Eigenschaftssätze in der Reihenfolge, in
+    der im Sprechblasen-Editor durch sie gewechselt werden soll. Sind keine
+    Namen angegeben, wird alphabetisch gewechselt.
 
 .. var:: bubble.properties_callback = None
 
-    If not None, this should be a function that takes an image tag, and returns
-    a list or tuple of property names that should be used for that image tag, in
-    the order those names should be cycled through. This takes precedence over
-    bubble.properties_order, and can be used to customize the list of bubble
-    properties by character.
+    Falls nicht ``None``, sollte dies eine Funktion sein, die einen
+    Image-Tag entgegennimmt und eine Liste oder ein Tupel von
+    Eigenschaftsnamen zurückgibt, die für diesen Image-Tag in der
+    entsprechenden Reihenfolge durchlaufen werden sollen. Das hat Vorrang
+    vor ``bubble.properties_order`` und erlaubt es, die Liste der
+    Blaseneigenschaften pro Charakter anzupassen.
 
 .. var:: bubble.retain_layer = "screens"
 
-    The layer that retained bubbles are placed on.
+    Die Ebene (Layer), auf der beibehaltene Blasen platziert werden.
 
 .. var:: bubble.rows = 24
 
-    The granularity of the grid that's used to position and size speech bubbles,
-    in the vertical direction.
+    Die Rasterfeinheit in vertikaler Richtung, die zum Positionieren und
+    Größenanpassen von Sprechblasen verwendet wird.
 
 
 .. _bubble-screen:
 
-Bubble Screen
+Bubble-Screen
 -------------
 
-The default ``bubble`` screen can be found in ``screens.rpy``, and is similar
-to the default ``say`` screen::
+Der Standard-Screen ``bubble`` befindet sich in ``screens.rpy`` und ähnelt
+dem Standard-Screen ``say``::
 
     screen bubble(who, what):
         style_prefix "bubble"
@@ -254,14 +271,14 @@ to the default ``say`` screen::
             text what:
                 id "what"
 
-It's separate from the say screen as it uses its own set of styles, including
-``bubble_window``, ``bubble_what``, ``bubble_namebox``, and ``bubble_who``.
-These styles can be customized directly to avoid having to set a property
-in all of the sets of properties in :var:`bubble.properties`.
+Er ist vom ``say``-Screen getrennt, da er eigene Styles verwendet –
+darunter ``bubble_window``, ``bubble_what``, ``bubble_namebox`` und
+``bubble_who``. Diese Styles lassen sich direkt anpassen, um nicht jede
+Eigenschaft in allen Sets von :var:`bubble.properties` pflegen zu müssen.
 
-If you'd like to apply effects to the speech bubble, you can do so by
-adding a transform to the bubble screen that accepts the show and hide
-transform events, like::
+Wenn du Effekte auf die Sprechblase anwenden möchtest, kannst du dem
+Bubble-Screen einen Transform hinzufügen, der die Transform-Events
+``show`` und ``hide`` verarbeitet, etwa so::
 
     screen bubble(who, what):
         style_prefix "bubble"
@@ -290,18 +307,19 @@ transform events, like::
                 id "what"
 
 
-Adding Bubble Support to a Game
--------------------------------
+Blasen-Unterstützung zu einem Spiel hinzufügen
+----------------------------------------------
 
-Games made before the release of Ren'Py 8.1 won't include the default screens
-and settings required for the speech bubble system. There are two things you
-need to do to fix this. First, download:
+Spiele, die vor der Veröffentlichung von Ren'Py 8.1 erstellt wurden,
+enthalten die erforderlichen Standard-Screens und -Einstellungen für das
+Sprechblasensystem noch nicht. Du musst zwei Dinge erledigen, um das zu
+beheben. Lade zuerst herunter:
 
-* https://raw.githubusercontent.com/renpy/renpy/master/gui/game/gui/bubble.png
-* https://raw.githubusercontent.com/renpy/renpy/master/gui/game/gui/thoughtbubble.png
+- https://raw.githubusercontent.com/renpy/renpy/master/gui/game/gui/bubble.png
+- https://raw.githubusercontent.com/renpy/renpy/master/gui/game/gui/thoughtbubble.png
 
-And place the files in the ``game/gui`` directory of your game. Then, add this to
-the end of screens.rpy::
+Lege die Dateien im Verzeichnis ``game/gui`` deines Spiels ab. Füge
+anschließend Folgendes am Ende von ``screens.rpy`` ein::
 
     ## Bubble screen ###############################################################
     ##
