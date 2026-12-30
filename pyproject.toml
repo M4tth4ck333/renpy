@@ -2,7 +2,7 @@
 name = "renpy"
 readme = "README.rst"
 license = "MIT"
-version= "8.99.99"
+version = "8.99.99"
 requires-python = ">=3.12.8,<3.13"
 dependencies = [
     "future>=1.0.0",
@@ -30,11 +30,11 @@ include = [
     "renpy/",
     "runtime/",
     "scripts/",
-    "src/"
+    "src/",
 ]
 
 extraPaths = [
-    "runtime"
+    "runtime",
 ]
 
 exclude = [
@@ -46,7 +46,7 @@ exclude = [
 ]
 
 ignore = [
-    "renpycoverage.py"
+    "renpycoverage.py",
 ]
 
 typeCheckingMode = "basic"
@@ -66,11 +66,11 @@ include = [
     "*.py",
     "renpy/",
     "runtime/",
-    "src/"
+    "src/",
 ]
 
 extraPaths = [
-    "runtime"
+    "runtime",
 ]
 
 exclude = [
@@ -82,7 +82,7 @@ exclude = [
 ]
 
 ignore = [
-    "renpycoverage.py"
+    "renpycoverage.py",
 ]
 
 reportGeneralTypeIssues = false
@@ -93,8 +93,6 @@ reportOptionalIterable = false
 reportOptionalContextManager = false
 reportOptionalOperand = false
 reportMissingModuleSource = false
-
-
 
 [tool.ruff]
 line-length = 120
@@ -126,6 +124,9 @@ dev = [
     "sphinx-tabs>=3.5.0",
     "pytest>=9.2.0",
     "pytest-mock>=3.17.0",
+]
+ipython = [
+    "ipython>=8.26.0,<10",
 ]
 
 [tool.pytest.ini_options]
