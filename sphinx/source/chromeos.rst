@@ -1,58 +1,67 @@
 Chrome OS/Chromebook
 ====================
 
-There are two ways to run Ren'Py under Chrome OS.
+Es gibt zwei Möglichkeiten, Ren'Py unter Chrome OS auszuführen.
 
-Android on Chrome OS
---------------------
+Android unter Chrome OS
+-----------------------
 
-The easiest way to make a game available for Chrome OS is to package it for
-Android, as described in the :doc:`Android documentation <android>`. Ren'Py's
-Android support was designed with Chrome OS in mind as well.
+Der einfachste Weg, ein Spiel für Chrome OS bereitzustellen, ist die
+Paketierung für Android, wie in der :doc:`Android-Dokumentation <android>`
+beschrieben. Die Android-Unterstützung von Ren'Py wurde ebenfalls mit Blick
+auf Chrome OS entwickelt.
 
-This mode only supports playing games, not developing new games.
+Dieser Modus unterstützt nur das Spielen, nicht das Entwickeln neuer Spiele.
 
-Linux on Chrome OS
-------------------
+Linux unter Chrome OS
+---------------------
 
-Ren'Py games and the Ren'Py SDK can also be installed on a Chromebook. This allows
-you to develop Ren'Py games on your Chromebook.
+Ren'Py-Spiele und das Ren'Py-SDK lassen sich auch auf einem Chromebook
+installieren. Damit kannst du Ren'Py-Spiele auf deinem Chromebook
+entwickeln.
 
-To install it:
+So installierst du es:
 
-1. Install Linux for Chromebook, as described at https://support.google.com/chromebook/answer/9145439?hl=en .
+1. Installiere Linux für Chromebook wie unter
+   https://support.google.com/chromebook/answer/9145439?hl=de beschrieben.
 
-2. Change the Crosstini GPU Support setting to enabled, by typing chrome://flags/#crostini-gpu-support, and choosing enable.
+2. Aktiviere die Einstellung für Crostini-GPU-Unterstützung, indem du
+   ``chrome://flags/#crostini-gpu-support`` eingibst und „Enabled“
+   wählst.
 
-3. Restart your Chromebook.
+3. Starte dein Chromebook neu.
 
-4. Upgrade Linux, by launching a terminal, and running::
+4. Aktualisiere Linux, indem du ein Terminal öffnest und Folgendes
+   ausführst::
 
     sudo apt update
     sudo apt dist-upgrade
 
-5. Install some the required dependencies, with:
+5. Installiere einige der erforderlichen Abhängigkeiten mit::
 
     sudo apt install libnss3 python3-tk
 
-To install a version of Ren'Py, open a terminal and run (changing the version as
-appropriate):
+Um eine Version von Ren'Py zu installieren, öffne ein Terminal und führe
+Folgendes aus (passe die Version bei Bedarf an):
 
 .. parsed-literal::
 
     wget https://www.renpy.org/dl/|RELEASE_VERSION|/renpy-|RELEASE_VERSION|-sdkarm.tar.bz2
     tar xaf renpy-|RELEASE_VERSION|-sdkarm.tar.bz2
 
-To run that version of Ren'Py, open a terminal and run:
+Um diese Version von Ren'Py zu starten, öffne ein Terminal und führe
+Folgendes aus:
 
 .. parsed-literal::
 
     cd ~/ab/renpy-|RELEASE_VERSION|-sdkarm
     ./renpy.sh
 
-Note that this works with other versions of Ren'Py if you change |RELEASE_VERSION| to the version you want.
+Hinweis: Das funktioniert auch mit anderen Ren'Py-Versionen, wenn du
+``|RELEASE_VERSION|`` durch die gewünschte Version ersetzt.
 
-An SDK installed in this way can be used to run games that do not natively
-support ARM Chromebooks on an ARM Chromebook. Just unpack the game into
-the projects directory and hit refresh, then launch it through the
-Ren'Py launcher. (The projects directory can be set in preferences.)
+Ein so installiertes SDK kann genutzt werden, um Spiele auf einem
+ARM-Chromebook auszuführen, die ARM-Chromebooks nicht nativ unterstützen.
+Entpacke das Spiel einfach in das Projektverzeichnis, klicke auf
+„Refresh“ und starte es über den Ren'Py-Launcher. (Das Projektverzeichnis
+lässt sich in den Einstellungen festlegen.)
