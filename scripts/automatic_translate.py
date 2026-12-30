@@ -6,6 +6,7 @@ import argparse
 import ast
 import re
 
+# Zeichenketten, die nicht über DeepL übersetzt werden sollen.
 BLOCKLIST = """
 Opendyslexic
 game
@@ -34,12 +35,13 @@ iPad
 BLOCKLIST = set(i.strip() for i in BLOCKLIST.split("\n") if i.strip())
 
 if "DEEPL_TOKEN" not in os.environ:
-    raise Exception("Please set the DEEPL_TOKEN environment variable to your DeepL API key.")
+    raise Exception("Bitte die Umgebungsvariable DEEPL_TOKEN auf deinen DeepL-API-Schlüssel setzen.")
 
 tl = deepl.Translator(os.environ["DEEPL_TOKEN"])
 
 
 def add_tags(s):
+    """Schützt Ren'Py-Platzhalter (`{...}` und `[...]`) mit HTML-Spans vor DeepL."""
     pos = 0
 
     rv = ""
@@ -56,6 +58,7 @@ def add_tags(s):
         c = consume()
 
         if c == "{":
+            # Escapete Doppelklammern unverändert lassen.
             if peek() == "{":
                 consume()
                 rv += "{{"
@@ -75,6 +78,7 @@ def add_tags(s):
             continue
 
         if c == "[":
+            # Escapete Doppelklammern unverändert lassen.
             if peek() == "[":
                 consume()
                 rv += "[["
@@ -108,6 +112,7 @@ def add_tags(s):
 
 
 def translate(s, lang, source_fn):
+    """Übersetzt eine einzelne Zeichenkette mit DeepL unter Erhalt von Tags/Präfixen."""
     if not s:
         return s
 
@@ -123,6 +128,7 @@ def translate(s, lang, source_fn):
     if s in BLOCKLIST:
         return s
 
+    # Bei Konsolen- oder Kommentarzeilen das Präfix vor der Übersetzung abtrennen.
     if "00console" in source_fn:
         prefix, delim, s = s.rpartition(": ")
     elif s.startswith("## "):
@@ -131,6 +137,7 @@ def translate(s, lang, source_fn):
         prefix = ""
         delim = ""
 
+    # XML-/HTML-Sonderzeichen escapen, bevor `translate="no"`-Tags eingefügt werden.
     s = s.replace("&", "&amp;")
     s = s.replace("<", "&lt;")
     s = s.replace(">", "&gt;")
@@ -151,6 +158,7 @@ def translate(s, lang, source_fn):
 
 
 def translate_lines(s, lang, source_fn):
+    """Übersetzt einen mehrzeiligen String zeilenweise."""
     rv = []
 
     for l in s.split("\n"):
@@ -160,6 +168,7 @@ def translate_lines(s, lang, source_fn):
 
 
 def quote_unicode(s):
+    """Escapet Steuerzeichen und gibt die Zeichenkette in doppelten Anführungszeichen zurück."""
     s = s.replace("\\", "\\\\")
     s = s.replace('"', '\\"')
     s = s.replace("\a", "\\a")
@@ -174,6 +183,7 @@ def quote_unicode(s):
 
 
 def process_file(fn, language, only_strings=[]):
+    """Verarbeitet eine Ren'Py-Übersetzungsdatei (`old`/`new`-Paare) und ergänzt Übersetzungen."""
     def should_translate(s):
         if "{#" in s:
             return False
@@ -183,7 +193,7 @@ def process_file(fn, language, only_strings=[]):
 
         return True
 
-    print("Translate", fn, "to", language)
+    print("Übersetze", fn, "nach", language)
 
     result = []
 
@@ -207,7 +217,7 @@ def process_file(fn, language, only_strings=[]):
 
                 if new != old or new != orig_new:
                     if new != old:
-                        result.append("    # Automatic translation.\n")
+                        result.append("    # Automatische Übersetzung.\n")
 
                     new = quote_unicode(new)
                     l = f"    new {new}\n"
@@ -228,7 +238,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("language")
     ap.add_argument("files", nargs="+")
-    ap.add_argument("--string", help="Translate a single string.", dest="string", action="append")
+    ap.add_argument("--string", help="Übersetzt eine einzelne Zeichenkette.", dest="string", action="append")
 
     args = ap.parse_args()
 
