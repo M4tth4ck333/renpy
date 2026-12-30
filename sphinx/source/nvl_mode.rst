@@ -1,54 +1,59 @@
-NVL-Mode Tutorial
-=================
+NVL-Modus-Tutorial (NVL-Mode Tutorial)
+======================================
 
-There are two main styles of presentation used for visual
-novels. ADV-style games present dialogue and narration one line at a
-time, generally in a window at the bottom of the screen. NVL-style
-games present multiple lines on the screen at a time, in a window that
-takes up the entire screen.
+Es gibt zwei Hauptstile der Präsentation, die für Visual Novels verwendet
+werden. Spiele im ADV-Stil stellen Dialoge und Erzähltexte Zeile für Zeile
+dar – in der Regel in einem Fenster am unteren Bildschirmrand. Spiele im
+NVL-Stil stellen mehrere Zeilen gleichzeitig auf dem Bildschirm dar, in
+einem Fenster, das den gesamten Bildschirm einnimmt.
 
-In this tutorial, we will explain how to make an NVL-mode game using
-Ren'Py. This tutorial assumes that you are already familiar with the
-basics of Ren'Py, as explained in the :doc:`Quickstart manual<quickstart>`.
+In diesem Tutorial erklären wir, wie man mit Ren'Py ein Spiel im
+NVL-Modus erstellt. Dieses Tutorial setzt voraus, dass du bereits mit den
+Grundlagen von Ren'Py vertraut bist, wie sie im
+:doc:`Schnellstart-Handbuch (Quickstart manual) <quickstart>` beschrieben
+sind.
 
-Getting Started
----------------
+Erste Schritte
+--------------
 
-NVL-mode can be added to a Ren'Py script in two steps. The first is to
-declare the characters to use NVL-mode, and the second is to add ``nvl
-clear`` statements at the end of each page.
+Der NVL-Modus lässt sich in zwei Schritten zu einem Ren'Py-Skript
+hinzufügen. Der erste Schritt besteht darin, die Charaktere so zu
+deklarieren, dass sie den NVL-Modus verwenden; der zweite besteht darin,
+am Ende jeder Seite ``nvl clear``-Anweisungen einzufügen.
 
-When :ref:`warping to a line <warping_to_a_line>`, NVL dialogue and ``nvl clear``
-statements on the replayed path reconstruct the current page and dialogue
-history. NVL list and history length limits still apply.
+Beim :ref:`Springen zu einer Zeile (Warping to a line) <warping_to_a_line>`
+rekonstruieren NVL-Dialoge und ``nvl clear``-Anweisungen auf dem
+wiedergegebenen Pfad die aktuelle Seite und den Dialogverlauf. Die Limits
+für die NVL-Liste und die Verlaufslänge gelten weiterhin.
 
-Characters can be declared to use NVL-mode by adding a ``kind=nvl``
-parameter to each of the Character declarations. For example, if we
-use the character declarations from the Quickstart manual::
+Charaktere lassen sich für den NVL-Modus deklarieren, indem jeder
+``Character``-Deklaration der Parameter ``kind=nvl`` hinzugefügt wird.
+Wenn wir beispielsweise die Charakter-Deklarationen aus dem
+Schnellstart-Handbuch verwenden::
 
     define s = Character('Sylvie', color="#c8ffc8")
     define m = Character('Me', color="#c8c8ff")
 
-Changed to use NVL-mode, those declarations become::
+Geändert auf den NVL-Modus werden diese Deklarationen zu::
 
     define s = Character('Sylvie', kind=nvl, color="#c8ffc8")
     define m = Character('Me', kind=nvl, color="#c8c8ff")
 
-An NVL-mode narrator can also be used by including the following
-definition::
+Ein Erzähler (Narrator) im NVL-Modus kann ebenfalls verwendet werden,
+indem die folgende Definition aufgenommen wird::
 
     define narrator = nvl_narrator
 
-Note that we have also added an NVL-mode declaration of
-``narrator``. The ``narrator`` character is used to speak
-lines that do not have another character name associated with it.
+Beachte, dass wir auch eine NVL-Modus-Deklaration für ``narrator``
+hinzugefügt haben. Der ``narrator``-Charakter wird verwendet, um Zeilen
+auszugeben, denen kein anderer Charaktername zugeordnet ist.
 
-If we ran the game like this, the first few lines would display
-normally, but after a while, lines would begin displaying below the
-bottom of the screen. To break the script into pages, include an ``nvl
-clear`` statement after each page.
+Würden wir das Spiel so starten, würden die ersten Zeilen normal
+angezeigt, aber nach einer Weile würden Zeilen unterhalb des unteren
+Bildschirmsrands erscheinen. Um das Skript in Seiten aufzuteilen, füge
+nach jeder Seite eine ``nvl clear``-Anweisung ein.
 
-The following is an example script with pagination::
+Das folgende Beispielskript zeigt eine Seitenaufteilung::
 
     label start:
         "I'll ask her..."
@@ -65,15 +70,16 @@ The following is an example script with pagination::
 
         nvl clear
 
-While nvl-mode games generally have more text per paragraph, this
-example demonstrates a basic NVL-mode script. (Suitable for use in a
-kinetic novel that does not have transitions.)
+Auch wenn NVL-Modus-Spiele im Allgemeinen mehr Text pro Absatz haben,
+demonstriert dieses Beispiel ein einfaches NVL-Modus-Skript. (Geeignet
+für den Einsatz in einer Kinetic Novel ohne Übergänge.)
 
 .. _nvl-monologue-mode:
 
-:ref:`Monologue mode <monologue-mode>` works with NVL-mode as well.
-Including the ``{clear}`` text tag on a line by itself is the equivalent
-of an ``nvl clear`` statement without leaving monologue mode. For example::
+Der :ref:`Monolog-Modus (Monologue mode) <monologue-mode>` funktioniert
+ebenfalls mit dem NVL-Modus. Das Text-Tag ``{clear}`` in einer eigenen
+Zeile entspricht einer ``nvl clear``-Anweisung, ohne den Monolog-Modus zu
+verlassen. Zum Beispiel::
 
     label start:
         s """
@@ -88,26 +94,27 @@ of an ``nvl clear`` statement without leaving monologue mode. For example::
 
 .. _nvl-mode-menu:
 
-NVL-mode Menus
---------------
+Menüs im NVL-Modus
+------------------
 
-By default, menus are displayed in ADV-mode, taking up the full
-screen. There is also an alternate NVL-mode menu presentation, which
-displays the menus immediately after the current page of NVL-mode
-text.
+Standardmäßig werden Menüs im ADV-Modus angezeigt und nehmen den gesamten
+Bildschirm ein. Es gibt auch eine alternative Menüdarstellung für den
+NVL-Modus, die die Menüs unmittelbar nach der aktuellen Seite mit
+NVL-Modus-Text anzeigt.
 
-To access this alternate menu presentation, write::
+Um auf diese alternative Menüdarstellung zuzugreifen, schreibe::
 
     define menu = nvl_menu
 
-The menu will disappear after the choice has been made, so it usually
-makes sense to follow menus with an "nvl clear" or some sort of
-indication as to the choice.
+Das Menü verschwindet, nachdem die Wahl getroffen wurde; daher ist es
+meist sinnvoll, auf Menüs ein ``nvl clear`` oder eine Art Hinweis auf die
+getroffene Wahl folgen zu lassen.
 
-:ref:`Menu arguments <menu-arguments>` can also be used to access
-a NVL-mode menu. This is done by providing a true `nvl` argument
-that is set to True. This is useful when mixing NVL-mode and ADV-mode
-menus in a single game. ::
+:ref:`Menü-Argumente (Menu arguments) <menu-arguments>` können ebenfalls
+verwendet werden, um ein Menü im NVL-Modus aufzurufen. Dazu wird ein
+wahrheitsgemäßes ``nvl``-Argument übergeben, das auf ``True`` gesetzt
+ist. Das ist nützlich, wenn NVL-Modus- und ADV-Modus-Menüs in einem
+einzigen Spiel gemischt werden. ::
 
     menu (nvl=True):
         "I prefer NVL-mode.":
@@ -117,25 +124,28 @@ menus in a single game. ::
             pass
 
 
-Showing and Hiding the NVL-mode Window
---------------------------------------
+Das NVL-Modus-Fenster ein- und ausblenden
+-----------------------------------------
 
-The NVL-mode window can be controlled with the standard ``window show``
-and ``window hide`` statements. To select the default transitions to be
-used for showing and hiding the window, add the following to your game::
+Das NVL-Modus-Fenster lässt sich mit den Standardanweisungen
+``window show`` und ``window hide`` steuern. Um die Standardübergänge
+festzulegen, die zum Ein- und Ausblenden des Fensters verwendet werden,
+füge Folgendes zu deinem Spiel hinzu::
 
     init python:
         config.window_hide_transition = dissolve
         config.window_show_transition = dissolve
 
-The default :var:`config.empty_window` should select appropriate window
-automatically, but setting :var:`config.empty_window` to ``nvl_show_core``
-will force the NVL-mode window to be displayed during a transition.::
+Das Standard- :var:`config.empty_window` sollte das passende Fenster
+automatisch auswählen, aber das Setzen von :var:`config.empty_window` auf
+``nvl_show_core`` erzwingt die Anzeige des NVL-Modus-Fensters während
+eines Übergangs. ::
 
     init python:
         config.empty_window = nvl_show_core
 
-An example of using the window commands to show and hide the window is::
+Ein Beispiel für die Verwendung der Window-Befehle zum Ein- und Ausblenden
+des Fensters::
 
     label meadow:
 
@@ -162,103 +172,105 @@ An example of using the window commands to show and hide the window is::
         m "Ummm... will you..."
         m "Will you be my artist for a visual novel?"
 
-There are also explicit ``nvl show`` and ``nvl hide`` commands that show
-hide the NVL-mode window. These take an optional transition, and can be
-used in games that use a mix of NVL-mode and ADV-mode windows.
+Es gibt außerdem die expliziten Befehle ``nvl show`` und ``nvl hide``,
+die das NVL-Modus-Fenster ein- bzw. ausblenden. Sie nehmen einen
+optionalen Übergang entgegen und können in Spielen verwendet werden, die
+NVL-Modus- und ADV-Modus-Fenster mischen.
 
-Customizing Characters
-----------------------
+Charaktere anpassen
+-------------------
 
-NVL-mode characters can be customized to have several looks, hopefully allowing
-you to pick the one that is most appropriate to the game you are creating.
+Charaktere im NVL-Modus lassen sich auf verschiedene Arten anpassen,
+sodass du hoffentlich das Aussehen wählen kannst, das am besten zu deinem
+Spiel passt.
 
-1. The default look has a character's name to the left, and
-   dialogue indented to the right of the name. The color of the name is
-   controlled by the ''color'' parameter. ::
+1. Das Standard-Aussehen zeigt den Namen des Charakters links und den
+   Dialog rechts davon eingerückt. Die Farbe des Namens wird über den
+   Parameter ``color`` gesteuert. ::
 
     define s = Character('Sylvie', kind=nvl, color="#c8ffc8")
 
-2. A second look has the character's name embedded in with the
-   text. Dialogue spoken by the character is enclosed in quotes. Note
-   that here, the character's name is placed in the ''what_prefix''
-   parameter, along with the open quote. (The close quote is placed in
-   the ''what_suffix'' parameter.) ::
+2. Ein zweites Aussehen bettet den Namen des Charakters in den Text ein.
+   Der gesprochene Dialog wird in Anführungszeichen gesetzt. Beachte, dass
+   der Name des Charakters hier zusammen mit dem öffnenden
+   Anführungszeichen im Parameter ``what_prefix`` steht. (Das schließende
+   Anführungszeichen steht im Parameter ``what_suffix``.) ::
 
     define s = Character(None, kind=nvl, what_prefix="Sylvie: \"",
                          what_suffix="\"")
 
-3. A third look dispenses with the character name entirely, while
-   putting the dialogue in quotes. ::
+3. Ein drittes Aussehen verzichtet vollständig auf den Charakternamen,
+   setzt den Dialog aber in Anführungszeichen. ::
 
     define s = Character(None, kind=nvl, what_prefix="\"", what_suffix="\"")
 
-4. Since the third look might make it hard to distinguish who's
-   speaking, we can tint the dialogue using the ''what_color''
-   parameter. ::
+4. Da es beim dritten Aussehen schwer sein kann zu erkennen, wer spricht,
+   können wir den Dialog über den Parameter ``what_color`` einfärben. ::
 
     define s = Character(None, kind=nvl, what_prefix="\"", what_suffix="\"",
                          what_color="#c8ffc8")
 
-5. Of course, a completely uncustomized NVL-mode character can be
-   used, if you want to take total control of what is shown. (This is
-   often used for the narrator.) ::
+5. Natürlich kann auch ein völlig unangepasster NVL-Modus-Charakter
+   verwendet werden, wenn du die vollständige Kontrolle über die Anzeige
+   übernehmen möchtest. (Das wird oft für den Erzähler genutzt.) ::
 
     define s = Character(None, kind=nvl)
 
 
-Config Variables
+Config-Variablen
 ----------------
 
-The following config variables control nvl-related functionality.
+Die folgenden Config-Variablen steuern NVL-bezogene Funktionen.
 
 .. var:: config.nvl_layer = "screens"
 
-    The layer the nvl screens are shown on.
+    Die Ebene (Layer), auf der die NVL-Screens angezeigt werden.
 
 .. var:: config.nvl_list_length = None
 
-    If not None, the maximum length of the list of NVL dialogue.
-    This can be set (often in conjunction with forcing the dialogue to
-    have a fixed height) in order to emulate an infinite scrolling
-    NVL window.
+    Falls nicht ``None``, die maximale Länge der Liste von NVL-Dialogen.
+    Dies kann gesetzt werden (oft in Verbindung damit, den Dialog auf eine
+    feste Höhe zu zwingen), um ein endlos scrollendes NVL-Fenster zu
+    emulieren.
 
 .. var:: config.nvl_page_ctc = None
 
-    If not None, this is the click-to-continue indicator that is used for NVL mode
-    characters that are at the end of a page. (That is, immediately
-    followed by an nvl clear statement.) This replaces the ctc parameter
-    of :func:`Character`.
+    Falls nicht ``None``, der Click-to-Continue-Indikator, der für
+    NVL-Modus-Charaktere am Ende einer Seite verwendet wird (also direkt
+    gefolgt von einer ``nvl clear``-Anweisung). Dies ersetzt den
+    ``ctc``-Parameter von :func:`Character`.
 
 .. var:: config.nvl_page_ctc_position = "nestled"
 
-    If not None, this is the click-to-continue indicator position that is used for NVL mode
-    characters that are at the end of a page. (That is, immediately
-    followed by an nvl clear statement.) This replaces the ctc_position parameter
-    of :func:`Character`.
+    Falls nicht ``None``, die Position des Click-to-Continue-Indikators,
+    der für NVL-Modus-Charaktere am Ende einer Seite verwendet wird (also
+    direkt gefolgt von einer ``nvl clear``-Anweisung). Dies ersetzt den
+    ``ctc_position``-Parameter von :func:`Character`.
 
 .. var:: config.nvl_paged_rollback = False
 
-    If true, NVL-mode rollback will occur a full page at a time.
+    Falls wahr, erfolgt das Zurückspulen (Rollback) im NVL-Modus jeweils
+    um eine ganze Seite.
 
-Python Functions
-----------------
+Python-Funktionen
+-----------------
 
 .. include:: inc/nvl
 
 
-Paged Rollback
---------------
+Seitenweises Zurückspulen (Paged Rollback)
+------------------------------------------
 
-Paged rollback causes Ren'Py to rollback one NVL-mode page at a time,
-rather than one block of text at a time.  It can be enabled by
-including the following in your script. ::
+Seitenweises Zurückspulen bewirkt, dass Ren'Py im NVL-Modus jeweils um
+eine NVL-Seite statt um einen einzelnen Textblock zurückspult. Es lässt
+sich aktivieren, indem man Folgendes in das Skript aufnimmt::
 
     init python:
         config.nvl_paged_rollback = True
 
 
-Script of The Question (NVL-mode Edition)
------------------------------------------
+Skript von „The Question“ (NVL-Modus-Ausgabe)
+---------------------------------------------
 
-You can view the full script of the NVL-mode edition of ''The Question''
-:doc:`here <thequestion_nvl>`.
+Das vollständige Skript der NVL-Modus-Ausgabe von „The Question“ findest
+du :doc:`hier <thequestion_nvl>`.
