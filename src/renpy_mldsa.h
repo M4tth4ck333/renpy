@@ -1,57 +1,57 @@
 /*
  * Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
  *
- * Permission is hereby granted, free of charge, to any person
- * obtaining a copy of this software and associated documentation files
- * (the "Software"), to deal in the Software without restriction,
- * including without limitation the rights to use, copy, modify, merge,
- * publish, distribute, sublicense, and/or sell copies of the Software,
- * and to permit persons to whom the Software is furnished to do so,
- * subject to the following conditions:
+ * Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+ * dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+ * erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+ * der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+ * Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+ * vorbehaltlich der folgenden Bedingungen:
  *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
+ * Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+ * allen Kopien oder wesentlichen Teilen der Software enthalten sein.
  *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
- * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
- * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+ * ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+ * AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+ * BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+ * FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+ * ODER SONSTIGE HAFTUNG.
  */
 
 /*
- * Builds the vendored mldsa-native library (in mldsa-native/) as part of the
- * translation unit that includes this file, configured for ML-DSA-65. This
- * is included by renpy/mldsa.pyx, and should not be included anywhere else.
+ * Baut die vendorierte Bibliothek mldsa-native (in mldsa-native/) als Teil
+ * der Übersetzungseinheit, die diese Datei einbindet, konfiguriert für
+ * ML-DSA-65. Wird von renpy/mldsa.pyx eingebunden und sollte nirgendwo sonst
+ * inkludiert werden.
  */
 
 #ifndef RENPY_MLDSA_H
 #define RENPY_MLDSA_H
 
-/* The parameter set. Ren'Py only supports ML-DSA-65. */
+/* Parametersatz. Ren'Py unterstützt ausschließlich ML-DSA-65. */
 #define MLD_CONFIG_PARAMETER_SET 65
 
-/* The prefix of the API functions, giving names like renpy_mldsa_verify. */
+/* Präfix der API-Funktionen, z. B. renpy_mldsa_verify. */
 #define MLD_CONFIG_NAMESPACE_PREFIX renpy_mldsa
 
 /*
- * The library includes its configuration file by a bare name, which is only
- * found if its directory is on the include path. Name the file relative to
- * src/ instead, so no extra include path is needed.
+ * Die Bibliothek bindet ihre Konfigurationsdatei über einen bloßen Namen ein,
+ * der nur gefunden wird, wenn ihr Verzeichnis im Include-Pfad liegt. Hier wird
+ * der Pfad relativ zu src/ angegeben, sodass kein zusätzlicher Include-Pfad
+ * nötig ist.
  */
 #define MLD_CONFIG_FILE "mldsa-native/mldsa_native_config.h"
 
 /*
- * Leave out the functions that call a user-supplied randombytes(). The
- * caller passes randomness to the remaining functions.
+ * Lässt die Funktionen aus, die ein vom Aufrufer bereitgestelltes
+ * randombytes() aufrufen. Entropie wird den verbleibenden Funktionen übergeben.
  */
 #define MLD_CONFIG_NO_RANDOMIZED_API
 
 /*
- * Make every symbol in the library static, so nothing can conflict with
- * other code that is linked into the same binary.
+ * Macht jedes Symbol der Bibliothek static, damit es keine Konflikte mit
+ * anderem Code gibt, der in dasselbe Binary gelinkt wird.
  */
 #define MLD_CONFIG_INTERNAL_API_QUALIFIER static
 #define MLD_CONFIG_EXTERNAL_API_QUALIFIER static
@@ -59,9 +59,9 @@
 #include "mldsa-native/mldsa_native.c"
 
 /*
- * mldsa_native.c ends by undefining the library's macros, including the size
- * constants and the names of the API functions. Including the header again
- * defines them again.
+ * Am Ende von mldsa_native.c werden die Makros der Bibliothek (inkl.
+ * Größenkonstanten und API-Funktionsnamen) per #undef entfernt. Ein erneutes
+ * Einbinden des Headers definiert sie wieder.
  */
 #include "mldsa-native/mldsa_native.h"
 
