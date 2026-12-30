@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -19,12 +19,14 @@
 # OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 # WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-
 from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
 from renpy.compat import PY2, basestring, bchr, bord, chr, open, pystr, range, round, str, tobytes, unicode  # *
 
-
 import functools
+import hashlib
+import html
+import json
+from typing import Any, Callable
 
 
 class Curry(object):
@@ -105,6 +107,26 @@ class Partial(functools.partial):
 
         return _hash
 
+    def seed_digest(self, algorithm: str = "sha256") -> str:
+        """Deterministischer Seed-Digest fuer SQLite-Snapshots, CFFI-Handles und Caches."""
+        spec = {
+            "func": getattr(self.func, "__qualname__", repr(self.func)),
+            "args": [repr(a) for a in self.args],
+            "keywords": {k: repr(v) for k, v in sorted(self.keywords.items())},
+        }
+        payload = json.dumps(spec, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        return hashlib.new(algorithm, payload).hexdigest()
+
+    def _repr_html_(self) -> str:
+        digest = html.escape(self.seed_digest()[:16])
+        func_name = html.escape(getattr(self.func, "__qualname__", repr(self.func)))
+        return (
+            f"<div style='font-family:monospace;border:1px solid #666;padding:6px;border-radius:4px;'>"
+            f"<b>PartialSeed</b> <code>{func_name}</code> | digest=<code>{digest}</code> "
+            f"| args={len(self.args)} | kwargs={len(self.keywords)}"
+            f"</div>"
+        )
+
 
 def curry(fn):
     """
@@ -129,3 +151,17 @@ def partial(function, *args, **kwargs):
     """
 
     return Partial(function, *args, **kwargs)
+
+
+def seed_slot_factory(
+    cls: Callable[..., Any],
+    *,
+    linenumber: int = 0,
+    col_offset: int = 0,
+    defaults: dict[str, Any] | None = None,
+) -> Partial:
+    """Erzeugt einen seedbaren Konstruktor fuer Slot-/CObject-Instanzen."""
+    bound_kwargs: dict[str, Any] = {"linenumber": linenumber, "col_offset": col_offset}
+    if defaults:
+        bound_kwargs.update(defaults)
+    return Partial(cls, **bound_kwargs)
