@@ -1,36 +1,38 @@
-Custom Mouse Cursors
-====================
+Benutzerdefinierte Mauszeiger (Custom Mouse Cursors)
+===================================================
 
-Ren'Py has two systems for creating custom mouse cursors. The first takes
-advantage of the hardware mouse cursor, while the second uses Ren'Py to
-draw a displayable as the mouse cursor.
+Ren'Py bietet zwei Systeme zur Erstellung benutzerdefinierter Mauszeiger.
+Das erste nutzt den Hardware-Mauszeiger, während das zweite Ren'Py ein
+Displayable als Mauszeiger zeichnen lässt.
 
-The hardware mouse cursor has the advantages:
+Der Hardware-Mauszeiger hat folgende Vorteile:
 
-* It is very fast.
-* It is very low overhead, leaving Ren'Py time to do other things.
+- Er ist sehr schnell.
+- Er verursacht nur einen sehr geringen Overhead, sodass Ren'Py Zeit für
+  andere Aufgaben bleibt.
 
-And the limitation:
+Und folgende Einschränkungen:
 
-* Cursors are limited to small sizes. 32x32 is guaranteed, while 64x64
-  seems to work widely.
-* Cursors are limited to sequences of image files.
+- Zeiger sind auf kleine Größen beschränkt. ``32×32`` ist garantiert,
+  während ``64×64`` verbreitet zu funktionieren scheint.
+- Zeiger sind auf Sequenzen von Bilddateien beschränkt.
 
-Using Ren'Py to draw a displayable as a cursor inverts these restrictions.
-While the cursors can be anything Ren'Py can draw, Ren'Py needs to do
-the drawing. When triple buffering is enabled on a computer, a lag can
-be present that isn't for the hardware cursor.
+Ein Displayable durch Ren'Py als Zeiger zeichnen zu lassen, kehrt diese
+Einschränkungen um. Während die Zeiger alles sein können, was Ren'Py
+zeichnen kann, muss Ren'Py das Zeichnen übernehmen. Wenn auf einem Computer
+Triple Buffering aktiviert ist, kann eine Verzögerung (Lag) auftreten, die
+beim Hardware-Zeiger nicht vorhanden ist.
 
 
-Hardware Mouse Cursor
----------------------
+Hardware-Mauszeiger (Hardware Mouse Cursor)
+-------------------------------------------
 
-The hardware cursor is controlled by the :var:`config.mouse` variable. This
-variable consists of a dictionary, that maps mouse names to a list of frames.
-Each frame is a 3-component tuple that contains an image file, and then
-X and Y offsets within that image.
+Der Hardware-Zeiger wird über die Variable :var:`config.mouse` gesteuert.
+Diese Variable besteht aus einem Dictionary, das Mausnamen einer Liste von
+Frames zuordnet. Jeder Frame ist ein 3-Tupel aus einer Bilddatei sowie den
+X- und Y-Offsets innerhalb dieses Bildes.
 
-For example::
+Zum Beispiel::
 
     define config.mouse = { }
     define config.mouse['default'] = [ ( "gui/arrow.png", 0, 0) ]
@@ -45,71 +47,76 @@ For example::
         ( "gui/spin7.png", 7, 7 ),
     ]
 
-When an animation consists of multiple frames, the frames are played back
-at 20fps. Ren'Py will only change the cursor when the image or offsets
-change.
+Besteht eine Animation aus mehreren Frames, werden die Frames mit 20 fps
+abgespielt. Ren'Py wechselt den Zeiger nur dann, wenn sich das Bild oder die
+Offsets ändern.
 
-The following table lists the various states that the cursor can be in 
-and the corresponding usage:
+Die folgende Tabelle listet die verschiedenen Zustände auf, in denen sich
+der Zeiger befinden kann, sowie deren jeweilige Verwendung:
 
 .. list-table::
  :header-rows: 1
 
- * - State
-   - Usage
+- - Zustand (State)
+  - Verwendung (Usage)
 
- * - ``default``
-   - Used at all times unless another state is specified. It should always be present, as it is used when a more specific key is absent
+- - ``default``
+  - Wird jederzeit verwendet, sofern kein anderer Zustand angegeben ist.
+    Sollte immer vorhanden sein, da er genutzt wird, wenn ein spezifischerer
+    Schlüssel fehlt.
 
- * - ``say``
-   - Used when the player is on the "Say" screen.
+- - ``say``
+  - Wird verwendet, wenn sich der Spieler auf dem „Say“-Screen befindet.
 
- * - ``with``
-   - Used during transitions.
+- - ``with``
+  - Wird während Übergängen (Transitions) verwendet.
 
- * - ``menu``
-   - Used when the player is in a menu (for example, choice).
+- - ``menu``
+  - Wird verwendet, wenn sich der Spieler in einem Menü befindet (zum
+    Beispiel bei einer Auswahl).
 
- * - ``prompt``
-   - Used when the player is prompted for input.
+- - ``prompt``
+  - Wird verwendet, wenn der Spieler zur Eingabe aufgefordert wird.
 
- * - ``imagemap``
-   - Used on an imagemap.
+- - ``imagemap``
+  - Wird auf einer Imagemap verwendet.
 
- * - ``button``
-   - Used when the player is hovering over a button/imagebutton.
+- - ``button``
+  - Wird verwendet, wenn der Spieler über einem Button oder Imagebutton
+    schwebt.
 
- * - ``pause``
-   - Used during pause, renpy.pause()
+- - ``pause``
+  - Wird während einer Pause verwendet, ``renpy.pause()``.
 
- * - ``mainmenu``
-   - Used in the main menu.
+- - ``mainmenu``
+  - Wird im Hauptmenü verwendet.
 
- * - ``gamemenu``
-   - Used in the game menu.
+- - ``gamemenu``
+  - Wird im Spielmenü verwendet.
 
-Every key can have an optional ``pressed_`` prefix, which indicates the
-cursor to use when the mouse is pressed. For instance, ``pressed_button``
-is used when the user clicks on a button. To define a default pressed 
-cursor style, use ``pressed_default`` key. It is used when no other 
-pressed cursor is defined.
+Jeder Schlüssel kann ein optionales Präfix ``pressed_`` tragen, das den
+Zeiger angibt, der bei gedrückter Maustaste verwendet wird. Beispielsweise
+wird ``pressed_button`` verwendet, wenn der Nutzer auf eine Schaltfläche
+klickt. Um einen Standard-Zeigerstil für den gedrückten Zustand zu
+definieren, nutze den Schlüssel ``pressed_default``. Er wird verwendet, wenn
+kein anderer gedrückter Zeiger definiert ist.
 
-For example::
+Zum Beispiel::
 
     define config.mouse = { }
     define config.mouse['default'] = [ ( "gui/arrow.png", 0, 0) ]
     define config.mouse['pressed_default'] = [ ( "gui/arrow_pressed.png", 0, 0) ]
     define config.mouse['button'] = [ ( "gui/arrow_button.png", 0, 0) ]
     define config.mouse['pressed_button'] = [ ( "gui/arrow_button_pressed.png", 0, 0) ]
-    define config.mouse['menu'] = [ ( "gui/arrow_menu.png", 0, 0) ] # This cursor will be used when the player is in a menu
-    # Since there is no "pressed_menu" cursor, "pressed_default" cursor will be used instead
+    define config.mouse['menu'] = [ ( "gui/arrow_menu.png", 0, 0) ] # Dieser Zeiger wird verwendet, wenn sich der Spieler in einem Menü befindet
+    # Da kein „pressed_menu“-Zeiger existiert, wird stattdessen „pressed_default“ verwendet
 
 
-Displayable Mouse Cursor
-------------------------
+Displayable-Mauszeiger (Displayable Mouse Cursor)
+-------------------------------------------------
 
-A displayable cursor uses the :var:`config.mouse_displayable` variable,
-and the MouseDisplayable displayable. As an example::
+Ein Displayable-Zeiger nutzt die Variable :var:`config.mouse_displayable`
+und das Displayable ``MouseDisplayable``. Als Beispiel::
 
 
     image mouse spin:
@@ -117,7 +124,7 @@ and the MouseDisplayable displayable. As an example::
         rotate 0.0
         linear 1.0 rotate 360.0
 
-        # Pause so image prediction can happen.
+        # Pause, damit Image Prediction stattfinden kann.
         pause 1.0
 
         repeat
@@ -128,17 +135,18 @@ and the MouseDisplayable displayable. As an example::
 .. include:: inc/mouse_displayable
 
 
-Using Mouse Cursors
--------------------
+Mauszeiger verwenden
+--------------------
 
-The usual way to use a mouse cursor is to provide the ``mouse`` property,
-giving the name of the cursor, to something that can be focused in a
-screen. (A button or bar.) For example::
+Die übliche Art, einen Mauszeiger zu verwenden, besteht darin, die
+Eigenschaft ``mouse`` mit dem Namen des Zeigers einem Element in einem
+Screen zu geben, das fokussiert werden kann (etwa einem Button oder einer
+Bar). Zum Beispiel::
 
     screen test():
         textbutton "Mouse Test" action NullAction() mouse "spin"
 
-It's also possible to use :var:`default_mouse` to set the mouse cursor
-globally::
+Es ist außerdem möglich, :var:`default_mouse` zu verwenden, um den
+Mauszeiger global festzulegen::
 
     $ default_mouse = "spin"
