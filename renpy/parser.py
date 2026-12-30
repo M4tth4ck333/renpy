@@ -1,26 +1,24 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
-# This module contains the parser for the Ren'Py script language. It's
-# called when parsing is necessary, and creates an AST from the script.
+# Dieses Modul enthält den Parser für die Ren'Py-Skriptsprache. Es wird beim
+# Parsen aufgerufen und erzeugt aus dem Skript einen AST.
 
 import collections
 import time
@@ -38,32 +36,30 @@ from renpy.lexer import (
 )
 from renpy.parameter import EMPTY_ARGUMENTS, Parameter
 
-# Kept imported for older games.
+# Für ältere Spiele weiterhin importiert.
 if True:
     from renpy.lexer import SubParse, elide_filename, munge_filename, unelide_filename  # noqa: F401
 
-# A list of parse error messages.
+# Liste von Parse-Fehlermeldungen.
 parse_errors: list[str] = []
 
-# A list of deferred parser error. These are potential parse errors that
-# can be released or not when parse errors are reported.
+# Liste verzögerter Parser-Fehler, die bei der Fehlerausgabe freigegeben werden können.
 deferred_parse_errors: collections.defaultdict[str, list[str]] = collections.defaultdict(list)
 
 type ExpressionsList = list[tuple[PyExpr, ExpressionContext]]
 parsed_expressions: ExpressionsList = []
 """
-A list of tuples containing a PyExpr object and the context in which it appears.
-The context is one of "eval", "exec", "hide", or "unknown".
+Liste von Tupeln aus einem `PyExpr`-Objekt und dessen Kontext
+("eval", "exec", "hide" oder "unknown").
 """
 
 ################################################################################
-# Parsing of structures that are less than a full statement.
+# Parsen von Strukturen unterhalb einer vollständigen Anweisung.
 
 
 def parse_image_name(l, string=False, nodash=False):
     """
-    This parses an image name, and returns it as a tuple. It requires
-    that the image name be present.
+    Parst einen Bildnamen und gibt ihn als Tupel zurück. Der Name muss vorhanden sein.
     """
 
     points = [l.checkpoint()]
@@ -95,16 +91,15 @@ def parse_image_name(l, string=False, nodash=False):
             if i and i[0] == "-":
                 l.revert(p)
                 l.skip_whitespace()
-                l.error("image name components may not begin with a '-'.")
+                l.error("Bildnamen-Komponenten dürfen nicht mit '-' beginnen.")
 
     return tuple(rv)
 
 
 def parse_simple_expression_list(l, image=False):
     """
-    This parses a comma-separated list of simple_expressions, and
-    returns a list of strings. It requires at least one
-    simple_expression be present.
+    Parst eine kommagetrennte Liste von `simple_expression`-Werten als Liste von Strings.
+    Mindestens ein Ausdruck ist erforderlich.
     """
 
     rv = [l.require(l.simple_expression, image=image)]
@@ -125,7 +120,7 @@ def parse_simple_expression_list(l, image=False):
 
 def parse_image_specifier(l):
     """
-    This parses an image specifier.
+    Parst eine Bildspezifikation (Image Specifier).
     """
 
     tag = None
@@ -144,7 +139,7 @@ def parse_image_specifier(l):
     while True:
         if l.keyword("onlayer"):
             if layer:
-                l.error("multiple onlayer clauses are prohibited.")
+                l.error("mehrere onlayer-Klauseln sind nicht zulässig.")
             else:
                 layer = l.require(l.image_name_component)
 
@@ -152,7 +147,7 @@ def parse_image_specifier(l):
 
         if l.keyword("at"):
             if at_list:
-                l.error("multiple at clauses are prohibited.")
+                l.error("mehrere at-Klauseln sind nicht zulässig.")
             else:
                 at_list = parse_simple_expression_list(l, image=True)
 
@@ -160,7 +155,7 @@ def parse_image_specifier(l):
 
         if l.keyword("as"):
             if tag:
-                l.error("multiple as clauses are prohibited.")
+                l.error("mehrere as-Klauseln sind nicht zulässig.")
             else:
                 tag = l.require(l.name)
 
@@ -168,7 +163,7 @@ def parse_image_specifier(l):
 
         if l.keyword("zorder"):
             if zorder is not None:
-                l.error("multiple zorder clauses are prohibited.")
+                l.error("mehrere zorder-Klauseln sind nicht zulässig.")
             else:
                 zorder = l.require(l.simple_expression, image=True)
 
@@ -176,7 +171,7 @@ def parse_image_specifier(l):
 
         if l.keyword("behind"):
             if behind:
-                l.error("multiple behind clauses are prohibited.")
+                l.error("mehrere behind-Klauseln sind nicht zulässig.")
 
             while True:
                 bhtag = l.require(l.name)
@@ -193,10 +188,8 @@ def parse_image_specifier(l):
 
 def parse_with(l, node):
     """
-    Tries to parse the with clause associated with this statement. If
-    one exists, then the node is wrapped in a list with the
-    appropriate pair of With nodes. Otherwise, just returns the
-    statement by itself.
+    Versucht, eine zugehörige `with`-Klausel zu parsen und den Knoten ggf. in ein
+    Paar aus `With`-Knoten einzubetten.
     """
 
     loc = l.get_location()
@@ -220,7 +213,7 @@ def parse_menu(stmtl, loc, arguments):
     with_ = None
     set = None
 
-    # Tuples of (label, condition, block)
+    # Tupel aus (label, condition, block)
     items = []
     item_arguments = []
 
@@ -228,18 +221,18 @@ def parse_menu(stmtl, loc, arguments):
         if l.keyword("with"):
             with_ = l.require(l.simple_expression)
             l.expect_eol()
-            l.expect_noblock("with clause")
+            l.expect_noblock("with-Klausel")
 
             continue
 
         if l.keyword("set"):
             set = l.require(l.simple_expression)
             l.expect_eol()
-            l.expect_noblock("set menuitem")
+            l.expect_noblock("set-Menüpunkt")
 
             continue
 
-        # Try to parse a say menuitem.
+        # Versuch, einen Say-Menüpunkt zu parsen.
         state = l.checkpoint()
 
         who = l.simple_expression()
@@ -255,10 +248,10 @@ def parse_menu(stmtl, loc, arguments):
 
         if who is not None and what is not None:
             if has_caption:
-                l.error("Say menuitems and captions may not exist in the same menu.")
+                l.error("Say-Menüpunkte und Captions dürfen nicht im selben Menü stehen.")
 
             if say_ast:
-                l.error("Only one say menuitem may exist per menu.")
+                l.error("Pro Menü ist nur ein Say-Menüpunkt zulässig.")
 
             say_ast = finish_say(l, l.get_location(), who, what, attributes, temporary_attributes, interact=False)
 
@@ -266,10 +259,10 @@ def parse_menu(stmtl, loc, arguments):
                 if len(say_ast) == 1:
                     say_ast = say_ast[0]
                 else:
-                    l.error("Monologue mode cannot be used in a menu.")
+                    l.error("Der Monolog-Modus kann in einem Menü nicht verwendet werden.")
 
             l.expect_eol()
-            l.expect_noblock("say menuitem")
+            l.expect_noblock("Say-Menüpunkt")
             continue
 
         l.revert(state)
@@ -277,19 +270,19 @@ def parse_menu(stmtl, loc, arguments):
         label = l.string()
 
         if label is None:
-            l.error("expected menuitem")
+            l.error("Menüpunkt erwartet")
 
-        # A string on a line by itself is a caption.
+        # Eine einzelne Zeichenkette in der Zeile ist eine Caption.
         if l.eol():
             if l.subblock:
                 l.error(
-                    "Line is followed by a block, despite not being a menu choice. Did you forget a colon at the end of the line?"
+                    "Auf die Zeile folgt ein Block, obwohl es keine Menüauswahl ist. Doppelpunkt am Zeilenende vergessen?"
                 )
 
             if label and say_ast:
-                l.error("Captions and say menuitems may not exist in the same menu.")
+                l.error("Captions und Say-Menüpunkte dürfen nicht im selben Menü stehen.")
 
-            # Only set this if the caption is not "".
+            # Nur setzen, wenn die Caption nicht leer ist.
             if label:
                 has_caption = True
 
@@ -298,7 +291,7 @@ def parse_menu(stmtl, loc, arguments):
 
             continue
 
-        # Otherwise, we have a choice.
+        # Andernfalls liegt eine Auswahloption vor.
         has_choice = True
 
         condition = "True"
@@ -310,14 +303,14 @@ def parse_menu(stmtl, loc, arguments):
 
         l.require(":")
         l.expect_eol()
-        l.expect_block("choice menuitem")
+        l.expect_block("Auswahl-Menüpunkt")
 
         block = parse_block(l.subblock_lexer())
 
         items.append((label, condition, block))
 
     if not has_choice:
-        stmtl.error("Menu does not contain any choices.")
+        stmtl.error("Das Menü enthält keine Auswahlmöglichkeiten.")
 
     rv = []
     if say_ast:
@@ -336,59 +329,31 @@ def parse_menu(stmtl, loc, arguments):
 
 def parse_parameters(l):
     """
-    Parse a list of parameters according to PEP 570 semantic, if one is present.
+    Parst eine Parameterliste nach PEP-570-Semantik, falls vorhanden.
     """
 
-    if not l.match(r"\("):
-        return None
-
-    # Result list of parameters, by (name, default value) pairs
-    parameters = collections.OrderedDict()
-
-    # Encountered a slash
-    got_slash = False
-
-    # Encountered a star or a *args
-    now_kwonly = False
-
-    kind = Parameter.POSITIONAL_OR_KEYWORD
-
-    # Got a lone * and no parameter after it
-    missing_kwonly = False
-
-    # Encountered a defaulted parameter
-    now_default = False
-
-    def name_parsed(name):
-        if name in parameters:
-            l.error(f"duplicate parameter name {name!r}")
-
-    while not l.match(r"\)"):
+    if not l.match(r"\("): return None      parameters = collections.OrderedDict() got_slash = False now_kwonly = False kind = Parameter.POSITIONAL_OR_KEYWORD missing_kwonly = False now_default = False      def name_parsed(name): if name in parameters: l.error(f"doppelter Parametername {name!r}")      while not l.match(r"\)"):
         if l.match(r"\*\*"):
             extrakw = l.require(l.name)
             name_parsed(extrakw)
             parameters[extrakw] = Parameter(extrakw, Parameter.VAR_KEYWORD)
 
             if l.match(r"="):
-                l.error(f"a var-keyword parameter (**{extrakw}) cannot have a default value")
+                l.error(f"ein var-keyword-Parameter (**{extrakw}) darf keinen Standardwert haben")
 
-            # Allow trailing comma
             l.match(r",")
 
-            # extrakw is always last parameter
             if not l.match(r"\)"):
-                l.error(f"no parameter can follow a var-keyword parameter (**{extrakw})")
+                l.error(f"nach einem var-keyword-Parameter (**{extrakw}) darf kein weiterer Parameter folgen")
 
             break
 
         elif l.match(r"\*"):
             if now_kwonly:
-                l.error("* may appear only once")
+                l.error("* darf nur einmal vorkommen")
 
             now_kwonly = True
             kind = Parameter.KEYWORD_ONLY
-
-            # we can have a defaulted pos-or-kw and then a required kw-only
             now_default = False
 
             extrapos = l.name()
@@ -398,25 +363,24 @@ def parse_parameters(l):
                 parameters[extrapos] = Parameter(extrapos, Parameter.VAR_POSITIONAL)
 
                 if l.match(r"="):
-                    l.error(f"a var-positional parameter (*{extrapos}) cannot have a default value")
+                    l.error(f"ein var-positional-Parameter (*{extrapos}) darf keinen Standardwert haben")
 
             else:
                 missing_kwonly = True
 
         elif l.match(r"/\*"):
-            l.error("expected comma between / and *")
+            l.error("Komma zwischen / und * erwartet")
 
         elif l.match("/"):
             if now_kwonly:
-                l.error("/ must be ahead of *")
+                l.error("/ muss vor * stehen")
 
             elif got_slash:
-                l.error("/ may appear only once")
+                l.error("/ darf nur einmal vorkommen")
 
             elif not parameters:
-                l.error("at least one parameter must precede /")
+                l.error("vor / muss mindestens ein Parameter stehen")
 
-            # All previous parameters are actually positional-only
             parameters = collections.OrderedDict((k, p.replace(kind=p.POSITIONAL_ONLY)) for k, p in parameters.items())
 
             got_slash = True
@@ -434,10 +398,10 @@ def parse_parameters(l):
                 now_default = True
 
                 if not default:
-                    l.error(f"empty default value for parameter {name!r}")
+                    l.error(f"leerer Standardwert für Parameter {name!r}")
 
             elif now_default and not now_kwonly:
-                l.error(f"non-default parameter {name!r} follows a default parameter")
+                l.error(f"Pflichtparameter {name!r} nach Parameter mit Standardwert")
 
             name_parsed(name)
             parameters[name] = Parameter(name, kind=kind, default=default)
@@ -448,20 +412,17 @@ def parse_parameters(l):
         l.require(r",")
 
     if missing_kwonly:
-        l.error("a bare * must be followed by a parameter")
+        l.error("auf ein alleinstehendes * muss ein Parameter folgen")
 
     return renpy.parameter.Signature(parameters.values())
 
 
 def parse_arguments(l):
     """
-    Parse a list of arguments according to PEP 448 semantics, if one is present.
+    Parst eine Argumentliste nach PEP-448-Semantik, falls vorhanden.
     """
 
-    if not l.match(r"\("):
-        return None
-
-    if l.match(r"\)"):
+    if not l.match(r"\("): return None      if l.match(r"\)"):
         return EMPTY_ARGUMENTS
 
     arguments = []
@@ -495,15 +456,14 @@ def parse_arguments(l):
 
             if name and l.match(r"=") and not l.match("="):
                 if name in names:
-                    l.error(f"keyword argument repeated: '{name}'")
+                    l.error(f"Keyword-Argument doppelt angegeben: '{name}'")
                 else:
                     names.add(name)
                 keyword_parsed = True
 
             elif keyword_parsed:
-                l.error("positional argument follows keyword argument")
+                l.error("Positionsargument nach Keyword-Argument")
 
-            # If we have not '=' after name, the name itself may be expression.
             else:
                 l.revert(state)
                 name = None
@@ -521,12 +481,12 @@ def parse_arguments(l):
 
 
 ##############################################################################
-# The parse trie.
+# Parse-Trie.
 
 
 class ParseTrie:
     """
-    This is a trie of words, that's used to pick a parser function.
+    Wort-Trie zur Auswahl der passenden Parser-Funktion.
     """
 
     def __init__(self):
@@ -558,14 +518,13 @@ class ParseTrie:
         return self.words[word].parse(l)
 
 
-# The root of the parse trie.
+# Wurzel des Parse-Tries.
 statements = ParseTrie()
 
 
 def statement(keywords):
     """
-    A function decorator used to declare a statement. Keywords is a string
-    giving the keywords that precede the statement.
+    Dekorator zum Registrieren einer Anweisung anhand ihrer Schlüsselwörter.
     """
 
     keywords = keywords.split()
@@ -578,7 +537,7 @@ def statement(keywords):
 
 
 ##############################################################################
-# Statement functions.
+# Anweisungs-Parser.
 
 
 @statement("if")
@@ -588,7 +547,7 @@ def if_statement(l, loc):
     condition = l.require(l.python_expression)
     l.require(":")
     l.expect_eol()
-    l.expect_block("if statement")
+    l.expect_block("if-Anweisung")
 
     block = parse_block(l.subblock_lexer())
 
@@ -600,7 +559,7 @@ def if_statement(l, loc):
         condition = l.require(l.python_expression)
         l.require(":")
         l.expect_eol()
-        l.expect_block("elif clause")
+        l.expect_block("elif-Klausel")
 
         block = parse_block(l.subblock_lexer())
 
@@ -611,7 +570,7 @@ def if_statement(l, loc):
     if l.keyword("else"):
         l.require(":")
         l.expect_eol()
-        l.expect_block("else clause")
+        l.expect_block("else-Klausel")
 
         block = parse_block(l.subblock_lexer())
 
@@ -629,7 +588,7 @@ def IF_statement(l, loc):
     condition = l.require(l.python_expression)
     l.require(":")
     l.expect_eol()
-    l.expect_block("IF statement")
+    l.expect_block("IF-Anweisung")
 
     if renpy.python.py_eval(condition):
         rv = parse_block(l.subblock_lexer())
@@ -640,7 +599,7 @@ def IF_statement(l, loc):
         condition = l.require(l.python_expression)
         l.require(":")
         l.expect_eol()
-        l.expect_block("ELIF clause")
+        l.expect_block("ELIF-Klausel")
 
         if (rv is None) and renpy.python.py_eval(condition):
             rv = parse_block(l.subblock_lexer())
@@ -650,7 +609,7 @@ def IF_statement(l, loc):
     if l.keyword("ELSE"):
         l.require(":")
         l.expect_eol()
-        l.expect_block("ELSE clause")
+        l.expect_block("ELSE-Klausel")
 
         if rv is None:
             rv = parse_block(l.subblock_lexer())
@@ -668,7 +627,7 @@ def while_statement(l, loc):
     condition = l.require(l.python_expression)
     l.require(":")
     l.expect_eol()
-    l.expect_block("while statement")
+    l.expect_block("while-Anweisung")
     block = parse_block(l.subblock_lexer())
     l.advance()
 
@@ -677,7 +636,7 @@ def while_statement(l, loc):
 
 @statement("pass")
 def pass_statement(l, loc):
-    l.expect_noblock("pass statement")
+    l.expect_noblock("pass-Anweisung")
     l.expect_eol()
     l.advance()
 
@@ -686,7 +645,7 @@ def pass_statement(l, loc):
 
 @statement("menu")
 def menu_statement(l, loc):
-    l.expect_block("menu statement")
+    l.expect_block("menu-Anweisung")
     label = l.label_name()
     l.set_global_label(label)
 
@@ -715,7 +674,7 @@ def menu_statement(l, loc):
 
 @statement("return")
 def return_statement(l, loc):
-    l.expect_noblock("return statement")
+    l.expect_noblock("return-Anweisung")
 
     rest = l.rest()
     if not rest:
@@ -729,7 +688,7 @@ def return_statement(l, loc):
 
 @statement("jump")
 def jump_statement(l, loc):
-    l.expect_noblock("jump statement")
+    l.expect_noblock("jump-Anweisung")
 
     if l.keyword("expression"):
         expression = True
@@ -746,7 +705,7 @@ def jump_statement(l, loc):
 
 @statement("call")
 def call_statement(l, loc):
-    l.expect_noblock("call statement")
+    l.expect_noblock("call-Anweisung")
 
     if l.keyword("expression"):
         expression = True
@@ -756,8 +715,7 @@ def call_statement(l, loc):
         expression = False
         target = l.require(l.label_name)
 
-    # Optional pass, to let someone write:
-    # call expression foo pass (bar, baz)
+    # Optionales pass, z. B.: call expression foo pass (bar, baz)
     l.keyword("pass")
 
     arguments = parse_arguments(l)
@@ -789,7 +747,6 @@ def scene_statement(l, loc):
         l.expect_eol()
 
     if layer or l.eol():
-        # No displayable.
         l.advance()
         return ast.Scene(loc, None, layer)
 
@@ -798,10 +755,10 @@ def scene_statement(l, loc):
     rv = parse_with(l, stmt)
 
     if l.match(":"):
-        l.expect_block("scene statement")
+        l.expect_block("scene-Anweisung")
         stmt.atl = renpy.atl.parse_atl(l.subblock_lexer())
     else:
-        l.expect_noblock("scene statement")
+        l.expect_noblock("scene-Anweisung")
 
     l.expect_eol()
     l.advance()
@@ -816,10 +773,10 @@ def show_statement(l, loc):
     rv = parse_with(l, stmt)
 
     if l.match(":"):
-        l.expect_block("show statement")
+        l.expect_block("show-Anweisung")
         stmt.atl = renpy.atl.parse_atl(l.subblock_lexer())
     else:
-        l.expect_noblock("show statement")
+        l.expect_noblock("show-Anweisung")
 
     l.expect_eol()
     l.advance()
@@ -837,11 +794,11 @@ def show_layer_statement(l, loc):
         at_list = []
 
     if l.match(":"):
-        l.expect_block("show layer statement")
+        l.expect_block("show layer-Anweisung")
         atl = renpy.atl.parse_atl(l.subblock_lexer())
     else:
         atl = None
-        l.expect_noblock("show layer statement")
+        l.expect_noblock("show layer-Anweisung")
 
     l.expect_eol()
     l.advance()
@@ -861,11 +818,11 @@ def camera_statement(l, loc):
         at_list = []
 
     if l.match(":"):
-        l.expect_block("camera statement")
+        l.expect_block("camera-Anweisung")
         atl = renpy.atl.parse_atl(l.subblock_lexer())
     else:
         atl = None
-        l.expect_noblock("camera statement")
+        l.expect_noblock("camera-Anweisung")
 
     l.expect_eol()
     l.advance()
@@ -881,7 +838,7 @@ def hide_statement(l, loc):
     rv = parse_with(l, ast.Hide(loc, imspec))
 
     l.expect_eol()
-    l.expect_noblock("hide statement")
+    l.expect_noblock("hide-Anweisung")
     l.advance()
 
     return rv
@@ -891,10 +848,10 @@ def hide_statement(l, loc):
 def with_statement(l, loc):
     expr = l.require(l.simple_expression)
     l.expect_eol()
-    l.expect_noblock("with statement")
+    l.expect_noblock("with-Anweisung")
     l.advance()
 
-    # Special case to reduce memory.
+    # Sonderfall zur Speicherersparnis.
     if expr == "None":
         expr = None
 
@@ -907,7 +864,7 @@ def image_statement(l, loc):
 
     if l.match(":"):
         l.expect_eol()
-        l.expect_block("image statement")
+        l.expect_block("image-Anweisung")
         expr = None
         atl = renpy.atl.parse_atl(l.subblock_lexer())
     else:
@@ -916,10 +873,10 @@ def image_statement(l, loc):
         expr = l.rest()
 
         if not expr:
-            l.error("expected expression")
+            l.error("Ausdruck erwartet")
 
         atl = None
-        l.expect_noblock("image statement")
+        l.expect_noblock("image-Anweisung")
 
     rv = ast.Image(loc, name, expr, atl)
 
@@ -965,9 +922,9 @@ def define_statement(l, loc):
     expr = l.rest()
 
     if not expr:
-        l.error("expected expression")
+        l.error("Ausdruck erwartet")
 
-    l.expect_noblock("define statement")
+    l.expect_noblock("define-Anweisung")
 
     rv = ast.Define(loc, store, name, index, operator, expr)
 
@@ -1000,9 +957,9 @@ def default_statement(l, loc):
     expr = l.rest()
 
     if not expr:
-        l.error("expected expression")
+        l.error("Ausdruck erwartet")
 
-    l.expect_noblock("default statement")
+    l.expect_noblock("default-Anweisung")
 
     rv = ast.Default(loc, store, name, expr)
 
@@ -1040,18 +997,20 @@ def transform_statement(l, loc):
                 found_pos_only = True
                 l.deferred_error(
                     "atl_pos_only",
-                    f"the transform statement does not take positional-only parameters ({p} is not allowed)",
+                    f"die transform-Anweisung unterstützt keine reinen Positionsargumente ({p} ist nicht zulässig)",
                 )
             elif p.kind == p.VAR_POSITIONAL:
-                l.error(f"the transform statement does not take *args ({p} is not allowed)")
+                l.error(f"die transform-Anweisung unterstützt kein *args ({p} ist nicht zulässig)")
             elif p.kind == p.VAR_KEYWORD:
-                l.error(f"the transform statement does not take **kwargs ({p} is not allowed)")
+                l.error(f"die transform-Anweisung unterstützt kein **kwargs ({p} ist nicht zulässig)")
             elif (p.kind == p.KEYWORD_ONLY) and (p.default is p.empty):
-                l.error(f"the transform statement does not take required keyword-only parameters ({p} is not allowed)")
+                l.error(
+                    f"die transform-Anweisung unterstützt keine verpflichtenden Keyword-only-Parameter ({p} ist nicht zulässig)"
+                )
 
     l.require(":")
     l.expect_eol()
-    l.expect_block("transform statement")
+    l.expect_block("transform-Anweisung")
 
     atl = renpy.atl.parse_atl(l.subblock_lexer())
 
@@ -1070,9 +1029,9 @@ def one_line_python(l, loc):
     python_code = l.rest()
 
     if not python_code:
-        l.error("expected python code")
+        l.error("Python-Code erwartet")
 
-    l.expect_noblock("one-line python statement")
+    l.expect_noblock("einzeilige Python-Anweisung")
     l.advance()
 
     return ast.Python(loc, python_code, store="store")
@@ -1096,7 +1055,7 @@ def python_statement(l, loc):
     l.require(":")
     l.expect_eol()
 
-    l.expect_block("python block")
+    l.expect_block("Python-Block")
 
     python_code = l.python_block()
 
@@ -1122,8 +1081,6 @@ def label_statement(l, loc, init=False):
     l.require(":")
     l.expect_eol()
 
-    # Optional block here. It's empty if no block is associated with
-    # this statement.
     block = parse_block(l.subblock_lexer(init))
 
     l.advance()
@@ -1136,7 +1093,7 @@ def init_offset_statement(l, loc):
     offset = l.require(l.integer)
 
     l.expect_eol()
-    l.expect_noblock("init offset statement")
+    l.expect_noblock("init-offset-Anweisung")
     l.advance()
 
     l.init_offset = int(offset)
@@ -1159,7 +1116,7 @@ def init_statement(l, loc):
 
     if l.match(":"):
         l.expect_eol()
-        l.expect_block("init statement")
+        l.expect_block("init-Anweisung")
 
         block = parse_block(l.subblock_lexer(True))
 
@@ -1179,7 +1136,7 @@ def init_statement(l, loc):
 
             if not isinstance(stmt, ast.Node):
                 l.revert(checkpoint)
-                l.error("init expects a block or statement")
+                l.error("init erwartet einen Block oder eine Anweisung")
 
             block = [stmt]
 
@@ -1199,7 +1156,7 @@ def rpy_statement(l, loc):
     elif l.keyword("none"):
         l.monologue_delimiter = ""
     else:
-        l.error("rpy monologue expects either none, single or double.")
+        l.error("rpy monologue erwartet none, single oder double.")
 
     l.expect_eol()
     l.expect_noblock("rpy monologue")
@@ -1214,7 +1171,7 @@ def screen_statement(l, loc):
     if slver is not None:
         screen_language = int(slver)
         if screen_language < 0 or screen_language > 2:
-            l.error("Bad screen language version.")
+            l.error("Ungültige Screen-Sprachversion.")
 
     screen = renpy.sl2.slparser.parse_screen(l, loc)
 
@@ -1249,7 +1206,7 @@ def testsuite_statement(l, loc):
 def translate_strings(init_loc, language, l):
     l.require(":")
     l.expect_eol()
-    l.expect_block("translate strings statement")
+    l.expect_block("translate strings-Anweisung")
 
     ll = l.subblock_lexer()
 
@@ -1264,17 +1221,17 @@ def translate_strings(init_loc, language, l):
         try:
             rv = literal_eval(s)
         except Exception:
-            ll.error("could not parse string")
+            ll.error("Zeichenkette konnte nicht geparst werden")
 
         if not isinstance(rv, str):
-            ll.error("expected a string")
+            ll.error("Zeichenkette erwartet")
 
         return rv
 
     while ll.advance():
         if ll.keyword("old"):
             if old is not None:
-                ll.error("previous string is missing a translation")
+                ll.error("für die vorherige Zeichenkette fehlt eine Übersetzung")
 
             loc = ll.get_location()
 
@@ -1282,7 +1239,7 @@ def translate_strings(init_loc, language, l):
 
         elif ll.keyword("new"):
             if old is None:
-                ll.error("no string to translate")
+                ll.error("keine Zeichenkette zum Übersetzen vorhanden")
 
             newloc = ll.get_location()
 
@@ -1296,522 +1253,7 @@ def translate_strings(init_loc, language, l):
             newloc = None
 
         else:
-            ll.error("unknown statement")
+            ll.error("unbekannte Anweisung")
 
     if old:
-        ll.error("final string is missing a translation")
-
-    l.advance()
-
-    if l.init:
-        return block
-
-    return ast.Init(init_loc, block, l.init_offset)
-
-
-translate_none_files = set()
-
-
-@statement("translate")
-def translate_statement(l, loc):
-    language = l.require(l.name)
-
-    if language == "None":
-        language = None
-
-    identifier = l.require(l.hash)
-
-    if identifier == "strings":
-        return translate_strings(loc, language, l)
-
-    elif identifier == "python":
-        old_init = l.init
-
-        try:
-            l.init = True
-
-            block = [python_statement(l, loc)]
-            return [ast.TranslateEarlyBlock(loc, language, block)]
-        finally:
-            l.init = old_init
-
-    elif identifier == "style":
-        old_init = l.init
-
-        try:
-            l.init = True
-
-            block = [style_statement(l, loc)]
-            return [ast.TranslateBlock(loc, language, block)]
-        finally:
-            l.init = old_init
-
-    l.require(":")
-    l.expect_eol()
-
-    if language is None and (loc[0] not in translate_none_files):
-        l.deferred_error(
-            "check_translate_none",
-            "The `translate None` statement (without style or python) is not allowed. Use say with id instead. (https://www.renpy.org/doc/html/translation.html#tips)",
-        )
-        translate_none_files.add(loc[0])
-
-    l.expect_block("translate statement")
-
-    block = parse_block(l.subblock_lexer())
-
-    l.advance()
-
-    return [ast.Translate(loc, identifier, language, block), ast.EndTranslate(loc)]
-
-
-@statement("style")
-def style_statement(l, loc):
-    # Parse priority and name.
-    name = l.require(l.word)
-
-    style = ast.Style(loc, name)
-
-    # Function that parses a clause. This returns true if a clause has been
-    # parsed, False otherwise.
-    def parse_clause(l):
-        if l.keyword("is"):
-            if style.parent is not None:
-                l.error("parent clause appears twice.")
-
-            style.parent = l.require(l.word)
-            return True
-
-        if l.keyword("clear"):
-            style.clear = True
-            return True
-
-        if l.keyword("take"):
-            if style.take is not None:
-                l.error("take clause appears twice.")
-
-            style.take = l.require(l.name)
-            return True
-
-        if l.keyword("del"):
-            propname = l.require(l.name)
-
-            if propname not in renpy.style.prefixed_all_properties:
-                l.error(f"style property {propname} is not known.")
-
-            style.delattr.append(propname)
-            return True
-
-        if l.keyword("variant"):
-            if style.variant is not None:
-                l.error("variant clause appears twice.")
-
-            style.variant = l.require(l.simple_expression)
-
-            return True
-
-        propname = l.name()
-
-        if propname is not None:
-            if (propname != "properties") and (propname not in renpy.style.prefixed_all_properties):
-                l.error(f"style property {propname} is not known.")
-
-            if propname in style.properties:
-                l.error(f"style property {propname} appears twice.")
-
-            style.properties[propname] = l.require(l.simple_expression)
-
-            return True
-
-        return False
-
-    while parse_clause(l):
-        pass
-
-    if not l.match(":"):
-        l.expect_noblock("style statement")
-        l.expect_eol()
-    else:
-        l.expect_block("style statement")
-        l.expect_eol()
-
-        ll = l.subblock_lexer()
-
-        while ll.advance():
-            while parse_clause(ll):
-                pass
-
-            ll.expect_eol()
-
-    rv = style
-    if not l.init:
-        rv = ast.Init(loc, [style], l.init_offset)
-
-    l.advance()
-
-    return rv
-
-
-@statement("rpy python")
-def rpy_python(l, loc):
-    rv = []
-
-    while (not rv) or l.match(","):
-        r = l.match("3")  # for compatibility with old code.
-        if not r:
-            r = l.require(l.word, "__future__ name")
-
-        rv.append(ast.RPY(loc, ("python", r)))
-
-    l.expect_eol()
-    l.expect_noblock("rpy statement")
-
-    l.advance()
-    return rv
-
-
-def finish_say(l, loc, who, what, attributes=None, temporary_attributes=None, interact=True):
-    if what is None:
-        return None
-
-    with_ = None
-    arguments = None
-    identifier = None
-
-    while True:
-        if l.keyword("nointeract"):
-            interact = False
-
-        elif l.keyword("with"):
-            if with_ is not None:
-                l.error("say can only take a single with clause")
-
-            with_ = l.require(l.simple_expression)
-
-        elif l.keyword("id"):
-            identifier = l.require(l.name)
-
-        else:
-            args = parse_arguments(l)
-
-            if args is None:
-                break
-
-            if arguments is not None:
-                l.error("say can only take a single set of arguments")
-
-            arguments = args
-
-    if isinstance(what, list):
-        if len(what) > 1 and identifier is not None:
-            l.error("Monologue mode say statements cannot have an id clause.")
-
-        rv = []
-
-        for line_offset, i in what:
-            paragraph_loc = (loc[0], loc[1] + line_offset)
-
-            if i == "{clear}":
-                rv.append(ast.UserStatement(paragraph_loc, "nvl clear", [], (("nvl", "clear"), {})))
-            else:
-                rv.append(
-                    ast.Say(
-                        paragraph_loc,
-                        who,
-                        i,
-                        with_,
-                        attributes=attributes,
-                        interact=interact,
-                        arguments=arguments,
-                        temporary_attributes=temporary_attributes,
-                        identifier=identifier,
-                    )
-                )
-
-        return rv
-
-    else:
-        return ast.Say(
-            loc,
-            who,
-            what,
-            with_,
-            attributes=attributes,
-            interact=interact,
-            arguments=arguments,
-            temporary_attributes=temporary_attributes,
-            identifier=identifier,
-        )
-
-
-def say_attributes(l):
-    """
-    Returns a list of say attributes, or None if there aren't any.
-    """
-
-    attributes = []
-    while True:
-        prefix = l.match(r"-")
-        if not prefix:
-            prefix = ""
-
-        component = l.image_name_component()
-
-        if component is None:
-            break
-
-        attributes.append(prefix + component)
-
-    if attributes:
-        attributes = tuple(attributes)
-    else:
-        attributes = None
-
-    return attributes
-
-
-@statement("")
-def say_statement(l, loc):
-    state = l.checkpoint()
-
-    # Try for a single-argument say statement.
-    what = l.triple_string() or l.string()
-
-    rv = finish_say(l, loc, None, what)
-
-    if (rv is not None) and l.eol():
-        # We have a one-argument say statement.
-        l.expect_noblock("say statement")
-        l.advance()
-
-        return rv
-
-    l.revert(state)
-
-    # Try for a two-argument say statement.
-    who = l.say_expression()
-
-    attributes = say_attributes(l)
-
-    if l.match(r"\@"):
-        temporary_attributes = say_attributes(l)
-    else:
-        temporary_attributes = None
-
-    what = l.triple_string() or l.string()
-
-    if (who is not None) and (what is not None):
-        rv = finish_say(l, loc, who, what, attributes, temporary_attributes)
-
-        l.expect_eol()
-        l.expect_noblock("say statement")
-        l.advance()
-
-        return rv
-
-    # This reports a parse error for any bad statement.
-    l.error("expected statement.")
-
-
-##############################################################################
-# Functions called to parse things.
-
-
-def parse_statement(l):
-    """
-    This parses a Ren'Py statement. l is expected to be a Ren'Py lexer
-    that has been advanced to a logical line. This function will
-    advance l beyond the last logical line making up the current
-    statement, and will return an AST object representing this
-    statement, or a list of AST objects representing this statement.
-    """
-
-    # Store the current location.
-    loc = l.get_location()
-
-    pf = statements.parse(l)
-
-    if pf is None:
-        l.error("expected statement.")
-
-    return pf(l, loc)
-
-
-def parse_block(l):
-    """
-    This parses a block of Ren'Py statements. It returns a list of the
-    statements contained within the block. l is a new Lexer object, for
-    this block.
-    """
-
-    l.advance()
-    rv = []
-
-    while not l.eob:
-        try:
-            stmt = parse_statement(l)
-
-            if isinstance(stmt, list):
-                rv.extend(stmt)
-            else:
-                rv.append(stmt)
-
-        except ParseError as e:
-            parse_errors.append(e.message)
-            l.advance()
-
-    return rv
-
-
-def parse(fn, filedata=None, linenumber=1):
-    """
-    Parses a Ren'Py script contained within the file `fn`.
-
-    Returns a list of AST objects representing the statements that were found
-    at the top level of the file.
-
-    If `filedata` is given, it should be a unicode string giving the file
-    contents.
-
-    If `linenumber` is given, the parse starts at `linenumber`.
-    """
-
-    renpy.game.exception_info = "While parsing " + fn + "."
-
-    try:
-        lines = list_logical_lines(fn, filedata, linenumber)
-        nested = group_logical_lines(lines)
-    except ParseError as e:
-        parse_errors.append(e.message)
-        return None
-
-    l = Lexer(nested)
-
-    rv = parse_block(l)
-
-    if parse_errors:
-        return None
-
-    if rv:
-        linenumber = max(i[1] for i in lines) + 1
-        rv.append(ast.Return((rv[-1].filename, linenumber), None))
-
-    return rv
-
-
-def release_deferred_errors():
-    """
-    Determine which deferred errors should be released, and adds them to  the
-    parse_errors list. As new kinds of deferred errors are added, logic should
-    be added here to determine which should be released.
-
-    Logic should only depend on early config variables - marked as such
-    in ast.EARLY_CONFIG.
-    """
-
-    def pop(queue):
-        """
-        Remove the given queue from the list of deferred errors
-        """
-        return deferred_parse_errors.pop(queue, ())
-
-    def release(queue):
-        """
-        Trigger the specified deferred as parse errors.
-        """
-        parse_errors.extend(pop(queue))
-
-    if renpy.config.check_conflicting_properties:
-        release("check_conflicting_properties")
-    else:
-        pop("check_conflicting_properties")
-
-    if renpy.config.early_developer and renpy.config.check_translate_none:
-        release("check_translate_none")
-    else:
-        pop("check_translate_none")
-
-    if renpy.config.early_developer:
-        release("duplicate_id")
-    else:
-        pop("duplicate_id")
-
-    if renpy.config.atl_pos_only:
-        pop("atl_pos_only")
-    else:
-        release("atl_pos_only")
-
-    if deferred_parse_errors:
-        raise Exception(f"Unknown deferred error label(s): {', '.join(deferred_parse_errors)}")
-
-
-def has_parse_errors():
-    """
-    Returns true if there are parse errors, or false otherwise.
-    """
-
-    return bool(parse_errors)
-
-
-def get_parse_errors():
-    global parse_errors
-
-    release_deferred_errors()
-
-    rv = parse_errors
-    parse_errors = []
-    return rv
-
-
-def report_parse_errors():
-    release_deferred_errors()
-
-    if not parse_errors:
-        return False
-
-    # The sound system may not be ready during exception handling.
-    renpy.config.debug_sound = False
-
-    full_text = ""
-
-    f, error_fn = renpy.error.open_error_file("errors.txt", "w")
-
-    screen_parse_errors = []
-    with f:
-        f.write("\ufeff")  # BOM
-
-        print("I'm sorry, but errors were detected in your script. Please correct the", file=f)
-        print("errors listed below, and try again.", file=f)
-        print(file=f)
-
-        for i in parse_errors:
-            full_text += i
-            full_text += "\n\n"
-
-            if not isinstance(i, str):
-                i = str(i, "utf-8", "replace")
-
-            print(file=f)
-            print(i, file=f)
-
-            screen_parse_errors.append(i)
-
-            try:
-                print()
-                print(i)
-            except Exception:
-                pass
-
-        print(file=f)
-        print("Ren'Py Version:", renpy.version, file=f)
-        print(str(time.ctime()), file=f)
-
-    renpy.display.error.report_parse_errors(screen_parse_errors, error_fn)
-
-    try:
-        if renpy.game.args.command == "run" or renpy.game.args.errors_in_editor:  # type: ignore
-            renpy.exports.launch_editor([error_fn], 1, transient=True)
-    except Exception:
-        pass
-
-    return True
+        ll.error("für
