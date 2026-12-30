@@ -3,19 +3,20 @@
 Canvas Displayable
 ==================
 
-The Canvas displayable draws lines and shapes, such as rectangles, circles,
-arcs, polygons, and bezier curves. Everything drawn on a canvas becomes part of
-a single mesh, which Ren'Py draws in one operation, so a canvas with thousands
-of shapes is drawn quickly, and stays sharp when the window is resized or the
-canvas is zoomed. A canvas can be drawn with flat or blended colors, with a
-texture, or with your own shaders. For example::
+Das Canvas-Displayable zeichnet Linien und Formen wie Rechtecke, Kreise,
+Kreisbögen, Polygone und Bézierkurven. Alles, was auf ein Canvas gezeichnet
+wird, wird Teil eines einzigen Mesh, das Ren'Py in einem einzigen Vorgang
+zeichnet. Dadurch wird ein Canvas mit tausenden Formen schnell dargestellt
+und bleibt scharf, wenn das Fenster in der Größe geändert oder das Canvas
+gezoomt wird. Ein Canvas kann mit flachen oder überblendeten Farben, mit
+einer Textur oder mit eigenen Shadern gezeichnet werden. Zum Beispiel::
 
     init python:
 
         def gauge(fraction):
             c = Canvas((200, 200))
 
-            # The track, and then the part of it that is filled.
+            # Die Spur und anschließend der gefüllte Teil davon.
             c.circle((100, 100), 80, fill=False, width=12, color="#444")
             c.arc((100, 100), 80, 80, -90, -90 + 360 * fraction, width=12,
                 cap=Canvas.ROUND, color="#0c8")
@@ -25,97 +26,107 @@ texture, or with your own shaders. For example::
     screen gauge(fraction):
         add gauge(fraction) align (0.5, 0.5)
 
-A canvas is drawn on by calling its methods. Once a canvas has been displayed,
-it can't be changed, and calling a method that would change it raises an
-exception. To change what's drawn, make a new canvas, or call
-:meth:`Canvas.copy` and draw on the copy. Calls that draw on a canvas are not
-undone by rollback, so a canvas stored in a variable should be completely
-drawn by the statement that creates it.
+Auf ein Canvas wird durch Aufrufen seiner Methoden gezeichnet. Sobald ein
+Canvas angezeigt wurde, kann es nicht mehr verändert werden, und der Aufruf
+einer Methode, die es verändern würde, löst eine Exception aus. Um das
+Gezeichnete zu ändern, erstelle ein neues Canvas oder rufe
+:meth:`Canvas.copy` auf und zeichne auf der Kopie. Aufrufe, die auf ein
+Canvas zeichnen, werden durch Rollback nicht rückgängig gemacht; ein in
+einer Variable gespeichertes Canvas sollte daher vollständig durch die
+Anweisung gezeichnet werden, die es erzeugt.
 
-A canvas is drawn by the model-based renderer. :doc:`model` describes the
-meshes, shaders, and attributes that are mentioned here.
+Ein Canvas wird vom modellbasierten Renderer gezeichnet. :doc:`model`
+beschreibt die Meshes, Shader und Attribute, die hier erwähnt werden.
 
 .. include:: inc/canvas
 
-Attributes and Colors
----------------------
+Attribute und Farben
+--------------------
 
-Each vertex of a canvas's mesh has attributes that are given to the shaders.
-Every canvas has the ``a_color`` attribute, the color that the default shaders
-draw with. More attributes can be declared by giving the Canvas keyword
-arguments that begin with ``a_``. The value given is the default value of the
-attribute, and determines its type:
+Jeder Vertex des Mesh eines Canvas besitzt Attribute, die an die Shader
+übergeben werden. Jedes Canvas verfügt über das Attribut ``a_color`` – die
+Farbe, mit der die Standard-Shader zeichnen. Weitere Attribute lassen sich
+deklarieren, indem man dem Canvas Schlüsselwortargumente übergibt, die mit
+``a_`` beginnen. Der übergebene Wert ist der Standardwert des Attributs
+und bestimmt seinen Typ:
 
-* True or False declares a ``float`` that is 1.0 or 0.0.
-* A number declares a ``float``.
-* A sequence of 2, 3, or 4 numbers declares a ``vec2``, ``vec3``, or ``vec4``.
-* A color, given as a string like ``"#f80"`` or a :class:`Color`, declares a
+- ``True`` oder ``False`` deklariert ein ``float`` mit ``1.0`` oder ``0.0``.
+- Eine Zahl deklariert ein ``float``.
+- Eine Sequenz aus 2, 3 oder 4 Zahlen deklariert ein ``vec2``, ``vec3`` oder
   ``vec4``.
+- Eine Farbe, angegeben als String wie ``"#f80"`` oder als :class:`Color`,
+  deklariert ein ``vec4``.
 
-At most 12 attributes can be declared. ``a_color`` can be declared to change
-its default, which is opaque white. A shader that uses an attribute must
-declare it with the type given here.
+Es können höchstens 12 Attribute deklariert werden. ``a_color`` kann
+deklariert werden, um seinen Standardwert (deckendes Weiß) zu ändern. Ein
+Shader, der ein Attribut nutzt, muss es mit dem hier angegebenen Typ
+deklarieren.
 
-``color`` is another name for ``a_color``, wherever an attribute can be given,
-so ``color="#f00"`` draws in red. Only one of the two can be given at a time.
+``color`` ist ein anderer Name für ``a_color``, überall dort, wo ein
+Attribut angegeben werden kann; ``color="#f00"`` zeichnet also in Rot. Es
+kann immer nur einer der beiden Namen gleichzeitig angegeben werden.
 
-Each method that draws takes the attributes as keyword arguments. A method
-that draws a shape uses the default of each attribute it's not given, while
-:meth:`Canvas.stamp` leaves an attribute it's not given as it was drawn. An
-attribute that is a ``vec4`` can always be given a color, which is converted
-to premultiplied alpha.
-An attribute given as numbers is used as it is, so a color given as numbers
-should already be premultiplied.
+Jede Zeichenmethode nimmt die Attribute als Schlüsselwortargumente entgegen.
+Eine Methode, die eine Form zeichnet, nutzt für jedes nicht angegebene
+Attribut den Standardwert, während :meth:`Canvas.stamp` ein nicht
+angegebenes Attribut so belässt, wie es gezeichnet wurde. Einem
+``vec4``-Attribut kann immer eine Farbe übergeben werden, die in
+vormultipliziertes Alpha (premultiplied alpha) umgerechnet wird.
+Ein als Zahlen angegebenes Attribut wird unverändert verwendet; eine als
+Zahlen angegebene Farbe sollte daher bereits vormultipliziert sein.
 
-Most methods also let an attribute be given a sequence of values, such as one
-for each point of a line or each corner of a rectangle, which are blended
-between those points::
+Die meisten Methoden erlauben es zudem, für ein Attribut eine Sequenz von
+Werten zu übergeben – etwa einen Wert für jeden Punkt einer Linie oder
+jede Ecke eines Rechtecks –, die dann zwischen diesen Punkten überblendet
+werden::
 
-    # A line that fades out along its length.
+    # Eine Linie, die entlang ihrer Länge ausblendet.
     c.line((0, 50), (200, 50), width=4, color=["#fff", "#fff0"])
 
-Texture Coordinates
--------------------
+Texturkoordinaten
+------------------
 
-The `tex_coords` argument of Canvas, which each method that draws a shape
-can override, selects how the ``a_tex_coord`` attribute of each vertex is
-determined:
+Das Argument ``tex_coords`` von Canvas, das jede formzeichnende Methode
+überschreiben kann, legt fest, wie das Attribut ``a_tex_coord`` jedes
+Vertex bestimmt wird:
 
 ``Canvas.CANVAS``
-    The position of the vertex on the canvas, where (0.0, 0.0) is the top
-    left corner of the canvas and (1.0, 1.0) the bottom right. A texture
-    added with :meth:`Canvas.texture` shows through whatever is drawn, as if
-    the shapes were holes cut in a sheet that covered it. This is the default.
+    Die Position des Vertex auf dem Canvas, wobei ``(0.0, 0.0)`` die obere
+    linke Ecke des Canvas und ``(1.0, 1.0)`` die untere rechte ist. Eine
+    mit :meth:`Canvas.texture` hinzugefügte Textur scheint durch alles
+    Gezeichnete hindurch, als wären die Formen Löcher in einem Blatt, das
+    sie abdeckt. Dies ist der Standard.
 
 ``Canvas.SHAPE``
-    The position of the vertex in the bounding box of the points given to the
-    call that drew it, before the canvas's transform is applied, so that each
-    shape shows the whole texture. When the bounding box has no width or no
-    height, that coordinate is 0.0.
+    Die Position des Vertex in der Bounding-Box der Punkte, die dem
+    Aufruf zum Zeichnen übergeben wurden, bevor die Transformation des
+    Canvas angewendet wird, sodass jede Form die gesamte Textur zeigt. Hat
+    die Bounding-Box keine Breite oder Höhe, ist diese Koordinate ``0.0``.
 
 ``Canvas.STROKE``
-    For lines, the first coordinate is the distance along the line, in virtual
-    pixels and starting from 0.0 in each call, and the second goes from 0.0 on
-    one side of the line to 1.0 on the other. This makes it possible for a
-    shader to draw dashes or to repeat a texture along a line. Filled shapes
-    and :meth:`Canvas.triangles` use Canvas.SHAPE instead.
+    Bei Linien ist die erste Koordinate die Distanz entlang der Linie in
+    virtuellen Pixeln (in jedem Aufruf bei ``0.0`` beginnend) und die
+    zweite läuft von ``0.0`` auf der einen Seite der Linie bis ``1.0`` auf
+    der anderen. Dadurch kann ein Shader gestrichelte Linien zeichnen oder
+    eine Textur entlang einer Linie wiederholen. Gefüllte Formen und
+    :meth:`Canvas.triangles` nutzen stattdessen ``Canvas.SHAPE``.
 
 ``Canvas.EXPLICIT``
-    The coordinates are given by the caller. Each point given to a method
-    that draws a shape is (x, y, u, v) rather than (x, y), and methods that
-    are not given points,
-    like :meth:`Canvas.rect` and :meth:`Canvas.circle`, take a `tex` argument
-    giving the coordinates of the corners of the shape's bounding box.
+    Die Koordinaten werden vom Aufrufer angegeben. Jeder Punkt, der einer
+    formzeichnenden Methode übergeben wird, ist ``(x, y, u, v)`` statt
+    ``(x, y)``, und Methoden ohne Punktangabe wie :meth:`Canvas.rect` und
+    :meth:`Canvas.circle` nehmen ein Argument ``tex`` entgegen, das die
+    Koordinaten der Ecken der Bounding-Box der Form angibt.
 
-Stamps
-------
+Stamps (Stempel)
+----------------
 
-:meth:`Canvas.stamp` draws everything that has been drawn on another canvas
-at each of a list of points, optionally rotated, and optionally with its own
-attribute values at each point. The shapes are only worked out once, so this
-is the fastest way to draw many copies of the same thing, such as the
-particles of an effect or the points of a chart. The result is still part of
-the one mesh::
+:meth:`Canvas.stamp` zeichnet alles, was auf ein anderes Canvas gezeichnet
+wurde, an jedem Punkt einer Punkteliste – optional gedreht und optional mit
+eigenen Attributwerten an jedem Punkt. Die Formen werden nur einmal
+berechnet, weshalb dies der schnellste Weg ist, viele Kopien desselben
+Objekts zu zeichnen (z. B. Partikel eines Effekts oder Punkte eines
+Diagramms). Das Ergebnis bleibt Teil desselben einzelnen Mesh::
 
     init python:
 
@@ -129,29 +140,32 @@ the one mesh::
 
             return c
 
-The canvas that is stamped should be drawn around its origin, (0, 0), which
-is placed at each point. Only what has been drawn on it is used. Its size,
-`antialias`, `tolerance`, textures, and shaders are ignored, and those of the
-canvas it's stamped on apply, though its shapes keep the texture coordinate
-mode they were drawn with. Text and displayables that were added to it are
-not stamped. The two canvases must declare the same attributes, with the same
-defaults, and a canvas that has itself been stamped on can't be stamped.
+Das gestempelte Canvas sollte um seinen Ursprung ``(0, 0)`` gezeichnet
+werden, der an jedem Punkt platziert wird. Verwendet wird nur, was darauf
+gezeichnet wurde. Seine Größe, ``antialias``, ``tolerance``, Texturen und
+Shader werden ignoriert; stattdessen gelten die des Ziel-Canvas, wobei die
+Formen den Texturkoordinaten-Modus behalten, mit dem sie gezeichnet wurden.
+Texte und Displayables, die ihm hinzugefügt wurden, werden nicht gestempelt.
+Beide Canvases müssen dieselben Attribute mit denselben Standardwerten
+deklarieren, und ein Canvas, auf das selbst gestempelt wurde, kann nicht
+gestempelt werden.
 
-A stamp looks the same as its shapes would if they had been drawn in place,
-though a curve may be made of slightly more or fewer lines. When the canvas
-that's stamped on has been scaled by different amounts horizontally and
-vertically, the shapes have to be worked out again each time the rotation
-changes from one stamp to the next, so stamps with the same rotation should
-be next to each other in the list.
+Ein Stamp sieht genauso aus wie seine Formen, wenn sie direkt an Ort und
+Stelle gezeichnet worden wären, auch wenn eine Kurve aus etwas mehr oder
+weniger Linien bestehen kann. Wenn das Ziel-Canvas horizontal und vertikal
+unterschiedlich skaliert wurde, müssen die Formen jedes Mal neu berechnet
+werden, wenn sich die Drehung von einem Stamp zum nächsten ändert; Stamps
+mit derselben Drehung sollten daher in der Liste nebeneinander stehen.
 
-Text and Displayables
+Text und Displayables
 ---------------------
 
-A canvas draws shapes, not text. To label what's been drawn,
-:meth:`Canvas.text` adds text to the canvas, and :meth:`Canvas.add` adds any
-other displayable, such as an image. Both take the point to place it at, which
-the current transform applies to, like the points of a shape. This makes it
-possible to use the same coordinates for the shapes and for their labels::
+Ein Canvas zeichnet Formen, keinen Text. Um Gezeichnetes zu beschriften,
+fügt :meth:`Canvas.text` Text zum Canvas hinzu und :meth:`Canvas.add`
+jedes andere Displayable (z. B. ein Bild). Beide nehmen den Punkt entgegen,
+an dem das Element platziert wird; darauf wirkt die aktuelle Transformation
+genauso wie auf die Punkte einer Form. So lassen sich dieselben Koordinaten
+für Formen und ihre Beschriftungen nutzen::
 
     init python:
 
@@ -161,8 +175,7 @@ possible to use the same coordinates for the shapes and for their labels::
             c.text("Sales", xalign=0.5, size=18)
             c.text("Units", (12, 130), anchor=(0.5, 0.5), rotate=-90, size=14)
 
-            # From here on, (0, 0) is the bottom left of the chart, and y
-            # increases upwards.
+            # Ab hier ist (0, 0) unten links im Diagramm, und y wächst nach oben.
             c.translate(40, 230)
             c.scale(1, -1)
 
@@ -178,53 +191,59 @@ possible to use the same coordinates for the shapes and for their labels::
 
             return c
 
-The transform only moves the point. What is added is never scaled, flipped, or
-rotated by it, so text stays upright and at its own size, as it does in the
-example even though the canvas has been flipped. The `rotate` argument turns
-what is added around its anchor.
+Die Transformation verschiebt nur den Punkt. Was hinzugefügt wird, wird von
+ihr niemals skaliert, gespiegelt oder gedreht, sodass Text aufrecht und in
+seiner eigenen Größe bleibt – wie im Beispiel, obwohl das Canvas gespiegelt
+wurde. Das Argument ``rotate`` dreht das Hinzugefügte um seinen Ankerpunkt.
 
-The `anchor` argument gives the point of the text or displayable that goes at
-the position, as the :propref:`anchor` style property does. When `anchor` or
-the position is not given, the displayable's own position properties are used
-in its place, with the displayable placed inside the canvas as it would be in a
-:ref:`fixed <sl-fixed>` of the same size. The title in the example is placed
-by its :propref:`xalign`. Text is placed by its baseline by giving it a
-:propref:`yanchor` of renpy.BASELINE, and no `anchor`.
+Das Argument ``anchor`` gibt den Punkt des Texts oder Displayables an, der
+auf die Position gelegt wird – genau wie die Style-Eigenschaft
+:propref:`anchor`. Fehlt ``anchor`` oder die Position, werden stattdessen
+die eigenen Positionseigenschaften des Displayables verwendet, wobei es im
+Canvas wie in einem :ref:`fixed <sl-fixed>` derselben Größe platziert wird.
+Der Titel im Beispiel wird über sein :propref:`xalign` platziert. Text wird
+über seine Grundlinie platziert, indem man ihm ein :propref:`yanchor` von
+``renpy.BASELINE`` und kein ``anchor`` gibt.
 
-Everything added to a canvas is drawn either over or under all of the shapes,
-which the `below` argument chooses, and can't be drawn between two shapes.
-What is added is not interactive, so a button added to a canvas can't be
-clicked. Text wraps at the width of the canvas.
+Alles, was einem Canvas hinzugefügt wird, wird entweder über oder unter
+allen Formen gezeichnet (gesteuert über das Argument ``below``) und kann
+nicht zwischen zwei Formen gezeichnet werden. Hinzugefügte Elemente sind
+nicht interaktiv; ein zum Canvas hinzugefügter Button kann also nicht
+angeklickt werden. Text wird an der Breite des Canvas umgebrochen.
 
-The shaders, uniforms, and textures given to a canvas only draw its shapes.
-Those of a :func:`Transform` that the canvas is shown in apply to what was
-added as well, as they would to the children of any displayable. A shader that
-uses ``v_canvas_coverage``, or an attribute the canvas declares, can't draw
-text or images, so it must be given with :meth:`Canvas.shader` when anything
-has been added to the canvas.
+Die Shader, Uniforms und Texturen eines Canvas zeichnen nur seine Formen.
+Diejenigen eines :func:`Transform`, in dem das Canvas angezeigt wird,
+wirken auch auf das Hinzugefügte – genau wie auf die Kinder jedes anderen
+Displayables. Ein Shader, der ``v_canvas_coverage`` oder ein vom Canvas
+deklariertes Attribut nutzt, kann keinen Text oder Bilder zeichnen und muss
+daher über :meth:`Canvas.shader` übergeben werden, wenn dem Canvas etwas
+hinzugefügt wurde.
 
-Shaders and Antialiasing
-------------------------
+Shader und Antialiasing
+-----------------------
 
-A canvas that has not been given a shader is drawn with the ``renpy.canvas``
-shader part, which draws each shape in its ``a_color``. If the canvas has been
-given a texture, the ``renpy.canvas_texture`` part is also used, which
-multiplies the color by ``tex0``. Calling :meth:`Canvas.shader` replaces both,
-though either can be given to it by name.
+Ein Canvas ohne zugewiesenen Shader wird mit dem Shader-Teil
+``renpy.canvas`` gezeichnet, der jede Form in ihrem ``a_color`` darstellt.
+Hat das Canvas eine Textur erhalten, wird zusätzlich der Teil
+``renpy.canvas_texture`` genutzt, der die Farbe mit ``tex0`` multipliziert.
+Ein Aufruf von :meth:`Canvas.shader` ersetzt beide, wobei jeder von ihnen
+namentlich angegeben werden kann.
 
-The edges of what's drawn are smoothed by surrounding them with a narrow
-fringe. Every canvas is also drawn with the ``renpy.canvas_fringe`` shader
-part, whatever other shaders it has been given. This part moves the vertices
-of the fringe so that it's the same number of pixels wide however large the
-canvas is drawn, and sets ``v_canvas_coverage``, a ``float`` that goes from
-1.0 to 0.0 across the fringe. It's also less than 1.0 for a line that is
-thinner than the fringe, and for a rectangle, circle, ellipse, or filled arc
-that is, so that these fade as they become too small to see. A filled polygon
-or bezier curve doesn't fade this way. The ``renpy.canvas`` shader part
-multiplies the color by it. A shader that replaces ``renpy.canvas`` should do
-the same to its own premultiplied color, in its fragment shader or in a
-vertex shader with a priority of more than 10, or the fringe will make
-everything a little larger::
+Die Kanten des Gezeichneten werden geglättet, indem sie von einem schmalen
+Rand (Fringe) umgeben werden. Jedes Canvas wird außerdem immer mit dem
+Shader-Teil ``renpy.canvas_fringe`` gezeichnet, unabhängig davon, welche
+anderen Shader zugewiesen wurden. Dieser Teil verschiebt die Vertices des
+Rands so, dass er immer dieselbe Breite in Pixeln hat – egal wie groß das
+Canvas gezeichnet wird –, und setzt ``v_canvas_coverage``, ein ``float``,
+das über den Rand von ``1.0`` auf ``0.0`` fällt. Es ist außerdem kleiner
+als ``1.0`` für Linien, Rechtecke, Kreise, Ellipsen oder gefüllte
+Kreisbögen, die schmaler als der Rand sind, sodass sie ausblenden, wenn sie
+zu klein zum Erkennen werden. Ein gefülltes Polygon oder eine Bézierkurve
+blendet auf diese Weise nicht aus. Der Shader-Teil ``renpy.canvas``
+multipliziert die Farbe damit. Ein Shader, der ``renpy.canvas`` ersetzt,
+sollte dasselbe mit seiner eigenen vormultiplizierten Farbe tun – im
+Fragment-Shader oder in einem Vertex-Shader mit einer Priorität größer als
+10 –, sonst macht der Rand alles ein wenig größer::
 
     init python:
 
@@ -249,47 +268,53 @@ everything a little larger::
             c.rect(160, 0, 140, 100, radius=20, a_stripes=8.0)
             return c
 
-The `antialias` argument is the width of the fringe, in pixels of the window
-the game is drawn in, or of the texture when the canvas is drawn into one. The
-fringe stays that wide when the window changes size, and when a
-:func:`Transform` zooms the canvas, so a canvas that is zoomed in keeps sharp
-edges. There are a few limits to this:
+Das Argument ``antialias`` ist die Breite des Rands in Pixeln des Fensters,
+in dem das Spiel gezeichnet wird, bzw. der Textur, wenn das Canvas in eine
+Textur gezeichnet wird. Der Rand behält diese Breite bei, wenn sich die
+Fenstergröße ändert und wenn ein :func:`Transform` das Canvas zoomt, sodass
+ein hineingezoomtes Canvas scharfe Kanten behält. Dafür gibt es einige
+Einschränkungen:
 
-* When a canvas is stretched by different amounts horizontally and vertically,
-  or is shown in perspective, the fringe is only about that wide, and is wider
-  along some edges than others.
-* A line with flat or square ends that is shorter than `antialias` units of
-  the canvas has softer edges than it should when it's zoomed in, and is
-  faint if it's also thinner than that. Draw longer lines, or use round
-  ends, for what will be zoomed.
-* Where a :tpref:`crop` or a viewport cuts through a shape, the cut can be up
-  to the width of the fringe to either side of where it should be. It can be
-  several pixels past it where it cuts through a corner sharper than about 30
-  degrees, such as the point of a narrow pie slice or the inside of a line
-  that turns back on itself.
-* When a canvas is drawn much smaller than its size, rounded corners smaller
-  than a pixel may be drawn a little too dark in colors that aren't opaque.
+- Wird ein Canvas horizontal und vertikal unterschiedlich gedehnt oder
+  perspektivisch dargestellt, ist der Rand nur ungefähr so breit und an
+  manchen Kanten breiter als an anderen.
+- Eine Linie mit flachen oder eckigen Enden, die kürzer als ``antialias``
+  Canvas-Einheiten ist, hat beim Hineinzoomen weichere Kanten als sie
+  sollte und wirkt blass, wenn sie zudem dünner ist. Zeichne längere
+  Linien oder nutze runde Enden für Dinge, die gezoomt werden.
+- Wo ein :tpref:`crop` oder ein Viewport eine Form abschneidet, kann der
+  Schnitt bis zur Breite des Rands auf beiden Seiten von der eigentlichen
+  Position abweichen. Bei Ecken spitzer als etwa 30 Grad (z. B. der Spitze
+  eines schmalen Tortendiagramm-Stücks oder der Innenseite einer Linie, die
+  zurückläuft) kann er sogar mehrere Pixel daneben liegen.
+- Wird ein Canvas deutlich kleiner als seine Größe gezeichnet, können
+  abgerundete Ecken unter einem Pixel bei nicht deckenden Farben etwas zu
+  dunkel dargestellt werden.
 
-The ``renpy.canvas_fringe`` shader part can't be removed from a canvas, and
-the ``u_canvas_antialias`` uniform it uses can't be set with
-:meth:`Canvas.uniform`. A Transform that removes the part from a canvas it
-contains makes the edges of the canvas the wrong width.
+Der Shader-Teil ``renpy.canvas_fringe`` kann nicht von einem Canvas
+entfernt werden, und das von ihm genutzte Uniform ``u_canvas_antialias``
+kann nicht über :meth:`Canvas.uniform` gesetzt werden. Ein Transform, das
+diesen Teil von einem enthaltenen Canvas entfernt, führt zu falschen
+Kantenbreiten des Canvas.
 
-Limits
-------
+Grenzen (Limits)
+----------------
 
-* A canvas that declares no attributes can have about 6,700,000 triangles and
-  13,400,000 vertices. Each component of a declared attribute lowers both
-  limits, to about 1,150,000 triangles and 2,300,000 vertices for a canvas
-  that declares twelve ``vec4`` attributes. A call that would go over
-  either limit raises an exception, and draws nothing.
-* Coordinates, sizes, and attribute values must be finite, and no more than
-  1e9 in magnitude.
-* :meth:`Canvas.push` can save up to 64 transforms at a time.
-* The edges of a filled polygon or bezier curve must not cross each other. If
-  they do, something is drawn, but not the shape that was wanted. The time
-  taken to fill one grows quickly with the number of points, so shapes with
-  thousands of points should be drawn in pieces, or with
-  :meth:`Canvas.triangles`.
-* The `tolerance` is a target. Each curve is drawn with a limited number of
-  lines, so a very large curve can be further from its true shape.
+- Ein Canvas ohne deklarierte Attribute kann etwa 6.700.000 Dreiecke und
+  13.400.000 Vertices enthalten. Jede Komponente eines deklarierten
+  Attributs senkt beide Grenzen – bis auf etwa 1.150.000 Dreiecke und
+  2.300.000 Vertices bei einem Canvas mit zwölf ``vec4``-Attributen. Ein
+  Aufruf, der eine der Grenzen überschreiten würde, löst eine Exception
+  aus und zeichnet nichts.
+- Koordinaten, Größen und Attributwerte müssen endlich sein und dürfen im
+  Betrag höchstens ``1e9`` betragen.
+- :meth:`Canvas.push` kann bis zu 64 Transformationen gleichzeitig
+  speichern.
+- Die Kanten eines gefüllten Polygons oder einer Bézierkurve dürfen sich
+  nicht überschneiden. Tun sie es doch, wird zwar etwas gezeichnet, aber
+  nicht die gewünschte Form. Die Zeit zum Füllen wächst mit der Anzahl der
+  Punkte schnell an; Formen mit tausenden Punkten sollten daher in Stücken
+  oder mit :meth:`Canvas.triangles` gezeichnet werden.
+- ``tolerance`` ist ein Zielwert. Jede Kurve wird mit einer begrenzten
+  Anzahl an Linien gezeichnet, sodass eine sehr große Kurve weiter von
+  ihrer wahren Form abweichen kann.
