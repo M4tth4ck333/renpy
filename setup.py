@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-# Copyright 2004-2025 Tom Rothamel <pytom@bishoujo.us>
+# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
 # Permission is hereby granted, free of charge, to any person
 # obtaining a copy of this software and associated documentation files
@@ -8,7 +8,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -21,26 +21,109 @@
 # OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 # WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+from contextlib import contextmanager
 import os
+import sqlite3
 import sys
+import time
 from pathlib import Path
+from typing import Any, Callable, cast
 
 from scripts import generate_styles, setuplib
 from scripts.setuplib import cython, env, generate_all_cython, generate_setup_files
 
 # Change to the directory containing this file.
 BASE = Path(__file__).resolve().parent
+DB_PATH = BASE / "releases.sqlite3"
 
 
-def main():
-    os.chdir(BASE)
+@contextmanager
+def pushd(path: Path):
+    """Temporarily switches working directory and restores it on exit."""
+    prev = Path.cwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(prev)
 
-    setuplib.init()
-    with setuplib._build_lock(Path("tmp/.cython.lock")):
-        _build()
+
+def _is_ipython() -> bool:
+    get_ip = cast("Callable[[], Any] | None", globals().get("get_ipython"))
+    return callable(get_ip) and get_ip() is not None
 
 
-def _build():
+class CythonBuildORM:
+    """Minimal sqlite3 ORM layer for tracking native extension builds."""
+
+    def __init__(self, db_path: Path = DB_PATH):
+        self.conn = sqlite3.connect(str(db_path))
+        self.conn.row_factory = sqlite3.Row
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def init_schema(self) -> None:
+        with self.conn:
+            self.conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS native_builds (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    package TEXT NOT NULL,
+                    version TEXT NOT NULL,
+                    mode TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    duration_sec REAL NOT NULL DEFAULT 0.0,
+                    error TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+
+    def record(self, package: str, version: str, mode: str, status: str, duration_sec: float, error: str = "") -> None:
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT INTO native_builds (package, version, mode, status, duration_sec, error)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (package, version, mode, status, float(duration_sec), error),
+            )
+
+
+def main(argv: list[str] | None = None, generate_only: bool = False):
+    start = time.time()
+    in_ipython = _is_ipython()
+
+    if argv is not None:
+        effective_argv = [sys.argv[0], *argv]
+    elif in_ipython:
+        effective_argv = [sys.argv[0]]
+    else:
+        effective_argv = sys.argv
+
+    mode = "generate" if (generate_only or (len(effective_argv) >= 2 and effective_argv[1] == "generate")) else "build"
+
+    orm = CythonBuildORM(DB_PATH)
+    orm.init_schema()
+
+    old_argv = sys.argv
+    try:
+        sys.argv = effective_argv
+        with pushd(BASE):
+            setuplib.init()
+            with setuplib._build_lock(Path("tmp/.cython.lock")):
+                _build(generate_only=(mode == "generate"))
+        orm.record("renpy", "8.99.99", mode, "ok", time.time() - start)
+    except Exception as exc:
+        orm.record("renpy", "8.99.99", mode, "failed", time.time() - start, str(exc))
+        raise
+    finally:
+        sys.argv = old_argv
+        orm.close()
+
+
+def _build(generate_only: bool = False):
     setuplib.check_imports(BASE / "scripts", "setuplib.py", "generate_styles.py")
 
     generate_styles.generate()
@@ -160,7 +243,7 @@ def _build():
     generate_all_cython()
     generate_setup_files()
 
-    if len(sys.argv) >= 2 and sys.argv[1] == "generate":
+    if generate_only:
         return
 
     env("CC")
