@@ -2,146 +2,155 @@
 iOS
 ===
 
-Ren'Py supports creating iOS apps that run on iPhone and iPad devices. As
-creating an iOS app requires Apple-developed programs (like the Xcode IDE),
-iOS apps can only be created on Macintosh computers.
+Ren'Py unterstützt das Erstellen von iOS-Apps für iPhone- und
+iPad-Geräte. Da dafür von Apple entwickelte Programme (wie die
+Xcode-IDE) erforderlich sind, lassen sich iOS-Apps nur auf
+Macintosh-Computern erstellen.
 
-Required Language
-=================
+Erforderlicher Text (Required Language)
+======================================
 
-Some of the libraries used by Ren'Py on iOS are licensed under the terms
-of the GNU Lesser/Library General Public License. You'll need to comply
-with the terms of that license to distribute Ren'Py. We believe including
-the following language in your app's description will suffice, but check
-with a lawyer to be sure.
+Einige der von Ren'Py unter iOS genutzten Bibliotheken stehen unter
+den Bedingungen der GNU Lesser/Library General Public License. Für
+den Vertrieb von Ren'Py musst du die Bedingungen dieser Lizenz
+einhalten. Nach unserer Einschätzung reicht der folgende Hinweis in
+der App-Beschreibung aus – im Zweifel solltest du das jedoch
+rechtlich prüfen lassen:
 
     This program contains free software licensed under a number of licenses,
     including the GNU Lesser General Public License. A complete list of
     software is available at https://www.renpy.org/l/license/.
 
-Work in Progress
-================
+Laufende Entwicklung (Work in Progress)
+=======================================
 
-The current Ren'Py iOS support is a work in progress. While it has been
-used to release games to the Apple App Store, the default Ren'Py interface
-does not comply with Apple's guidelines and will need to be changed.
+Die aktuelle iOS-Unterstützung von Ren'Py befindet sich noch in der
+Entwicklung. Zwar wurden damit bereits Spiele im Apple App Store
+veröffentlicht, doch die Standard-Oberfläche von Ren'Py entspricht
+nicht den Richtlinien von Apple und muss angepasst werden.
 
-Please let us know the results of getting your game through the App Store
-approval process.
-
-
-Platform Differences
-====================
-
-iOS is similar to Android, but differs from the mouse-based platforms
-that Ren'Py supports. All of the :ref:`android platform differences <android-platform-differences>`
-apply to iOS.
-
-A list of video formats supported by iOS can be found
-`here <https://developer.apple.com/library/ios/documentation/Miscellaneous/Conceptual/iPhoneOSTechOverview/MediaLayer/MediaLayer.html#//apple_ref/doc/uid/TP40007898-CH9-SW6>`_.
+Bitte teile uns mit, wie der App-Store-Prüfprozess für dein Spiel
+verlaufen ist.
 
 
-Testing and Emulation
+Plattformunterschiede
 =====================
 
-For testing purposes, Ren'Py supports two iOS emulation modes. These
-are accessed from the iOS screen of the launcher. Both modes simulate
-running on a touchscreen, such that events only reach the game when
-the mouse button is down.
+iOS ähnelt Android, unterscheidet sich aber von den von Ren'Py
+unterstützten mausbasierten Plattformen. Alle
+:ref:`Plattformunterschiede von Android <android-platform-differences>`
+gelten auch für iOS.
+
+Eine Liste der von iOS unterstützten Videoformate findest du
+`hier <https://developer.apple.com/library/ios/documentation/Miscellaneous/Conceptual/iPhoneOSTechOverview/MediaLayer/MediaLayer.html#//apple_ref/doc/uid/TP40007898-CH9-SW6>`_.
+
+
+Testen und Emulation
+====================
+
+Zu Testzwecken unterstützt Ren'Py zwei iOS-Emulationsmodi, die über
+den iOS-Bereich des Launchers aufgerufen werden. Beide Modi
+simulieren die Nutzung auf einem Touchscreen, sodass Events das Spiel
+nur bei gedrückter Maustaste erreichen.
 
 iPhone
-    This mode emulates an iPhone.
+    Emuliert ein iPhone.
 
 Tablet
-    This mode emulates an iPad.
+    Emuliert ein iPad.
 
-While these emulators can be used to quickly test your project, it's best to
-also test on real hardware. The emulators do not deal with some human-factors
-issues, like the size of a user's fingers.
+Diese Emulatoren eignen sich für schnelle Tests, ersetzen aber nicht
+das Testen auf echter Hardware – unter anderem, weil sie
+Ergonomie-Faktoren wie die Größe der Finger nicht abbilden.
 
 
-Packaging
+Paketierung (Packaging)
+=======================
+
+Das Paketieren eines Ren'Py-Spiels für iOS ist derzeit im Vergleich
+zu den anderen von Ren'Py unterstützten Plattformen aufwendig. Wir
+setzen voraus, dass du bereits etwas Erfahrung mit der Erstellung
+von iOS-Apps hast oder den Anleitungen von Apple folgen kannst.
+
+Erste Schritte
+--------------
+
+Bevor du ein Ren'Py-Spiel paketieren kannst, musst du deinen Mac für
+die iOS-Entwicklung einrichten: Xcode installieren, dich im iOS
+Developer Program anmelden und ein Provisioning-Profil erstellen, mit
+dem deine Apps auf dem iOS-Gerät laufen dürfen.
+
+Der Leitfaden `App Distribution Quick Start <https://developer.apple.com/library/ios/documentation/IDEs/Conceptual/AppStoreDistributionTutorial/Introduction/Introduction.html>`_
+von Apple erklärt all diese Schritte. Wir empfehlen, ihn
+durchzuarbeiten und testweise eine der Vorlagen-Apps zu paketieren,
+bevor du mit Ren'Py-Spielen startest.
+
+Xcode-Projekt erstellen
+----------------------
+
+Der erste Schritt beim Erstellen der iOS-App ist das Anlegen des
+Xcode-Projekts. Dazu wählst du im iOS-Menü des Ren'Py-Launchers
+„Create Xcode Project“.
+
+Der Name des Xcode-Projekts wird automatisch aus dem Namen
+übernommen, der im Launcher erscheint. Das Projekt wird anhand
+dieses Namens angepasst; diese Anpassungen lassen sich in Xcode
+nachträglich bearbeiten.
+
+So erzeugte Xcode-Projekte sind an eine bestimmte Ren'Py-Version
+gebunden. Nach einem Update von Ren'Py musst du ein neues
+Xcode-Projekt für dein Spiel anlegen und die Projektanpassungen
+wiederholen.
+
+Projekt bauen
+-------------
+
+Nachdem das Projekt in Ren'Py erstellt wurde, lässt es sich über
+„Launch Xcode“ im Launcher in Xcode öffnen. Dort kann es gebaut und
+auf dem iOS-Gerät installiert werden.
+
+Projekt aktualisieren
+---------------------
+
+„Update Xcode Project“ kopiert die aktuelle Version deines
+Ren'Py-Projekts in das Xcode-Projekt. Das eignet sich, wenn sich
+Projektdateien geändert haben, nicht aber nach einem Update von
+Ren'Py selbst.
+
+
+Anpassung
 =========
 
-Packaging a Ren'Py game for iOS is currently an involved process compared
-to the other platforms Ren'Py supports. We currently assume you have some
-experience with creating iOS apps, or can follow Apple's instructions.
-
-Getting Started
----------------
-
-Before you can package a Ren'Py game, you'll need to set up your Macintosh
-to create iOS applications. This means setting up Xcode on your Mac,
-enrolling in the iOS Developer Program, and creating a provisioning
-profile that allows your apps to run on your iOS device.
-
-The Apple-written `App Distribution Quick Start <https://developer.apple.com/library/ios/documentation/IDEs/Conceptual/AppStoreDistributionTutorial/Introduction/Introduction.html>`_
-guide explains how to configure all of the above. We suggest working through
-it, and even packaging a one of the template apps before moving on to
-Ren'Py games.
-
-Creating the Xcode Project
---------------------------
-
-The first step in creating your iOS application is to create the Xcode project.
-This is done by selecting "Create Xcode Project" from the iOS menu in the
-Ren'Py launcher.
-
-The name of the Xcode project is automatically chosen based on the name that
-shows up in the launcher. The project is customized based this name, but
-those customizations can be edited in Xcode.
-
-Xcode projects created in this way are specific to a single version of
-Ren'Py. After upgrading Ren'Py, you must create a new Xcode project for your
-game, and repeat the project customizations.
-
-Building the Project
---------------------
-
-After the project has been created in Ren'Py, it can be opened in Xcode by
-choosing "Launch Xcode" from the launcher. Once the project is open in Xcode,
-it can be built and installed on the iOS device.
-
-Updating the Project
---------------------
-
-Choosing "Update Xcode Project" will copy the latest version of your
-Ren'Py project into the Xcode project. This is suitable for when your project
-files change, but not for when Ren'Py itself has been updated.
-
-
-Customization
-=============
-
-Most customization is performed in the Xcode project. For example, the
-icon, launch images, and orientations are all customized in Xcode.
+Die meisten Anpassungen erfolgen im Xcode-Projekt – etwa Icon,
+Startbilder und Ausrichtungen.
 
 .. _ios-storyboard:
 
 Launch Storyboard
 -----------------
 
-When the application is run, the Launch Storyboard (configured as part of the
-Xcode project, outside of Ren'Py) will be displayed until Ren'Py is ready
-to display the game's user interface.
+Beim Starten der App wird das Launch Storyboard (außerhalb von Ren'Py
+im Xcode-Projekt konfiguriert) angezeigt, bis Ren'Py bereit ist, die
+Benutzeroberfläche des Spiels darzustellen.
 
-Once Ren'Py finishes initializing, it will either resume the current game,
-or run the splashscreen and main menu.
+Nach Abschluss der Initialisierung setzt Ren'Py entweder das laufende
+Spiel fort oder führt Splashscreen und Hauptmenü aus.
 
-Generation
+Generierung
 -----------
 
-To ease development, it's possible to have Ren'Py generate the iOS icon
-images from files.
+Um die Entwicklung zu erleichtern, kann Ren'Py die iOS-Icon-Bilder
+aus Dateien generieren.
 
 ``ios-icon.png``
-    If present, this file is scaled to the various sizes of png file
-    needed to make an iOS icon.
+    Falls vorhanden, wird diese Datei auf die verschiedenen PNG-Größen
+    skaliert, die für ein iOS-Icon benötigt werden.
 
 .. _pyobjus:
 
 Pyobjus
 =======
 
-On iOS and macOS, a version of `Pyobjus <https://pyobjus.readthedocs.io/en/latest/>`__
-is available, allowing advanced creators to call system libraries.
+Unter iOS und macOS steht eine Version von `Pyobjus <https://pyobjus.readthedocs.io/en/latest/>`__
+zur Verfügung, über die fortgeschrittene Entwickler Systembibliotheken
+aufrufen können.
