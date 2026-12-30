@@ -1,27 +1,27 @@
-Dialogue and Narration
-======================
+Dialog und Erzählung (Dialogue and Narration)
+=============================================
 
-Text is fundamental to visual novels, and generally quite important to
-storytelling-based games. This text may consist of dialogue labeled
-with the character that is saying it, and narration, which does not
-have a speaker. (For convenience, we will lump both dialogue and
-narration together as dialogue, except where the differences are
-important.) It's also important that the user be able to customize the
-look of dialogue to suit their game.
+Text ist für Visual Novels grundlegend und für storybasierte Spiele im
+Allgemeinen sehr wichtig. Dieser Text kann aus Dialogen bestehen, die
+mit dem sprechenden Charakter gekennzeichnet sind, sowie aus Erzählung
+(Narration), die keinen Sprecher hat. (Der Einfachheit halber fassen
+wir Dialog und Erzählung hier meist unter „Dialog“ zusammen, außer wenn
+die Unterschiede wichtig sind.) Ebenso wichtig ist es, dass die
+Darstellung des Dialogs an das Spiel angepasst werden kann.
 
-In Ren'Py, most dialogue is written using say statements. The look of
-dialogue may be customized on a per-character basis by using Character
-objects.
+In Ren'Py wird der meiste Dialog über ``say``-Anweisungen geschrieben.
+Das Aussehen des Dialogs lässt sich pro Charakter über
+``Character``-Objekte anpassen.
 
 .. _say-statement:
 
-Say Statement
+Say-Anweisung
 -------------
 
-The ``say`` statement is used for dialogue and narration. Since it's
-almost always the most frequently used statement in Ren'Py scripts,
-the say statement has a syntax that minimizes the overhead in
-writing it. Some example say statements are::
+Die ``say``-Anweisung wird für Dialog und Erzählung verwendet. Da sie
+in Ren'Py-Skripten fast immer die am häufigsten genutzte Anweisung ist,
+besitzt sie eine Syntax, die den Schreibaufwand minimiert. Einige
+Beispiele für ``say``-Anweisungen::
 
     ###
         "This is narration."
@@ -32,75 +32,78 @@ writing it. Some example say statements are::
 
         "Bam!!" with vpunch
 
-The first form of the say statement consists of a string by
-itself. This form is used for narration, with the narration being the
-contents of the string.
+Die erste Form der ``say``-Anweisung besteht aus einem einzelnen String.
+Sie wird für Erzählung verwendet; der Inhalt des Strings ist die
+Erzählung.
 
-The second form consists of two strings. The first string is the name
-of the character who is speaking, and the second is the dialogue being
-spoken.
+Die zweite Form besteht aus zwei Strings. Der erste String ist der Name
+des sprechenden Charakters, der zweite der gesprochene Dialog.
 
-The third form consists of a simple expression followed by a
-string. The simple expression should evaluate to either a string
-giving a character name, or a Character object. In the latter case,
-the character object is used to control how the dialogue is shown.
+Die dritte Form besteht aus einem einfachen Ausdruck, gefolgt von einem
+String. Der einfache Ausdruck sollte entweder zu einem String (als
+Charaktername) oder zu einem ``Character``-Objekt ausgewertet werden.
+Im letzteren Fall steuert das ``Character``-Objekt, wie der Dialog
+angezeigt wird.
 
-The final form consists of a string and a with clause which has a
-transition. In this case, the string is shown and a screen is shaken
-at the same time.
+Die letzte Form besteht aus einem String und einer ``with``-Klausel mit
+einem Übergang. In diesem Fall wird der String angezeigt und
+gleichzeitig der Bildschirm geschüttelt.
 
 
-Although the precise details of what a say statement does is
-controlled by the character object used, the usual effect of a say
-statement is to display dialogue on the screen until the user clicks
-to dismiss it, then to remove that dialogue on the screen.
+Auch wenn die genauen Details des Verhaltens vom verwendeten
+``Character``-Objekt gesteuert werden, besteht die übliche Wirkung einer
+``say``-Anweisung darin, den Dialog auf dem Bildschirm anzuzeigen, bis
+der Spieler ihn durch Klicken schließt, und ihn danach wieder zu
+entfernen.
 
-Certain characters have special meaning to Ren'Py, and so can't be
-used in dialogue strings. The ``{`` character begins a text tag, and
-the ``[`` character begins a substitution. To use them in dialogue,
-double them. It may also be necessary to precede a quote with a
-backslash to prevent it from closing the string. For example::
+Bestimmte Zeichen haben für Ren'Py eine Sonderbedeutung und können in
+Dialog-Strings nicht direkt verwendet werden. Das Zeichen ``{`` beginnt
+einen Text-Tag, und ``[`` beginnt eine Substitution. Um sie im Dialog
+zu verwenden, verdopple sie. Gegebenenfalls muss ein Anführungszeichen
+mit einem Backslash maskiert werden, damit es den String nicht vorzeitig
+schließt. Zum Beispiel::
 
        "I walked past a sign saying, \"Let's give it 100%%!\""
 
-It's also possible to use a proxy function instead of a character
-object. More details about this in :ref:`this section <say-proxy>`.
+Statt eines ``Character``-Objekts lässt sich auch eine Proxy-Funktion
+verwenden. Mehr Details dazu findest du in :ref:`diesem Abschnitt <say-proxy>`.
 
 .. _defining-character-objects:
 
-Defining Character Objects
---------------------------
+Character-Objekte definieren
+----------------------------
 
-By creating a Character object and using it in a say statement, you
-can customize the look (and to some extent, the behavior) of
-dialogue. Characters are created by using the ``define`` statement to
-assign a Character to a variable. For example::
+Durch das Erstellen eines ``Character``-Objekts und dessen Verwendung in
+einer ``say``-Anweisung kannst du das Aussehen (und in gewissem Maße
+das Verhalten) von Dialogen anpassen. Charaktere werden mit der
+``define``-Anweisung erstellt, indem einer Variable ein ``Character``
+zugewiesen wird. Zum Beispiel::
 
     define e = Character("Eileen", who_color="#c8ffc8")
 
-Once this is done, the character can be used in a say statement::
+Danach lässt sich der Charakter in einer ``say``-Anweisung nutzen::
 
         e "Hello, world."
 
-Character is a Python function that takes a large number of keyword
-arguments. These keyword arguments control the behavior of the
-character.
+``Character`` ist eine Python-Funktion, die eine große Zahl an
+Schlüsselwortargumenten entgegennimmt. Diese steuern das Verhalten des
+Charakters.
 
 .. include:: inc/character
 
-Say with Image Attributes
--------------------------
+Say mit Bildattributen
+----------------------
 
-When a character is defined with an associated image tag, say
-statement involving that character may have image attributes
-placed between the character name and the second string.
+Ist ein Charakter mit einem zugehörigen Image-Tag definiert, kann eine
+``say``-Anweisung mit diesem Charakter Bildattribute zwischen dem
+Charakternamen und dem zweiten String enthalten.
 
-In this form, if an image with the given tag is showing, Ren'Py will
-issue a show command involving the character tag and the
-attributes. If the image is not shown, Ren'Py will store the
-attributes for use by side images, but will not show an image.
+In dieser Form setzt Ren'Py – falls ein Bild mit dem angegebenen Tag
+gerade angezeigt wird – einen ``show``-Befehl mit dem Charakter-Tag und
+den Attributen ab. Wird das Bild nicht angezeigt, speichert Ren'Py die
+Attribute für Side-Images, zeigt aber kein Bild an.
 
-For example::
+Zum Beispiel::
 
     define e = Character("Eileen", image="eileen")
 
@@ -111,7 +114,7 @@ For example::
 
         e happy "But it's just a passing thing."
 
-is equivalent to::
+entspricht::
 
     define e = Character("Eileen", image="eileen")
 
@@ -123,12 +126,13 @@ is equivalent to::
         show eileen happy
         e "But it's just a passing thing."
 
-In the above example, the ``concerned`` and ``happy`` replace one another.
-But it is possible to revert to a ``happy``\ -less eileen without specifying
-the ``concerned`` attribute. An attribute name prepended with the minus sign ( - )
-has that effect, just as it does with the :ref:`show statement <show-statement>`.
+Im obigen Beispiel ersetzen ``concerned`` und ``happy`` einander. Es ist
+aber auch möglich, zu einer Eileen ohne ``happy`` zurückzukehren, ohne
+das Attribut ``concerned`` anzugeben. Ein Attributname mit vorangestelltem
+Minuszeichen (``-``) hat denselben Effekt wie bei der
+:ref:`show-Anweisung <show-statement>`.
 
-For example::
+Zum Beispiel::
 
     define e = Character("Eileen")
 
@@ -141,10 +145,11 @@ For example::
 
         e -happy "I'm not sure what to think now."
 
-When an @ is included in the list of attributes, any element placed after it
-has an only temporary effect, and is reverted at the end of the line of dialogue.
+Steht ein ``@`` in der Attributliste, hat jedes Element danach nur eine
+vorübergehende Wirkung und wird am Ende der Dialogzeile wieder
+zurückgesetzt.
 
-For example, the following code is equivalent to the previous example::
+Der folgende Code entspricht zum Beispiel dem vorherigen::
 
     define e = Character("Eileen", image="eileen")
 
@@ -157,94 +162,92 @@ For example, the following code is equivalent to the previous example::
 
         e "I'm not sure what to think now."
 
-A single line can combine permanent changes coming before
-the @, and temporary ones coming after. ::
+Eine einzelne Zeile kann dauerhafte Änderungen vor dem ``@`` und
+vorübergehende Änderungen danach kombinieren::
 
     e happy @ vhappy "Really! That changes everything."
 
-The minus sign can also be used after the @ sign::
+Das Minuszeichen lässt sich ebenfalls nach dem ``@`` verwenden::
 
     e @ right -concerned "My anger is temporarily suspended..."
     e "HOWEVER !"
 
-To cause a transition to occur whenever the images are changed in this way, set
-:var:`config.say_attribute_transition` to a transition. For more control,
-use :var:`config.say_attribute_transition_callback`.
+Um bei solchen Bildänderungen automatisch einen Übergang auszulösen,
+setze :var:`config.say_attribute_transition` auf einen Übergang. Für
+mehr Kontrolle nutze :var:`config.say_attribute_transition_callback`.
 
 
-Example Characters
-------------------
+Beispiel-Charaktere
+-------------------
 
-Here are a few example characters::
+Hier sind einige Beispiel-Charaktere::
 
-    # A character that has its dialogue enclosed in parenthesis.
+    # Ein Charakter, dessen Dialog in Klammern eingeschlossen wird.
     define e = Character("Eileen", what_prefix='(', what_suffix=')')
 
-    # A character that pulls its name from a variable.
+    # Ein Charakter, der seinen Namen aus einer Variable bezieht.
     define p = Character("player_name", dynamic=True)
 
-Special Characters
-------------------
+Spezielle Charaktere
+--------------------
 
-A few character names are defined by default, and are used
-automatically in certain situations. Intentionally redefining these
-characters can change the behavior of Ren'Py, but accidentally using
-them can be a problem.
+Einige Charakternamen sind standardmäßig definiert und werden in
+bestimmten Situationen automatisch verwendet. Das absichtliche
+Neudefinieren dieser Charaktere kann das Verhalten von Ren'Py ändern;
+eine versehentliche Verwendung kann jedoch Probleme verursachen.
 
 ``adv``
-    The default kind of character used by Character. This sets up a
-    character such that one line is displayed on the screen at a
-    time.
+    Der Standardtyp für ``Character``. Richtet einen Charakter so ein,
+    dass jeweils eine Dialogzeile gleichzeitig auf dem Bildschirm
+    erscheint.
 
 ``nvl``
-    A kind of Character that causes dialogue to be displayed in
-    :doc:`nvl_mode`, with multiple lines of text on the screen
-    at once.
+    Ein ``Character``-Typ, der Dialoge im :doc:`nvl_mode` mit mehreren
+    Textzeilen gleichzeitig auf dem Bildschirm anzeigt.
 
 ``narrator``
-    The character that's used to display narration, by say statements
-    without a character name.
+    Der Charakter, der für Erzählungen durch ``say``-Anweisungen ohne
+    Charakternamen verwendet wird.
 
 ``name_only``
-    A character that is used for dialogue in which the
-    character name is given as a string. This character is copied to a
-    new character with the given name, and then that new character is
-    used to display the dialogue.
+    Ein Charakter für Dialoge, bei denen der Charakter als String
+    angegeben wird. Dieser Charakter wird in einen neuen Charakter mit
+    dem angegebenen Namen kopiert und zur Anzeige des Dialogs genutzt.
 
 ``centered``
-    A character that causes what it says to be displayed centered,
-    in the middle of the screen, outside of any window.
+    Ein Charakter, der seine Zeilen zentriert in der Mitte des
+    Bildschirms – außerhalb eines Fensters – anzeigt.
 
 ``vcentered``
-    A character that causes what it says to be displayed centered
-    in vertically oriented text, in the middle of the screen,
-    outside of any window.
+    Ein Charakter, der seine Zeilen zentriert in vertikal
+    ausgerichtetem Text in der Mitte des Bildschirms – außerhalb eines
+    Fensters – anzeigt.
 
 .. _extend:
 
 ``extend``
-     A character that causes the last character to speak to say a line
-     of dialogue consisting of the last line of dialogue spoken, "{fast}",
-     and the dialogue given to extend. This can be used to have the screen
-     change over the course of dialogue.
+     Ein Charakter, der den zuletzt sprechenden Charakter eine
+     Dialogzeile aus der letzten gesprochenen Zeile, ``{fast}`` und dem
+     an ``extend`` übergebenen Dialog sagen lässt. So kann sich der
+     Bildschirm im Verlauf eines Dialogs ändern.
 
-     Extend is aware of NVL-mode and treats it correctly. Extend does not work
-     properly if the language preference changes between the initial say and
-     the extend.
+     ``extend`` kennt den NVL-Modus und behandelt ihn korrekt. Es
+     funktioniert nicht richtig, wenn sich die Spracheinstellung zwischen
+     dem ursprünglichen ``say`` und ``extend`` ändert.
 
-For example::
+Zum Beispiel::
 
-    # Show the first line of dialogue, wait for a click, change expression, and show
-    # the rest.
+    # Erste Dialogzeile anzeigen, auf Klick warten, Ausdruck ändern und den Rest
+    # anzeigen.
 
     show eileen concerned
     e "Sometimes, I feel sad."
     show eileen happy
     extend " But I usually quickly get over it!"
 
-    # Similar, but automatically changes the expression when the first line is finished
-    # showing. This only makes sense when the user doesn't have text speed set all the
-    # way up.
+    # Ähnlich, wechselt den Ausdruck aber automatisch, wenn die erste Zeile fertig
+    # angezeigt wurde. Das ist nur sinnvoll, wenn die Textgeschwindigkeit nicht auf
+    # Maximum steht.
 
     show eileen concerned
     e "Sometimes, I feel sad.{nw}"
@@ -253,44 +256,45 @@ For example::
 
 .. _dialogue-window-management:
 
-Dialogue Window Management
---------------------------
+Verwaltung des Dialogfensters
+-----------------------------
 
-Ren'Py includes several statements that allow for management of the
-dialogue window. As dialogue window is always shown during dialogue,
-these statements control the presence or absence of the window during
-non-dialogue interactions.
+Ren'Py enthält mehrere Anweisungen zur Verwaltung des Dialogfensters. Da
+das Dialogfenster während des Dialogs ohnehin angezeigt wird, steuern
+diese Anweisungen das Vorhandensein des Fensters bei Interaktionen
+außerhalb von Dialogen.
 
 ``window show``
-    The window show statement causes the window to be shown.
-    It takes as an argument an optional transition, which is used to show the
-    window. If the transition is omitted, :var:`config.window_show_transition`
-    is used.
+    Zeigt das Fenster an. Nimmt als Argument einen optionalen Übergang
+    entgegen; fehlt er, wird :var:`config.window_show_transition`
+    verwendet.
 
 ``window hide``
-    The window hide statement causes the window to be hidden. It takes as an
-    argument an optional transition, which is used to hide the window. If
-    the transition is omitted, :var:`config.window_hide_transition` is
-    used.
+    Verbirgt das Fenster. Nimmt als Argument einen optionalen Übergang
+    entgegen; fehlt er, wird :var:`config.window_hide_transition`
+    verwendet.
 
 ``window auto True``
-    This enables automatic management of the window. The window is shown
-    before statements listed in :var:`config.window_auto_show` – by default,
-    say statements. The window is hidden before statements listed in
-    :var:`config.window_auto_hide` – by default, ``scene`` and ``call screen``
-    statements, and ``menu`` statements without a caption.
+    Aktiviert die automatische Verwaltung des Fensters. Das Fenster wird
+    vor den in :var:`config.window_auto_show` aufgeführten Anweisungen
+    angezeigt (standardmäßig ``say``-Anweisungen) und vor den in
+    :var:`config.window_auto_hide` aufgeführten Anweisungen verborgen
+    (standardmäßig ``scene``, ``call screen`` sowie ``menu`` ohne
+    Caption).
 
-    Only statements are considered, not statement equivalent functions.
+    Berücksichtigt werden nur Anweisungen, keine äquivalenten
+    Python-Funktionen.
 
 ``window auto False``
-    This disables automatic management of the window. The window is not
-    shown or hidden automatically.
+    Deaktiviert die automatische Verwaltung des Fensters. Es wird nicht
+    automatisch ein- oder ausgeblendet.
 
-The ``window auto`` statement uses :var:`config.window_show_transition`
-and :var:`config.window_hide_transition` to show and hide the window,
-respectively. ``window auto`` is cancelled by ``window show`` and ``window hide``.
+Die ``window auto``-Anweisung nutzt :var:`config.window_show_transition`
+bzw. :var:`config.window_hide_transition` zum Ein- und Ausblenden.
+``window auto`` wird durch ``window show`` und ``window hide``
+aufgehoben.
 
-For example::
+Zum Beispiel::
 
     window show # shows the window with the default transition, if any.
     pause       # the window is shown during this pause.
@@ -318,34 +322,37 @@ For example::
 
     "Without window show, the window would have been shown here."
 
-Dialogue window management is subject to the "show empty window"
-:func:`Preference`. If the preference is disabled, the statements above
-have no effect.
+Die Verwaltung des Dialogfensters unterliegt der Einstellung
+„show empty window“ (:func:`Preference`). Ist diese Option deaktiviert,
+haben die obigen Anweisungen keine Wirkung.
 
 .. _say-with-arguments:
 
-Say with Arguments
+Say mit Argumenten
 ------------------
 
-Additional arguments can be passed to the say statement by including them
-in parenthesis after the say statement. For example, one can write::
+Zusätzliche Argumente lassen sich einer ``say``-Anweisung in Klammern
+dahinter übergeben. Zum Beispiel::
 
     e "Hello, world." (what_color="#8c8")
 
-Arguments to the say statement are first processed by :var:`config.say_arguments_callback`,
-if it is not None. If any remain, they are then passed to the character,
-which treats them as if they were present when the character was defined.
-So, the example above displays the dialogue in green.
-The keyword `_with_none` will override the `with_none` attribute of the character.
+Argumente der ``say``-Anweisung werden zuerst von
+:var:`config.say_arguments_callback` verarbeitet (falls nicht
+``None``). Verbleibende Argumente werden dann an den Charakter
+übergeben, der sie so behandelt, als wären sie bei der Definition des
+Charakters angegeben worden. Im Beispiel oben wird der Dialog also in
+Grün angezeigt. Das Schlüsselwort ``_with_none`` überschreibt das
+Attribut ``with_none`` des Charakters.
 
-The `interact` parameter is a special case : when it was passed as False
-when defining the Character, passing ``interact=True`` will not override
-that, meaning no interaction will happen in that case.
+Der Parameter ``interact`` ist ein Sonderfall: Wurde er bei der
+Definition des ``Character`` auf ``False`` gesetzt, überschreibt
+``interact=True`` dies nicht – es findet in diesem Fall also keine
+Interaktion statt.
 
-Note that :var:`config.say_arguments_callback` will be called every time
-a say statement executes, and not only when arguments are passed. It can be
-useful to implement conditional overrides over characters' customizations.
-For example::
+Beachte, dass :var:`config.say_arguments_callback` bei jeder Ausführung
+einer ``say``-Anweisung aufgerufen wird, nicht nur bei übergebenen
+Argumenten. Das ist nützlich für bedingte Überschreibungen von
+Charakteranpassungen. Zum Beispiel::
 
     init python:
         def say_arguments_callback(char, *args, **kwargs):
@@ -357,17 +364,17 @@ For example::
 
 .. _monologue-mode:
 
-Monologue Mode
---------------
+Monolog-Modus (Monologue Mode)
+------------------------------
 
-Some visual novels have extended narration, or multiple blocks of dialogue
-from the same character. In these cases, typing the name of the character
-and the quotes multiple times is somewhat redundant.
+Einige Visual Novels enthalten längere Erzählpassagen oder mehrere
+Dialogblöcke desselben Charakters. In solchen Fällen ist es etwas
+redundanter, Namen und Anführungszeichen mehrfach zu wiederholen.
 
-To cover these cases, Ren'Py supports monologue mode. When dialogue is inside
-triple-quoted strings, Ren'Py will break the dialogue up into blocks at blank
-lines. Each block is then used to create its own say statement. Here's an
-example, with three blocks of narration followed by three lines of dialogue::
+Dafür unterstützt Ren'Py den Monolog-Modus. Steht Dialog in
+dreifachen Anführungszeichen, teilt Ren'Py ihn an Leerzeilen in
+Blöcke auf. Jeder Block erzeugt eine eigene ``say``-Anweisung. Hier ein
+Beispiel mit drei Erzählblöcken und drei Dialogzeilen::
 
     """
     This is the first line of narration. It's longer than the other two
@@ -387,29 +394,31 @@ example, with three blocks of narration followed by three lines of dialogue::
     This is the third line of dialogue.
     """
 
-While additional clauses like arguments or attributes are allowed, they are
-passed to each line in the monologue, which may be less useful.
+Zusätzliche Klauseln wie Argumente oder Attribute sind zwar erlaubt,
+werden aber an jede Zeile des Monologs übergeben, was oft weniger
+nützlich ist.
 
-If you'd like to omit the spaces between the blocks, write
-``rpy monologue single`` at the top level of the file, before the first
-monologue line.
+Möchtest du die Abstände zwischen den Blöcken weglassen, schreibe
+``rpy monologue single`` auf oberster Ebene der Datei, vor der ersten
+Monologzeile.
 
-If you'd like to disable this instead, and have all the lines you write between
-triple quotes be displayed as a single message, conserving line breaks, you can
-do it with ``rpy monologue none``.
+Um dies stattdessen zu deaktivieren und den gesamten Text zwischen
+dreifachen Anführungszeichen unter Beibehaltung der Zeilenumbrüche als
+einzige Nachricht anzuzeigen, nutze ``rpy monologue none``.
 
-The ``character`` Store
+Der Store ``character``
 -----------------------
 
-*Main article:* :ref:`named-stores`
+*Hauptartikel:* :ref:`named-stores`
 
-The say statement will search the ``character`` named store before the default
-store. If you want to have a character with the same name as a variable in
-the default store, it can be defined using::
+Die ``say``-Anweisung durchsucht den benannten Store ``character`` vor
+dem Standard-Store. Soll ein Charakter denselben Namen tragen wie eine
+Variable im Standard-Store, lässt er sich so definieren::
 
     define character.e = Character("Eileen")
 
-This character can then be used alongside a variable in the default store::
+Dieser Charakter kann dann parallel zu einer Variable im Standard-Store
+verwendet werden::
 
     default e = 0
 
@@ -420,8 +429,9 @@ This character can then be used alongside a variable in the default store::
 
         e "Our current energy is [e] units."
 
-This is especially useful in order to manage variable information about a
-character in a namespace without conflicting with the say statement::
+Das ist besonders nützlich, um variable Informationen über einen
+Charakter in einem eigenen Namensraum zu verwalten, ohne mit der
+``say``-Anweisung in Konflikt zu geraten::
 
     define character.naomi = Character("Naomi Nagata", who_color="#8c8")
     default naomi = PersonClass(engineering=5, max_g_force=.7) # can be an object...
@@ -435,18 +445,21 @@ character in a namespace without conflicting with the say statement::
         $ naomi.money += 50
         naomi "Thanks ! I knew you would value my class-[naomi.engineering] engineering skills."
 
-Alternative Presentations
--------------------------
+Alternative Darstellungen
+------------------------
 
-:doc:`nvl_mode` : a mode that displays dialogue over the entire screen.
+:doc:`nvl_mode` : Ein Modus, der Dialoge über den gesamten Bildschirm
+anzeigt.
 
-:doc:`bubble` : a mode that displays dialogue in speech bubbles that can be
-positioned interactively.
+:doc:`bubble` : Ein Modus, der Dialoge in interaktiv positionierbaren
+Sprechblasen anzeigt.
 
-See Also
---------
+Siehe auch
+----------
 
-:doc:`statement_equivalents` : how to use most of the features described here in
-a python context, although with some drawbacks and limitations.
+:doc:`statement_equivalents` : Wie sich die meisten hier beschriebenen
+Funktionen in einem Python-Kontext nutzen lassen – allerdings mit
+einigen Nachteilen und Einschränkungen.
 
-:func:`renpy.last_say` : provides information about the last say statement.
+:func:`renpy.last_say` : Liefert Informationen über die letzte
+``say``-Anweisung.
