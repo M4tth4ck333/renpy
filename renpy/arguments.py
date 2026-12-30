@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -19,12 +19,11 @@
 # OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 # WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-# This file handles argument parsing. Argument parsing takes place in
-# two phases. In the first phase, we only parse the arguments that are
-# necessary to load the game, and run the init phase. The init phase
-# can register commands and arguments. These arguments are parsed at
-# the end of the init phase, before the game begins running, and can
-# decide if the game runs or some other action occurs.
+# Verwaltet das Parsen von Kommandozeilenargumenten in zwei Phasen:
+# 1. Bootstrap/Pre-Init: Nur die Argumente parsen, die zum Laden des Spiels
+#    und für die Init-Phase nötig sind.
+# 2. Post-Init: Befehle und subcommandspezifische Argumente parsen, die in
+#    der Init-Phase registriert wurden, und entscheiden, ob das Spiel startet.
 
 import argparse
 import os
@@ -39,34 +38,32 @@ try:
 except Exception:
     pass
 
-# A map from command name to a (function, flag) tuple. The flag is true if the
-# function will parse command line arguments, and false otherwise.
+# Zuordnung von Befehlsname auf (Funktion, Flag). Das Flag zeigt an, ob die
+# Funktion eigene Argumente parst.
 commands = {}
 
-# True if the command requires the display, false if it doesn't.
+# True, wenn der Befehl ein Display benötigt; False für Dummy-Treiber.
 display = {}
 
-# Commands that force compile to be set.
+# Befehle, die automatisch --compile erzwingen.
 compile_commands = {"compile", "add_from", "merge_strings"}
 
 
 class ArgumentParser(argparse.ArgumentParser):
     """
-    Creates an argument parser that is capable of parsing the standard Ren'Py
-    arguments, as well as arguments that are specific to a sub-command.
+    ArgumentParser für Standard-Ren'Py-Optionen sowie subcommandspezifische
+    Argumente.
     """
 
     def __init__(self, second_pass=True, description=None, require_command=True):
         """
-        Creates an argument parser.
+        Erstellt einen ArgumentParser.
 
         `second_pass`
-            True if this is the second pass through argument parsing. (The pass
-            that parses sub-commands.)
+            True beim zweiten Parsing-Durchlauf (Subcommands).
 
         `description`
-            If supplied, this will be used as a description of the subcommand
-            to run.
+            Optionale Beschreibung des auszuführenden Subcommands.
         """
 
         self.group = self
@@ -78,12 +75,12 @@ class ArgumentParser(argparse.ArgumentParser):
         if require_command:
             self.add_argument(
                 "basedir",
-                help="The base directory containing of the project to run. This defaults to the directory containing the Ren'Py executable.",
+                help="Projekt-Basisverzeichnis (Standard: Verzeichnis der Ren'Py-Executable).",
             )
 
             self.add_argument(
                 "command",
-                help="The command to execute. Available commands are: " + command_names + ". Defaults to 'run'.",
+                help="Auszuführender Befehl. Verfügbar: " + command_names + ". Standard: 'run'.",
             )
 
         else:
@@ -91,12 +88,12 @@ class ArgumentParser(argparse.ArgumentParser):
                 "basedir",
                 default="",
                 nargs="?",
-                help="The base directory containing of the project to run. This defaults to the directory containing the Ren'Py executable.",
+                help="Projekt-Basisverzeichnis (Standard: Verzeichnis der Ren'Py-Executable).",
             )
 
             self.add_argument(
                 "command",
-                help="The command to execute. Available commands are: " + command_names + ". Defaults to 'run'.",
+                help="Auszuführender Befehl. Verfügbar: " + command_names + ". Standard: 'run'.",
                 nargs="?",
                 default="run",
             )
@@ -106,7 +103,7 @@ class ArgumentParser(argparse.ArgumentParser):
             dest="savedir",
             default=None,
             metavar="DIRECTORY",
-            help="The directory where saves and persistent data are placed.",
+            help="Verzeichnis für Spielstände und persistente Daten.",
         )
 
         self.add_argument(
@@ -116,72 +113,72 @@ class ArgumentParser(argparse.ArgumentParser):
             default=0,
             type=int,
             metavar="LEVEL",
-            help="The level of trace Ren'Py will log to trace.txt. (1=per-call, 2=per-line)",
+            help="Trace-Level für trace.txt (1=pro Aufruf, 2=pro Zeile).",
         )
 
         self.add_argument(
-            "--version", action="version", version=renpy.version_only, help="Displays the version of Ren'Py in use."
+            "--version", action="version", version=renpy.version_only, help="Zeigt die verwendete Ren'Py-Version an."
         )
 
         self.add_argument(
             "--compile",
             action="store_true",
             dest="compile",
-            help="Forces all .rpy scripts to be recompiled before proceeding.",
+            help="Erzwingt das Neucompilieren aller .rpy-Skripte.",
         )
 
         self.add_argument(
             "--compile-python",
             action="store_true",
             dest="compile_python",
-            help="Forces all Python to be recompiled, rather than read from game/cache/bytecode-*.rpyb.",
+            help="Erzwingt das Neucompilieren von Python statt Lesen aus game/cache/bytecode-*.rpyb.",
         )
 
         self.add_argument(
             "--keep-orphan-rpyc",
             action="store_true",
-            help="Prevents the compile command from deleting orphan rpyc files.",
+            help="Verhindert, dass `compile` verwaiste .rpyc-Dateien löscht.",
         )
 
         self.add_argument("--lint", action="store_true", dest="lint", help=argparse.SUPPRESS)
 
-        self.add_argument("--errors-in-editor", action="store_true", help="Causes errors to open in a text editor.")
+        self.add_argument("--errors-in-editor", action="store_true", help="Öffnet Fehler im Texteditor.")
 
         self.add_argument(
             "--safe-mode",
             dest="safe_mode",
             action="store_true",
             default=False,
-            help="Forces Ren'Py to start in safe mode, allowing the player to configure graphics.",
+            help="Startet Ren'Py im Safe-Mode zur Grafikkonfiguration.",
         )
 
         self.add_argument(
             "--warp",
             dest="warp",
             default=None,
-            help="This takes as an argument a filename:linenumber pair, and tries to warp to the statement before that line number. It is only valid in conjunction with the run command.",
+            help="filename:linenumber-Paar zum Anspringen des Statements davor (nur mit `run`).",
         )
 
         dump = self.add_argument_group(
             "JSON dump arguments",
-            description="Ren'Py can dump information about the game to a JSON file. These options let you select the file, and choose what is dumped.",
+            description="Optionen zum Exportieren von Spielinformationen als JSON-Datei.",
         )
-        dump.add_argument("--json-dump", action="store", metavar="FILE", help="The name of the JSON file.")
+        dump.add_argument("--json-dump", action="store", metavar="FILE", help="Zieldateiname für den JSON-Dump.")
         dump.add_argument(
             "--json-dump-private",
             action="store_true",
             default=False,
-            help="Include private names. (Names beginning with _.)",
+            help="Private Namen (mit führendem _) einschließen.",
         )
         dump.add_argument(
             "--json-dump-common",
             action="store_true",
             default=False,
-            help="Include names defined in the common directory.",
+            help="Namen aus dem common-Verzeichnis einschließen.",
         )
 
         if second_pass:
-            self.add_argument("-h", "--help", action="help", help="Displays this help message, then exits.")
+            self.add_argument("-h", "--help", action="help", help="Zeigt diese Hilfe an und beendet.")
 
             command = renpy.game.args.command  # type: ignore
             self.group = self.add_argument_group("{0} command arguments".format(command), description)
@@ -209,7 +206,7 @@ class ArgumentParser(argparse.ArgumentParser):
 
 def run():
     """
-    The default command, that (when called) leads to normal game startup.
+    Standardbefehl für den normalen Spielstart.
     """
 
     ap = ArgumentParser(description="Runs the current project normally.", require_command=False)
@@ -219,7 +216,7 @@ def run():
         dest="profile_display",
         action="store_true",
         default=False,
-        help="If present, Ren'Py will report the amount of time it takes to draw the screen.",
+        help="Protokolliert die Zeichenzeit des Bildschirms.",
     )
 
     ap.add_argument(
@@ -227,7 +224,7 @@ def run():
         dest="debug_image_cache",
         action="store_true",
         default=False,
-        help="If present, Ren'Py will log information regarding the contents of the image cache.",
+        help="Protokolliert Informationen zum Inhalt des Bild-Caches.",
     )
 
     args = renpy.game.args = ap.parse_args()
@@ -247,7 +244,7 @@ def run():
 
 def compile():
     """
-    This command forces the game script to be recompiled.
+    Erzwingt das Neucompilieren der Spielskripte.
     """
 
     takes_no_arguments("Recompiles the game script.")
@@ -257,7 +254,7 @@ def compile():
 
 def quit():
     """
-    This command is used to quit without doing anything.
+    Beendet ohne weitere Aktion.
     """
 
     takes_no_arguments("Recompiles the game script.")
@@ -267,7 +264,7 @@ def quit():
 
 def rmpersistent():
     """
-    This command is used to delete the persistent data.
+    Löscht die persistenten Daten.
     """
 
     takes_no_arguments("Deletes the persistent data.")
@@ -280,19 +277,17 @@ def rmpersistent():
 
 def register_command(name, function, uses_display=False):
     """
-    Registers a command that can be invoked when Ren'Py is run on the command
-    line. When the command is run, `function` is called with no arguments.
+    Registriert einen CLI-Befehl für Ren'Py. Beim Ausführen wird `function()`
+    ohne Argumente aufgerufen.
 
-    If `function` needs to take additional command-line arguments, it should
-    instantiate a renpy.arguments.ArgumentParser(), and then call parse_args
-    on it. Otherwise, it should call renpy.arguments.takes_no_arguments().
+    Eigene Argumente sollten über `renpy.arguments.ArgumentParser().parse_args()`
+    oder `takes_no_arguments()` geparst werden.
 
-    If `function` returns true, Ren'Py startup proceeds normally. Otherwise,
-    Ren'Py will terminate when function() returns.
+    Gibt `function()` True zurück, läuft der Start normal weiter; sonst wird
+    beendet.
 
     `uses_display`
-        If true, Ren'Py will initialize the display. If False, Ren'Py will
-        use dummy video and audio drivers.
+        True initialisiert das Display; False nutzt Dummy-Video/Audio-Treiber.
     """
 
     commands[name] = function
@@ -301,8 +296,7 @@ def register_command(name, function, uses_display=False):
 
 def bootstrap():
     """
-    Called during bootstrap to perform an initial parse of the arguments, ignoring
-    unknown arguments. Returns the parsed arguments, and a list of unknown arguments.
+    Initiales Argument-Parsing beim Bootstrap (ignoriert unbekannte Optionen).
     """
 
     clean_epic_arguments()
@@ -321,7 +315,7 @@ def bootstrap():
 
 def pre_init():
     """
-    Called before init, to set up argument parsing.
+    Registriert die Standardbefehle vor der Init-Phase.
     """
 
     register_command("run", run, True)
@@ -333,9 +327,8 @@ def pre_init():
 
 def post_init():
     """
-    Called after init, but before the game starts. This parses a command
-    and its arguments. It then runs the command function, and returns True
-    if execution should continue and False otherwise.
+    Parst den Befehl nach der Init-Phase, führt ihn aus und gibt zurück, ob
+    die Ausführung fortgesetzt werden soll.
     """
 
     command = renpy.game.args.command  # type: ignore
@@ -355,15 +348,13 @@ def post_init():
 
 def takes_no_arguments(description=None):
     """
-    Used to report that a command takes no arguments.
+    Stellt sicher, dass ein Befehl keine zusätzlichen Argumente erhält.
     """
 
     ArgumentParser(description=description).parse_args()
 
 
-# If we're running from the Epic Game Store, we need to clean out the
-# arguments passed in from the store, as they're not compatible with
-# Ren'Py.
+# Epic-Games-Store-Argumente bereinigen, da sie mit Ren'Py kollidieren.
 
 epic_arguments = None
 
@@ -381,9 +372,7 @@ def clean_epic_arguments():
     sys.argv = [sys.argv[0]]
 
 
-# On macOS a file with the quarantine flag will cause an error on game start:
-# error: unrecognized arguments: -psn_0_some_number_here
-# Let's ignore this -psn argument
+# Unter macOS kann das Quarantäne-Flag ein -psn_0_... Argument einschleusen.
 
 
 def clean_macos_arguments():
