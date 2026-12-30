@@ -1,24 +1,25 @@
 :orphan:
 
-Image Manipulators
-==================
+Image-Manipulatoren (Image Manipulators)
+========================================
 
-An image manipulator is a displayable that takes an image or image
-manipulator, and either loads it or performs an operation on it.
-Image manipulators can only take images or other
-image manipulators as input.
+Ein Image-Manipulator ist ein Displayable, das ein Bild oder einen
+anderen Image-Manipulator entgegennimmt und es entweder lädt oder eine
+Operation darauf ausführt. Image-Manipulatoren können ausschließlich
+Bilder oder andere Image-Manipulatoren als Eingabe verarbeiten.
 
-An image manipulator can be used any place a displayable can, but not
-vice-versa. An :func:`Image` is a kind of image manipulator, so an
-Image can be used whenever an image manipulator is required.
+Ein Image-Manipulator kann überall dort eingesetzt werden, wo ein
+Displayable erwartet wird, aber nicht umgekehrt. Ein :func:`Image` ist
+eine Art Image-Manipulator und kann daher überall dort verwendet
+werden, wo ein Image-Manipulator erforderlich ist.
 
 .. warning::
 
-    The use of image manipulators is
-    historic. A number of image manipulators that had been documented in the
-    past should no longer be used, as they suffer from inherent problems,
-    and in general (except for :func:`im.Data`), the :func:`Transform`
-    displayable provides similar functionality while fixing the problems.
+    Die Verwendung von Image-Manipulatoren ist historisch. Mehrere in
+    der Vergangenheit dokumentierte Image-Manipulatoren sollten nicht
+    mehr genutzt werden, da sie grundlegende Probleme aufweisen; im
+    Allgemeinen bietet das :func:`Transform`-Displayable (außer für
+    :func:`im.Data`) ähnliche Funktionen und behebt diese Probleme.
 
 .. include:: inc/im_im
 
@@ -27,32 +28,36 @@ im.MatrixColor
 
 .. warning::
 
-    The im.MatrixColor image manipulator has been replaced by Transforms
-    and ATL transforms that specify the matrixcolor property. Each `im.matrix`
-    generator has been given a new `Matrix` equivalent, which can be found
-    in the :doc:`matrixcolor documentation <matrixcolor>`.
+    Der Image-Manipulator ``im.MatrixColor`` wurde durch Transforms
+    und ATL-Transforms mit der Eigenschaft ``matrixcolor`` ersetzt. Für
+    jeden ``im.matrix``-Generator gibt es nun eine entsprechende
+    ``Matrix``-Entsprechung, die in der
+    :doc:`Matrixcolor-Dokumentation <matrixcolor>` zu finden ist.
 
-The im.MatrixColor image manipulator is an image manipulator that uses
-a matrix to control how the colors of an image are transformed. The
-matrix used can be an im.matrix object, which encodes a 5x5 matrix in
-an object that supports matrix multiplication, and is returned by a
-series of functions. im.matrix objects may be multiplied together to
-yield a second object that performs both operations. For example::
+Der Image-Manipulator ``im.MatrixColor`` nutzt eine Matrix, um zu
+steuern, wie die Farben eines Bildes transformiert werden. Die
+verwendete Matrix kann ein ``im.matrix``-Objekt sein, das eine
+5×5-Matrix in einem Objekt mit Unterstützung für Matrixmultiplikation
+kodiert und von einer Reihe von Funktionen zurückgegeben wird.
+``im.matrix``-Objekte lassen sich miteinander multiplizieren, um ein
+zweites Objekt zu erhalten, das beide Operationen ausführt. Zum
+Beispiel::
 
     image city blue = im.MatrixColor(
         "city.jpg",
         im.matrix.desaturate() * im.matrix.tint(0.9, 0.9, 1.0))
 
-first desaturates the image, and then tints it blue. When the
-intermediate image is not needed, multiplying matrices is far
-more efficient, in both time and image cache space, than using
-two im.MatrixColors.
+entsättigt das Bild zuerst und färbt es anschließend blau ein. Wird das
+Zwischenbild nicht benötigt, ist die Multiplikation von Matrizen
+sowohl zeitlich als auch im Hinblick auf den Bild-Cache deutlich
+effizienter als zwei verschachtelte ``im.MatrixColor``-Aufrufe.
 
 .. warning::
 
-    The new Matrix objects multiply in the opposite order as the im.Matrixcolor
-    ones. With X being the Matrix corresponding to im.Matrixcolor.x,
-    ``C*B*A`` will be the Matrix corresponding to ``im.a*im.b*im.c``.
+    Die neuen ``Matrix``-Objekte multiplizieren in der umgekehrten
+    Reihenfolge wie die von ``im.MatrixColor``. Steht ``X`` für die
+    ``Matrix`` zu ``im.MatrixColor.x``, entspricht ``C*B*A`` dem
+    Ausdruck ``im.a*im.b*im.c``.
 
 .. include:: inc/im_matrixcolor
 .. include:: inc/im_matrix
