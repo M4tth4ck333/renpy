@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
-# Fixes line endings and adds UTF-8 BOM to all rpy files in a
-# directory.
+# Korrigiert Zeilenenden und ergänzt eine UTF-8-BOM bei allen .rpy-Dateien
+# in einem Verzeichnis.
 
 from __future__ import print_function
 import os
