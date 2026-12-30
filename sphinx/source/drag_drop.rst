@@ -1,60 +1,58 @@
 .. _drag-and-drop:
 
-Drag and Drop
+Drag-and-Drop
 =============
 
-Ren'Py includes drag and drop displayables that allow things to be
-moved around the screen with the mouse. Some of the uses of dragging
-are:
+Ren'Py enthält Drag-and-Drop-Displayables, mit denen sich Elemente per
+Maus auf dem Bildschirm verschieben lassen. Typische Einsatzfälle sind:
 
-* Allowing windows to be repositioned by the user, storing the window
-  positions.
-* Card games that require cards to be dragged around the screen. (For
-  example, solitaire.)
-* Inventory systems.
-* Drag-to-reorder systems.
+- Fenster durch den Nutzer neu positionieren lassen und die Positionen
+  speichern.
+- Kartenspiele, bei denen Karten über den Bildschirm gezogen werden
+  müssen (z. B. Solitaire).
+- Inventarsysteme.
+- Systeme zum Neuordnen per Drag-and-Drop.
 
-The drag and drop displayables make it possible to implement these and
-other uses of drag and drop. There are two classes involved here. The
-Drag class represents either something that can be dragged around the
-screen, something that can have a draggable dropped onto it, or
-something that can do both. The DragGroup class represents a group of
-Drags – for a drag and drop to occur, both Drags must be part of the
-same drag group.
+Die Drag-and-Drop-Displayables ermöglichen diese und weitere
+Anwendungen. Beteiligt sind zwei Klassen: ``Drag`` steht für ein
+Element, das sich verschieben lässt, auf das ein ziehbares Element
+abgelegt werden kann oder beides. ``DragGroup`` steht für eine Gruppe
+von ``Drag``-Objekten – damit ein Ablegen (Drop) stattfindet, müssen
+beide ``Drag``-Objekte derselben Gruppe angehören.
 
-The drag and drop system can be used either through the :doc:`Screen
-Language <screens>` or directly as displayables. It makes sense to use
-the screen language when you don't need to refer to the Drags that you
-create after they've been created. This might be the case if the
-draggable represents a window that the user places on the screen. If
-you need to refer to the drags after they've been created, then it's
-often better to create Drags directly, and add them to a DragGroup.
+Das Drag-and-Drop-System lässt sich über die :doc:`Screen-Sprache
+<screens>` oder direkt als Displayables nutzen. Die Screen-Sprache ist
+sinnvoll, wenn nach dem Erstellen nicht mehr direkt auf die ``Drag``-Objekte
+verwiesen werden muss (etwa bei einem frei platzierbaren Fenster).
+Müssen die Drags später gezielt referenziert werden, empfiehlt es sich
+oft, sie direkt zu erzeugen und einer ``DragGroup`` hinzuzufügen.
 
-Dropping
---------
+Ablegen (Dropping)
+------------------
 
-There are two ways Ren'Py can process a drop:
+Ren'Py kann einen Drop auf zwei Arten verarbeiten:
 
-* If `mouse_drop` is true, the drag will be dropped onto the droppable
-  that is directly below the mouse cursor.
-* If `mouse_drop` is false, the default, the drop will occur onto
-  the droppable that most fully overlaps with the drag.
+- Ist ``mouse_drop`` wahr, wird das Drag auf dem Droppable abgelegt,
+  das direkt unter dem Mauszeiger liegt.
+- Ist ``mouse_drop`` falsch (Standard), erfolgt der Drop auf dem
+  Droppable, das sich am stärksten mit dem Drag überschneidet.
 
-Unlike when starting a drag, where `focus_mask` is used, dropping considers
-the entire rectangular areas of the draggable and droppable, including any
-transparent pixels. You may need to design your drag and drop displayables
-to take this into account, by being generally rectangular in shape.
+Anders als beim Starten eines Drags, wo ``focus_mask`` verwendet wird,
+berücksichtigt das Ablegen die gesamten rechteckigen Flächen von Drag
+und Droppable – einschließlich transparenter Pixel. Du solltest deine
+Drag-and-Drop-Displayables daher entsprechend gestalten, dass sie im
+Wesentlichen rechteckig sind.
 
 Displayables
 ------------
 
 .. include:: inc/drag_drop
 
-Examples
---------
+Beispiele
+---------
 
-An example of a say screen that allows the user to choose the location
-of the window by dragging it around the screen.::
+Ein Beispiel für einen ``say``-Screen, bei dem der Nutzer die Position
+des Fensters durch Ziehen wählen kann::
 
     screen say(who, what):
 
@@ -66,7 +64,7 @@ of the window by dragging it around the screen.::
             xalign 0.5
 
             window id "window":
-                # Ensure that the window is smaller than the screen.
+                # Sicherstellen, dass das Fenster kleiner als der Bildschirm ist.
                 xmaximum 600
 
                 has vbox
@@ -76,9 +74,9 @@ of the window by dragging it around the screen.::
 
                 text what id "what"
 
-Here's a more complicated example, one that shows how dragging can be
-used to influence gameplay. It shows how dragging can be used to
-send a character to a location::
+Hier ist ein komplexeres Beispiel, das zeigt, wie Ziehen das Gameplay
+beeinflussen kann – konkret das Versetzen eines Charakters an einen
+Ort::
 
     init python:
 
@@ -94,14 +92,14 @@ send a character to a location::
 
     screen send_detective_screen:
 
-        # A map as background.
+        # Eine Karte als Hintergrund.
         add "europe.jpg"
 
-        # A drag group ensures that the detectives and the cities can be
-        # dragged to each other.
+        # Eine Drag-Gruppe stellt sicher, dass Detektive und Städte
+        # aufeinander gezogen werden können.
         draggroup:
 
-            # Our detectives.
+            # Unsere Detektive.
             drag:
                 drag_name "Ivy"
                 droppable False
@@ -117,7 +115,7 @@ send a character to a location::
 
                 add "zack.png"
 
-            # The cities they can go to.
+            # Die Städte, in die sie reisen können.
             drag:
                 drag_name "London"
                 draggable False
@@ -140,8 +138,8 @@ send a character to a location::
         "Okay, we'll send [detective] to [city]."
 
 
-More complicated systems take significant programming skill to get
-right.
+Komplexere Systeme erfordern erhebliche Programmierkenntnisse, um
+sauber zu funktionieren.
 
 ..
     The `Ren'Py cardgame framework <http://www.renpy.org/wiki/renpy/Frameworks#Cardgame>`_
@@ -150,8 +148,8 @@ right.
 
 .. _as-example:
 
-The ``as`` clause can be used to bind a drag to variable, which can then be
-used to call methods on the drag. ::
+Mit der ``as``-Klausel lässt sich ein Drag an eine Variable binden,
+über die anschließend Methoden auf dem Drag aufgerufen werden können::
 
     screen snap():
 
