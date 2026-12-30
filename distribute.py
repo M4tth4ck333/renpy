@@ -14,12 +14,14 @@ import compileall
 import json
 import py_compile
 import shutil
+import sqlite3
 import struct
 import subprocess
 import argparse
 import time
 import collections
 import zipfile
+from contextlib import contextmanager
 
 try:
     from importlib import reload
@@ -28,6 +30,7 @@ except ImportError:
 
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(ROOT, "releases.sqlite3")
 
 # The files that must be in every SDK zip, relative to the directory in the zip.
 REQUIRED_SDK_FILES = [
@@ -45,6 +48,105 @@ REQUIRED_SDK_FILES = [
 
 # The flags field of a .pyc file that was compiled using CHECKED_HASH.
 CHECKED_HASH_FLAGS = 0b11
+
+
+@contextmanager
+def pushd(path):
+    """Temporarily changes the working directory and restores it on exit."""
+    prev = os.getcwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(prev)
+
+
+class BuildLogORM:
+    """Minimal sqlite3 ORM layer to record build verification results."""
+
+    def __init__(self, db_path=DB_PATH):
+        self.conn = sqlite3.connect(db_path)
+        self.conn.row_factory = sqlite3.Row
+        with self.conn:
+            self.conn.execute("PRAGMA foreign_keys = ON")
+
+    def close(self):
+        self.conn.close()
+
+    def init_schema(self):
+        with self.conn:
+            self.conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS releases (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    version TEXT NOT NULL UNIQUE,
+                    short_version TEXT NOT NULL,
+                    branch TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'planned',
+                    notes_source TEXT NOT NULL DEFAULT ''
+                )
+                """
+            )
+            self.conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS build_runs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    version TEXT NOT NULL,
+                    full_version TEXT NOT NULL,
+                    destination TEXT NOT NULL,
+                    fast INTEGER NOT NULL DEFAULT 0,
+                    signed INTEGER NOT NULL DEFAULT 0,
+                    status TEXT NOT NULL DEFAULT 'started',
+                    duration_sec REAL NOT NULL DEFAULT 0.0,
+                    error TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+
+    def record_build(
+        self,
+        version,
+        full_version,
+        destination,
+        fast,
+        signed,
+        status,
+        duration_sec=0.0,
+        error="",
+    ):
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT INTO build_runs (
+                    version, full_version, destination, fast, signed, status, duration_sec, error
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    version,
+                    full_version,
+                    destination,
+                    int(bool(fast)),
+                    int(bool(signed)),
+                    status,
+                    float(duration_sec),
+                    error,
+                ),
+            )
+            if status == "verified":
+                self.conn.execute(
+                    """
+                    INSERT INTO releases (version, short_version, branch, status, notes_source)
+                    VALUES (?, ?, ?, 'built', '')
+                    ON CONFLICT(version) DO UPDATE SET
+                        status = CASE
+                            WHEN releases.status IN ('uploaded', 'tagged') THEN releases.status
+                            ELSE 'built'
+                        END
+                    """,
+                    (version, version.partition("+")[0].rpartition(".")[0], ""),
+                )
 
 
 def check_tree(version_dict, fast=False, nightly=False, allow_dirty=False):
@@ -260,10 +362,7 @@ def ensure_license():
         os.symlink("sphinx/source/license.rst", "LICENSE.txt")
 
 
-def main():
-
-    start = time.time()
-
+def build_parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("version", nargs="?")
     ap.add_argument(
@@ -295,224 +394,269 @@ def main():
     )
     ap.add_argument("--allow-dirty", action="store_true", help="Allow a full build from a dirty git tree.")
     ap.add_argument("--check-tree", action="store_true", help="Check the git tree can be built from, then exit.")
+    ap.add_argument("--db", default=DB_PATH, help="Path to SQLite build log database.")
+    ap.add_argument(
+        "--allow-external-python",
+        action="store_true",
+        help="Allow running from an IPython3/external Python outside ROOT/lib.",
+    )
+    return ap
 
-    args = ap.parse_args()
+
+def main(argv=None):
+    start = time.time()
+    ap = build_parser()
+
+    in_ipython = "get_ipython" in globals() and get_ipython() is not None
+    if argv is not None:
+        args = ap.parse_args(argv)
+    elif in_ipython:
+        args, _ = ap.parse_known_args([])
+    else:
+        args = ap.parse_args()
 
     if args.sign is None:
         args.sign = not args.fast
 
-    os.chdir(ROOT)
+    orm = BuildLogORM(args.db)
+    orm.init_schema()
 
-    import renpy.versions
-
-    if args.print_version == "short":
-        print("{}.{}.{}".format(*renpy.version_tuple[:3]))
-        return
-    elif args.print_version:
-        print(renpy.version_only)
-        return
-
-    if args.check_tree:
-        check_tree(renpy.versions.get_git_version(args.nightly), args.fast, args.nightly, args.allow_dirty)
-        return
-
-    version_dict = renpy.versions.generate_vc_version(nightly=args.nightly)
-
-    if args.vc_version_only:
-        return
-
-    if not os.path.abspath(sys.executable).startswith(ROOT + "/lib"):
-        raise Exception("Distribute must be run with the python in lib/.")
-
-    if args.sign:
-        os.environ["RENPY_MAC_IDENTITY"] = "Developer ID Application: Tom Rothamel (XHTE5H7Z79)"
-
-    if PY2 and not sys.flags.optimize:
-        raise Exception("Not running with python optimization.")
+    destination = ""
+    full_version = ""
 
     try:
-        vc_version_base = os.path.splitext(renpy.vc_version.__file__)[0]
+        with pushd(ROOT):
+            import renpy.versions
 
-        # Delete the .pyc and .pyo files, as reload can choose one of them instead
-        # of the new .py file.
-        for fn in [vc_version_base + ".pyc", vc_version_base + ".pyo"]:
-            if os.path.exists(fn):
-                os.unlink(fn)
+            if args.print_version == "short":
+                print("{}.{}.{}".format(*renpy.version_tuple[:3]))
+                return 0
+            elif args.print_version:
+                print(renpy.version_only)
+                return 0
 
-        reload(renpy.vc_version)
-    except Exception:
-        import renpy.vc_version
+            if args.check_tree:
+                check_tree(renpy.versions.get_git_version(args.nightly), args.fast, args.nightly, args.allow_dirty)
+                return 0
 
-    # A normal reload is fine, as renpy/__init__.py won't change.
-    reload(renpy)
+            version_dict = renpy.versions.generate_vc_version(nightly=args.nightly)
 
-    check_tree(version_dict, args.fast, args.nightly, args.allow_dirty)
+            if args.vc_version_only:
+                return 0
 
-    if args.version is None:
-        if args.nightly:
-            args.version = renpy.version_only
-        else:
-            args.version = ".".join(str(i) for i in renpy.version_tuple[:-1])
+            if not (in_ipython or args.allow_external_python):
+                if not os.path.abspath(sys.executable).startswith(ROOT + "/lib"):
+                    raise Exception("Distribute must be run with the python in lib/.")
 
-    if args.append_version:
-        args.version += "-" + renpy.version_only
+            if args.sign:
+                os.environ["RENPY_MAC_IDENTITY"] = "Developer ID Application: Tom Rothamel (XHTE5H7Z79)"
 
-    # Check that the versions match.
-    full_version = renpy.version_only  # @UndefinedVariable
+            if PY2 and not sys.flags.optimize:
+                raise Exception("Not running with python optimization.")
 
-    if "-" not in args.version and not full_version.startswith(args.version):
-        raise Exception("The command-line and Ren'Py versions do not match.")
+            try:
+                vc_version_base = os.path.splitext(renpy.vc_version.__file__)[0]
 
-    os.environ["RENPY_BUILD_VERSION"] = args.version
+                # Delete the .pyc and .pyo files, as reload can choose one of them instead
+                # of the new .py file.
+                for fn in [vc_version_base + ".pyc", vc_version_base + ".pyo"]:
+                    if os.path.exists(fn):
+                        os.unlink(fn)
 
-    # The destination directory.
-    destination = os.path.join("dl", args.version)
+                reload(renpy.vc_version)
+            except Exception:
+                import renpy.vc_version
 
-    if args.variant:
-        destination += "-" + args.variant
+            # A normal reload is fine, as renpy/__init__.py won't change.
+            reload(renpy)
 
-    # Keep fast builds, which are incomplete, away from the files of a full build.
-    if args.fast:
-        destination += "-fast"
+            check_tree(version_dict, args.fast, args.nightly, args.allow_dirty)
 
-    if os.path.exists(os.path.join(destination, "checksums.txt")):
-        raise Exception("The checksums.txt file exists.")
+            if args.version is None:
+                if args.nightly:
+                    args.version = renpy.version_only
+                else:
+                    args.version = ".".join(str(i) for i in renpy.version_tuple[:-1])
 
-    print("Version {} ({})".format(args.version, full_version))
+            if args.append_version:
+                args.version += "-" + renpy.version_only
 
-    renpy_sh = "./renpy.sh"
+            # Check that the versions match.
+            full_version = renpy.version_only  # @UndefinedVariable
 
-    ensure_license()
+            if "-" not in args.version and not full_version.startswith(args.version):
+                raise Exception("The command-line and Ren'Py versions do not match.")
 
-    # Compile all the python files.
-    compile_python("renpy/")
+            os.environ["RENPY_BUILD_VERSION"] = args.version
 
-    # Compile the various games.
-    if not args.fast:
-        for i in ["tutorial", "launcher", "the_question"]:
-            print("Compiling", i)
-            subprocess.check_call([renpy_sh, i, "compile"])
+            # The destination directory.
+            destination = os.path.join("dl", args.version)
 
-    # Kick off the rapt build.
-    if not args.fast:
-        print("Cleaning RAPT.")
+            if args.variant:
+                destination += "-" + args.variant
 
-        sys.path.insert(0, os.path.join(ROOT, "rapt", "buildlib"))
+            # Keep fast builds, which are incomplete, away from the files of a full build.
+            if args.fast:
+                destination += "-fast"
 
-        import rapt.interface  # type: ignore
-        import rapt.build  # type: ignore
+            if os.path.exists(os.path.join(destination, "checksums.txt")):
+                raise Exception("The checksums.txt file exists.")
 
-        interface = rapt.interface.Interface()
-        rapt.build.distclean(interface)
+            print("Version {} ({})".format(args.version, full_version))
 
-        print("Compiling RAPT and renios.")
+            renpy_sh = "./renpy.sh"
 
-        compile_python("rapt/buildlib/")
-        compile_python("renios/buildlib/")
+            ensure_license()
 
-    if not os.path.exists(destination):
-        os.makedirs(destination)
+            # Compile all the python files.
+            compile_python("renpy/")
 
-    zip_rapt_symbols(destination)
+            # Compile the various games.
+            if not args.fast:
+                for i in ["tutorial", "launcher", "the_question"]:
+                    print("Compiling", i)
+                    subprocess.check_call([renpy_sh, i, "compile"])
 
-    if args.fast:
-        cmd = [
-            renpy_sh,
-            "launcher",
-            "distribute",
-            "launcher",
-            "--package",
-            "sdk",
-            "--destination",
-            destination,
-            "--no-update",
-        ]
+            # Kick off the rapt build.
+            if not args.fast:
+                print("Cleaning RAPT.")
 
-    else:
-        cmd = [
-            renpy_sh,
-            "launcher",
-            "distribute",
-            "launcher",
-            "--destination",
-            destination,
-        ]
+                sys.path.insert(0, os.path.join(ROOT, "rapt", "buildlib"))
 
-        if args.notarized:
-            cmd.extend([
-                "--macapp",
-                "notarized/out",
-            ])
+                import rapt.interface  # type: ignore
+                import rapt.build  # type: ignore
 
-    print()
-    subprocess.check_call(cmd)
+                interface = rapt.interface.Interface()
+                rapt.build.distclean(interface)
 
-    # Sign the update.
-    if not args.fast:
-        subprocess.check_call([
-            "uv",
-            "run",
-            "scripts/sign_update.py",
-            "/home/tom/ab/keys/renpy_private.pem",
-            os.path.join(destination, "updates.json"),
-        ])
+                print("Compiling RAPT and renios.")
 
-    # Write 7z.exe.
-    sdk = "renpy-{}-sdk".format(args.version)
+                compile_python("rapt/buildlib/")
+                compile_python("renios/buildlib/")
 
-    if not args.fast:
-        # shutil.copy("renpy-ppc.zip", os.path.join(destination, "renpy-ppc.zip"))
+            if not os.path.exists(destination):
+                os.makedirs(destination)
 
-        with open("7z.sfx", "rb") as f:
-            sfx = f.read()
+            zip_rapt_symbols(destination)
 
-        os.chdir(destination)
+            if args.fast:
+                cmd = [
+                    renpy_sh,
+                    "launcher",
+                    "distribute",
+                    "launcher",
+                    "--package",
+                    "sdk",
+                    "--destination",
+                    destination,
+                    "--no-update",
+                ]
+            else:
+                cmd = [
+                    renpy_sh,
+                    "launcher",
+                    "distribute",
+                    "launcher",
+                    "--destination",
+                    destination,
+                ]
 
-        if os.path.exists(sdk):
-            shutil.rmtree(sdk)
+                if args.notarized:
+                    cmd.extend([
+                        "--macapp",
+                        "notarized/out",
+                    ])
 
-        subprocess.check_call(["unzip", "-q", sdk + ".zip"])
+            print()
+            subprocess.check_call(cmd)
 
-        if os.path.exists(sdk + ".7z"):
-            os.unlink(sdk + ".7z")
+            # Sign the update.
+            if not args.fast:
+                subprocess.check_call([
+                    "uv",
+                    "run",
+                    "scripts/sign_update.py",
+                    "/home/tom/ab/keys/renpy_private.pem",
+                    os.path.join(destination, "updates.json"),
+                ])
 
-        sys.stdout.write("Creating -sdk.7z")
+            # Write 7z.exe.
+            sdk = "renpy-{}-sdk".format(args.version)
 
-        p = subprocess.Popen(["7z", "a", sdk + ".7z", sdk], stdout=subprocess.PIPE)
-        for i, _l in enumerate(p.stdout):  # type: ignore
-            if i % 10 != 0:
-                continue
+            if not args.fast:
+                # shutil.copy("renpy-ppc.zip", os.path.join(destination, "renpy-ppc.zip"))
 
-            sys.stdout.write(".")
-            sys.stdout.flush()
+                with open("7z.sfx", "rb") as f:
+                    sfx = f.read()
 
-        if p.wait() != 0:
-            raise Exception("7z failed")
+                with pushd(destination):
+                    if os.path.exists(sdk):
+                        shutil.rmtree(sdk)
 
-        with open(sdk + ".7z", "rb") as f:
-            data = f.read()
+                    subprocess.check_call(["unzip", "-q", sdk + ".zip"])
 
-        with open(sdk + ".7z.exe", "wb") as f:
-            f.write(sfx)
-            f.write(data)
+                    if os.path.exists(sdk + ".7z"):
+                        os.unlink(sdk + ".7z")
 
-        os.unlink(sdk + ".7z")
-        shutil.rmtree(sdk)
+                    sys.stdout.write("Creating -sdk.7z")
 
-    else:
-        os.chdir(destination)
+                    p = subprocess.Popen(["7z", "a", sdk + ".7z", sdk], stdout=subprocess.PIPE)
+                    for i, _l in enumerate(p.stdout):  # type: ignore
+                        if i % 10 != 0:
+                            continue
 
-        if os.path.exists(sdk + ".7z.exe"):
-            os.unlink(sdk + ".7z.exe")
+                        sys.stdout.write(".")
+                        sys.stdout.flush()
 
-    os.chdir(ROOT)
+                    if p.wait() != 0:
+                        raise Exception("7z failed")
 
-    verify_distribution(destination, args.version, full_version, args.fast, args.sign)
+                    with open(sdk + ".7z", "rb") as f:
+                        data = f.read()
 
-    print()
+                    with open(sdk + ".7z.exe", "wb") as f:
+                        f.write(sfx)
+                        f.write(data)
 
-    print("Distribute took {:.0f} seconds.".format(time.time() - start))
+                    os.unlink(sdk + ".7z")
+                    shutil.rmtree(sdk)
+            else:
+                with pushd(destination):
+                    if os.path.exists(sdk + ".7z.exe"):
+                        os.unlink(sdk + ".7z.exe")
+
+            verify_distribution(destination, args.version, full_version, args.fast, args.sign)
+
+            elapsed = time.time() - start
+            orm.record_build(
+                version=args.version or "",
+                full_version=full_version,
+                destination=destination,
+                fast=args.fast,
+                signed=args.sign,
+                status="verified",
+                duration_sec=elapsed,
+            )
+
+            print()
+            print("Distribute took {:.0f} seconds.".format(elapsed))
+            return 0
+    except Exception as exc:
+        elapsed = time.time() - start
+        orm.record_build(
+            version=(args.version if "args" in locals() and args.version else ""),
+            full_version=full_version,
+            destination=destination,
+            fast=(args.fast if "args" in locals() else False),
+            signed=(args.sign if "args" in locals() else False),
+            status="build_failed",
+            duration_sec=elapsed,
+            error=str(exc),
+        )
+        raise
+    finally:
+        orm.close()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
