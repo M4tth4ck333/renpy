@@ -1,104 +1,103 @@
 .. _3dstage:
 
-3D Stage
+3D-Bühne
 ========
 
-The 3D Stage, named after the stages that plays are performed on, is a concept
-that allows displayables to be positioned in 3 dimensions. Ren'Py will then
-render the displayables with the proper perspective, and will also make the
-z dimension available, to make things like lighting and depth rendering
-possible.
+Die 3D-Bühne – benannt nach der Bühne im Theater – ist ein Konzept, mit dem
+Displayables im dreidimensionalen Raum positioniert werden können. Ren'Py
+rendert die Displayables dann mit korrekter Perspektive und stellt die
+z-Dimension zur Verfügung, wodurch Dinge wie Beleuchtung und Tiefenrendering
+möglich werden.
 
-Coordinates
+Koordinaten
 -----------
 
-Probably the most important thing to understand about the 3D Stage is the
-coordinate system that Ren'Py uses for the 3D state. Here's the coordinate
-system that's used to place displayables in 2D:
+Das Wichtigste am Koordinatensystem der 3D-Bühne in Ren'Py ist der Bezug zum
+2D-System. So werden Displayables in 2D platziert:
 
 .. image:: axes_3d_1.png
 
-In 2D, the rectangle is the size of the screen, and the width and height
-of the visible area is set using :func:`gui.init` (usually when first making
-a new game).
+In 2D entspricht das Rechteck der Bildschirmgröße; Breite und Höhe des
+sichtbaren Bereichs werden über :func:`gui.init` festgelegt (üblicherweise
+beim Anlegen eines neuen Spiels).
 
 .. image:: axes_3d_2.png
 
-The 3D stage extends this coordinate system with a new axis, one facing
-towards the viewer, so that values greater than 0 bring an image closer
-(and make it bigger), and those less than 0 move the image away from the viewer
-(and make it smaller).
+Die 3D-Bühne erweitert dieses Koordinatensystem um eine neue Achse, die zum
+Betrachter hin zeigt: Werte größer als 0 holen ein Bild näher heran (und
+machen es größer), Werte kleiner als 0 bewegen es vom Betrachter weg (und
+machen es kleiner).
 
 .. image:: axes_3d_3.png
 
-Finally, when a rotation in 3d happens, it's in the directions given here:
+Bei einer Rotation in 3D gelten folgende Richtungen:
 
-* When rotating around Z, X moves toward Y.
-* When rotating around X, Y moves toward Z.
-* When rotating around Y, Z moves toward X.
+- Bei Rotation um Z bewegt sich X in Richtung Y.
+- Bei Rotation um X bewegt sich Y in Richtung Z.
+- Bei Rotation um Y bewegt sich Z in Richtung X.
 
-These coordinate systems are based on those used in Ren'Py, making it
-easy to move from 2D to the 3D stage. When importing 3D models, coordinate
-transforms may be applied to ensure the model coordinates are sensible.
+Diese Koordinatensysteme bauen auf den gewohnten Ren'Py-Koordinaten auf, sodass
+der Wechsel von 2D auf die 3D-Bühne leichtfällt. Beim Importieren von
+3D-Modellen können Koordinatentransformationen angewendet werden, damit die
+Modellkoordinaten sinnvoll ausgerichtet sind.
 
-Camera
+Kamera
 ------
 
-The initial placement of the camera is controlled by the parameters to
-:func:`gui.init`. First, Ren'Py uses `width` and `fov` to compute the
-default `z` distance. For the default `fov` of 75:
+Die anfängliche Positionierung der Kamera wird über die Parameter von
+:func:`gui.init` gesteuert. Zunächst berechnet Ren'Py aus `width` und `fov`
+den Standard-Abstand `z`. Bei dem Standardwert `fov` von 75 gilt:
 
-* When width = 1280, z is about 834
-* When width = 1920, z is about 1251
-* When width = 3840, z is about 2502
+- Bei width = 1280 liegt z etwa bei 834
+- Bei width = 1920 liegt z etwa bei 1251
+- Bei width = 3840 liegt z etwa bei 2502
 
-Where the actual value of z is less than 1 higher than the values given
-here. The default z placement can be overridden with the :tpref:`perspective`
-style property, or the :var:`config.perspective` variable.
+Der tatsächliche Wert von z liegt knapp unter 1 über den hier genannten Werten.
+Die Standard-z-Position lässt sich über die Style-Eigenschaft
+:tpref:`perspective` oder die Variable :var:`config.perspective` überschreiben.
 
-Ren'Py automatically applies an offset of (`width` / 2, `height` / 2, `z`)
-to the camera, and it looks down the -Z axis.
+Ren'Py wendet automatisch einen Versatz von (`width` / 2, `height` / 2, `z`)
+auf die Kamera an und blickt entlang der -Z-Achse.
 
-The `z` distance is also the distance from the camera to the plane where
-pixels on-screen have the same size as they do in the original images (ignoring
-window scaling). Increasing the camera's z position will make everything
-smaller, while decreasing it will make everything bigger.
+Der `z`-Abstand ist zugleich der Abstand von der Kamera zu der Ebene, auf der
+Pixel am Bildschirm genauso groß sind wie in den Originalbildern (ohne
+Fensterskalierung). Erhöht man die z-Position der Kamera, wird alles kleiner;
+verringert man sie, wird alles größer.
 
-Finally, :tpref:`perspective` and :var:`config.perspective` describe the
-near and far planes, defaulting to 100 and 100000, respectively. This
-means that when an image is closer than 100 z-units from the camera,
-it disappears, and it also disappears if it's more than 100,000 z-units
-away.
+Schließlich beschreiben :tpref:`perspective` und :var:`config.perspective` die
+Near- und Far-Clipping-Ebenen, standardmäßig 100 bzw. 100000. Ist ein Bild
+weniger als 100 z-Einheiten von der Kamera entfernt, verschwindet es; ist es
+mehr als 100.000 z-Einheiten entfernt, ebenfalls.
 
 .. var:: config.perspective = (100, z, 100000)
 
-    The default value used when :tpref:`perspective` is not set to a 3-tuple.
-    ``z`` depends on the size of the game, as defined above.
+    Der Standardwert, wenn :tpref:`perspective` nicht auf ein 3-Tupel gesetzt
+    ist. ``z`` hängt wie oben beschrieben von der Spielgröße ab.
 
 
-Using the 3D Stage
-------------------
+Verwendung der 3D-Bühne
+-----------------------
 
-The first thing to do to use the 3D stage is to enable it for a layer, using
-the ``camera`` statement. If no layer name is provided, ``master`` is used by
-default. This is usually done with::
+Um die 3D-Bühne zu nutzen, aktiviert man sie zuerst für einen Layer über die
+``camera``-Anweisung. Ohne Layernamen wird standardmäßig ``master`` verwendet.
+Meist sieht das so aus::
 
-    # Enabling the 3D stage for the master layer.
+    # Aktiviert die 3D-Bühne für den master-Layer.
     camera:
         perspective True
 
-though it's possible that you'll want to include a default camera position, as
-described below.
+Unter Umständen möchte man zusätzlich eine Standard-Kameraposition angeben
+(siehe unten).
 
-Alternatively, you can provide a specific layer name to enable the 3D stage only
-for that layer. ::
+Alternativ lässt sich die 3D-Bühne gezielt nur für einen bestimmten Layer
+aktivieren::
 
-    # Enabling the 3D stage for the background layer.
+    # Aktiviert die 3D-Bühne für den background-Layer.
     camera background:
         perspective True
 
-Showing images (backgrounds and sprites) works the same way as it does in
-when using 2D coordinates. ::
+Das Anzeigen von Bildern (Hintergründe und Sprites) funktioniert genauso wie
+bei 2D-Koordinaten::
 
     scene bg washington
 
@@ -106,9 +105,8 @@ when using 2D coordinates. ::
 
     show eileen happy
 
-However, it's possible to use transforms to move these displayables in
-three dimensional space::
-
+Mit Transforms lassen sich diese Displayables jedoch im dreidimensionalen Raum
+bewegen::
 
     scene bg washington:
         xalign 0.5 yalign 1.0 zpos -1000
@@ -119,9 +117,10 @@ three dimensional space::
     show eileen happy:
         xalign 0.5 yalign 1.0 zpos 200
 
-As an ATL transform is given, the default transform is not used, and it's
-necessary to specify :tpref:`xalign` and :tpref:`yalign` to position the
-displayable in the x and y axes. Of course, transforms can also be used. ::
+Wird eine ATL-Transform angegeben, greift die Standard-Transform nicht mehr,
+und :tpref:`xalign` sowie :tpref:`yalign` müssen explizit gesetzt werden, um
+das Displayable auf X- und Y-Achse auszurichten. Natürlich lassen sich auch
+benannte Transforms einsetzen::
 
     transform zbg:
         zpos -100
@@ -138,203 +137,190 @@ displayable in the x and y axes. Of course, transforms can also be used. ::
 
     show eileen happy at center, z200
 
-
-If you try this, you'll see an empty space around the background. That's
-because by moving it back, it becomes smaller, and doesn't fill the screen.
-Ren'Py has an easy way of fixing this problem - :tpref:`zzoom`. Setting
-the :tpref:`zzoom` property to True will scale an image by the amount it was shrunk
-due to having a negative zpos. It's useful for backgrounds. ::
+Probiert man das aus, entsteht rund um den Hintergrund ein leerer Rand: Durch
+das Zurückschieben wird er kleiner und füllt den Bildschirm nicht mehr aus.
+Dafür bietet Ren'Py :tpref:`zzoom`. Auf ``True`` gesetzt, skaliert die
+Eigenschaft ein Bild um den Faktor, um den es durch ein negatives `zpos`
+verkleinert wurde. Das ist vor allem für Hintergründe nützlich::
 
     transform zbg:
         zpos -100 zzoom True
 
-It's also possible to use ATL to vary zpos, just like you would xpos and
-ypos. ::
+Auch per ATL lässt sich `zpos` wie `xpos` und `ypos` animieren::
 
     show eileen happy at center:
         zpos 0
         linear 4.0 zpos 200
 
-Note that zpos can interact strangely with positions like ``left`` and ``right``,
-and with :propref:`xalign` and :propref:`yalign`. That's because Ren'Py will
-position the images in a three dimensional rectangular volume (like a cube, but
-not all the sides are the same length), and then apply perspective to the image,
-which can cause parts of the image to move offscreen.
+Hinweis: `zpos` kann mit Positionen wie ``left`` und ``right`` sowie mit
+:propref:`xalign` und :propref:`yalign` unerwartet interagieren. Ren'Py
+platziert die Bilder zunächst in einem 3D-Quader und wendet danach die
+Perspektive an, wodurch Bildteile aus dem Sichtfeld wandern können.
 
-It's possible to move the camera, as well, using ``camera``. For example, ::
+Über ``camera`` lässt sich auch die Kamera bewegen, zum Beispiel::
 
     camera:
         perspective True
         xpos 0
         linear 3.0 xpos 500
 
-When doing this, it probably makes sense to use background images that are
-larger than the window.
+Dabei sind Hintergrundbilder sinnvoll, die größer als das Fenster sind.
 
-If you apply a zpos to a sprite, and it doesn't take effect, the reason is
-probably because you omitted the ``perspective`` clause of the ``camera``
-transform.
+Zeigt `zpos` auf einem Sprite keine Wirkung, fehlt wahrscheinlich die
+``perspective``-Angabe in der ``camera``-Transform.
 
-The camera can be rotated, with::
+Drehen lässt sich die Kamera mit::
 
     camera:
         perspective True
         rotate 45
 
-As the camera is what is rotating, the rotation is in the opposite
-direction as one that rotates a displayable.
+Da sich die Kamera dreht, wirkt die Rotation entgegengesetzt zur Drehung eines
+einzelnen Displayables.
 
 
-Depth
+Tiefe
 -----
 
-By default, Ren'Py will display the images in its usual order, with the last
-image to be shown above the others. This might lead to odd results, like
-an image that is closer (using perspective) beign shown behind one that's
-farther away.
+Standardmäßig zeigt Ren'Py Bilder in der gewohnten Reihenfolge an, sodass das
+zuletzt gezeigte Bild über den anderen liegt. Das kann zu seltsamen Effekten
+führen – etwa wenn ein perspektivisch näheres Bild hinter einem entfernteren
+erscheint.
 
-If your game shows images out of order like this, you can tell the GPU
-to sort by depth, using :tpref:`gl_depth`::
+Wenn Bilder so in falscher Reihenfolge liegen, kann die GPU über
+:tpref:`gl_depth` nach Tiefe sortieren::
 
     camera:
         perspective True
         gl_depth True
 
-Slight rounding errors can cause images that are nominally at the same depth to
-appear above or below each other. Flattening these images and displaying them
-together may be the solution to this.
+Kleine Rundungsfehler können dazu führen, dass Bilder mit nominell gleicher
+Tiefe übereinander flackern oder vertauscht wirken. Das Abflachen (Flatten)
+und gemeinsame Anzeigen solcher Bilder kann das lösen.
 
-Matrix Transforms
+Matrix-Transforms
 -----------------
 
-Ren'Py uses the :tpref:`matrixtransform` transform property to apply a matrix
-to displayables, which allows an image to be scaled, offset, and rotated in
-three-dimensional space. This property takes either a :func:`Matrix` or a
-TransformMatrix (defined below), and applies it to the vertices at the corners
-of the images being displayed.
+Über die Transform-Eigenschaft :tpref:`matrixtransform` lässt sich eine Matrix
+auf Displayables anwenden, um Bilder im 3D-Raum zu skalieren, zu versetzen und
+zu drehen. Sie erwartet ein :func:`Matrix` oder eine TransformMatrix (siehe
+unten) und wendet sie auf die Eckpunkte der dargestellten Bilder an.
 
-Ren'Py uses the :tpref:`matrixanchor` transform property to make applying a
-matrix easier. This defaults to (0.5, 0.5), and is translated to a pixel offset
-inside the image being transformed using the usual Ren'Py anchor rules. (If it's
-an integer or absolute, it's considered a number of pixels, otherwise it's a
-fraction of the size of the image.)
+:tpref:`matrixanchor` erleichtert den Umgang damit. Der Standardwert ist
+``(0.5, 0.5)`` und wird nach den üblichen Ren'Py-Anchor-Regeln in einen
+Pixelversatz innerhalb des Bildes umgerechnet (Integer oder `absolute` als
+Pixel, sonst als Anteil der Bildgröße).
 
-Ren'Py applies the image by first shifting the image so the anchor is at (0, 0, 0).
-It then applies the transform, and then shifts it back by the same amount. Using
-the defaults, this means that the matrix will be applied to the center of the
-image.
+Ren'Py verschiebt das Bild zunächst so, dass der Anchor bei ``(0, 0, 0)``
+liegt, wendet die Transform an und verschiebt es um denselben Betrag zurück.
+Mit den Standardwerten wirkt die Matrix also auf die Bildmitte.
 
-For example::
+Beispiel::
 
     show eileen happy at center:
         matrixtransform RotateMatrix(45, 0, 0)
 
-Will rotate the image around the line going horizontally through it's center. The
-top of the image will move back, and then bottom of the image will move
-forwards.
+Das dreht das Bild um die waagerechte Linie durch seine Mitte: Der obere Rand
+wandert nach hinten, der untere nach vorn.
 
-Matrixes can be chained together with multiplication. It's easiest to think
-about them being applied right to left. In this example::
-
+Matrizen lassen sich durch Multiplikation verketten; am leichtesten liest man
+sie von rechts nach links. Im Beispiel::
 
     show eileen happy at center:
         matrixtransform RotateMatrix(45, 0, 0) * OffsetMatrix(0, -300, 0)
 
-The image will be shifted up by 300 pixels, and then will be rotated around
-the X axis.
+wird das Bild zuerst um 300 Pixel nach oben verschoben und dann um die
+X-Achse gedreht.
 
-Structural Similarity
-^^^^^^^^^^^^^^^^^^^^^^
+Strukturelle Ähnlichkeit
+^^^^^^^^^^^^^^^^^^^^^^^^
 
-In ATL, interpolating the :tpref:`matrixtransform` property requires the
-use of TransformMatrixes that have structural similarity. That means the same
-types of TransformMatrix, multiplied together in the same order.
+Bei der Interpolation von :tpref:`matrixtransform` in ATL müssen die
+TransformMatrix-Objekte strukturell ähnlich sein – also dieselben Typen in
+derselben Multiplikationsreihenfolge.
 
-As an example, the following will rotate and offset, then move back::
+Beispiel für Drehen, Versetzen und Zurückkehren::
 
     show eileen happy at center:
         matrixtransform RotateMatrix(0, 0, 0) * OffsetMatrix(0, 0, 0)
         linear 2.0 matrixtransform RotateMatrix(45, 0, 0) * OffsetMatrix(0, -300, 0)
         linear 2.0 matrixtransform RotateMatrix(0, 0, 0) * OffsetMatrix(0, 0, 0)
 
-While the first setting of matrixtransform may seem unnecessary, it is required
-to provide a base for the first linear interpolation. If it wasn't present, that
-interpolation would be skipped.
+Die erste Zuweisung von `matrixtransform` wirkt zwar überflüssig, wird aber als
+Ausgangsbasis für die erste lineare Interpolation benötigt; ohne sie würde
+diese übersprungen.
 
 
 TransformMatrix
 ---------------
 
-While Matrix objects are suitable for static transformations, they're not
-useful for animating changing transformations. It's also useful to have a way of
-taking common matrices and encapsulating them in a way that allows the
-matrix to be parameterized.
+Matrix-Objekte eignen sich für statische Transformationen, aber weniger für
+animierte Übergänge. Zudem ist es praktisch, häufige Matrizen kapseln und
+parametrisieren zu können.
 
-The TransformMatrix is a base class that is extended by a number of
-Matrix-creating classes. Instances of TransformMatrix are called by Ren'Py,
-and return Matrixes. TransformMatrix is well integrated with ATL, allowing
-for matrixtransform animations. ::
+TransformMatrix ist eine Basisklasse, von der mehrere Matrix-erzeugende
+Klassen erben. Ren'Py ruft Instanzen von TransformMatrix auf und erhält
+Matrix-Objekte zurück. Durch die ATL-Integration sind Animationen über
+`matrixtransform` gut abgedeckt::
 
     transform xrotate:
         matrixtransform RotateMatrix(0.0, 0.0, 0.0)
         linear 4.0 matrixtransform RotateMatrix(360.0, 0.0, 0.0)
         repeat
 
-Subclasses of TransformMatrix are expected to implement the ``__call__`` method.
-This method takes:
+Unterklassen von TransformMatrix sollen ``__call__`` implementieren. Die
+Methode erhält:
 
-* An old object to interpolate off of. This object may be of any class,
-  and may be None if no old object exists.
-* A value between 0.0 and 1.0, representing the point to interpolate.
-  0.0 is entirely the old object, and 1.0 is entirely the new object.
+- Ein altes Objekt als Ausgangspunkt für die Interpolation (beliebige Klasse
+  oder `None`, falls keines existiert).
+- Einen Wert zwischen 0.0 und 1.0 für den Interpolationspunkt (0.0 = komplett
+  altes Objekt, 1.0 = komplett neues Objekt).
 
-Built-In TransformMatrix Subclasses
------------------------------------
+Eingebaute TransformMatrix-Unterklassen
+-------------------------------------
 
-.. seealso:: :class:`SplineMatrix`, which works with TransformMatrix subclasses.
+.. seealso:: :class:`SplineMatrix`, das mit TransformMatrix-Unterklassen zusammenarbeitet.
 
-The following is the list of TransformMatrix subclasses that are built into
-Ren'Py.
+Die folgende Liste zeigt die in Ren'Py eingebauten TransformMatrix-Unterklassen.
 
 .. include:: inc/transform_matrix
 
 
-Transform Properties
---------------------
+Transform-Eigenschaften
+-----------------------
 
-The following transform properties are used by the 3D Stage.
+Die folgenden Transform-Eigenschaften werden von der 3D-Bühne verwendet.
 
 .. transform-property:: matrixanchor
 
     :type: (position, position)
     :default: (0.5, 0.5)
 
-    This gives the position of the matrix anchor relative to the image. If the
-    variables are floats, this is relative to the size of the child, otherwise
-    it's absolute pixels.
+    Legt die Position des Matrix-Anchors relativ zum Bild fest. Floats gelten
+    relativ zur Kindgröße, sonst als absolute Pixel.
 
-    This sets the location of the (0, 0, 0) point that point_to, orientation,
-    xrotate, yrotate, zrotate and matrixtransform apply their transforms to.
+    Bestimmt den Punkt ``(0, 0, 0)``, auf den `point_to`, `orientation`,
+    `xrotate`, `yrotate`, `zrotate` und `matrixtransform` ihre Transformationen
+    anwenden.
 
 .. transform-property:: point_to
 
     :type: (float, float, float), Camera, or None
     :default: None
 
-    This gives a position to which to point. The camera or the
-    displayable being transformed are rotated to face that point,
-    even if the position of the camera or the displayable is changed.
+    Gibt ein Ziel an, auf das ausgerichtet wird. Kamera oder transformiertes
+    Displayable drehen sich zu diesem Punkt – auch wenn sich ihre eigene
+    Position ändert.
 
-    If this is None, no point-of-interest rotation is applied.
+    Bei `None` erfolgt keine Ausrichtung auf ein Ziel.
 
-    If this is not None, this is a 3-tuple or an instance of :func:`Camera`.
-    An (x, y, z) format tuple represents the position of the point of interest.
-    An instance of Camera means to point at the camera.
+    Sonst ein 3-Tupel oder eine Instanz von :func:`Camera`. Ein ``(x, y, z)``-
+    Tupel bezeichnet den Zielpunkt, eine Camera-Instanz die Kamera selbst.
 
-    Note point_to isn't updated automatically. so, you should write like below if
-    you want it is updated::
+    Hinweis: `point_to` wird nicht automatisch aktualisiert. Für laufende
+    Nachführung schreibt man etwa::
 
-        # eileen always faces to the camera.
+        # Eileen zeigt immer auf die Kamera.
         show eileen happy at center:
             point_to Camera()
             0
@@ -347,103 +333,94 @@ The following transform properties are used by the 3D Stage.
     :type: (float, float, float) or None
     :default: None
 
-    This rotates the camera or the displayable. The three values are the
-    x, y, and z rotations, in degrees. The rotations are applied in x, y, z
-    order for displayables, and z, y, x order for the camera.
+    Dreht Kamera oder Displayable. Die drei Werte sind X-, Y- und
+    Z-Rotation in Grad – bei Displayables in der Reihenfolge X, Y, Z, bei der
+    Kamera in der Reihenfolge Z, Y, X.
 
-    When interpolation is used with orientation, the shortest path is taken
-    between the old and new orientations.
+    Bei Interpolation von `orientation` wird der kürzeste Weg zwischen alter
+    und neuer Ausrichtung gewählt.
 
-    If this is None, no orientation is applied.
+    Bei `None` erfolgt keine Orientierungsrotation.
 
 .. transform-property:: xrotate
 
     :type: float or None
     :default: None
 
-    This rotates the camera or the displayable around the x axis. The value is
-    the rotation, in degrees. Rotations are applied to displayables in x, y, z
-    order. Rotations are applied to the camera in z, y, x order.
+    Dreht Kamera oder Displayable um die X-Achse (in Grad). Reihenfolge:
+    X, Y, Z für Displayables, Z, Y, X für die Kamera.
 
-    If this is None, no x-axis rotation is applied.
+    Bei `None` erfolgt keine Rotation um die X-Achse.
 
 .. transform-property:: yrotate
 
     :type: float or None
     :default: None
 
-    This rotates the camera or the displayable around the y axis. The value is
-    the rotation, in degrees. Rotations are applied to displayables in x, y, z
-    order. Rotations are applied to the camera in z, y, x order.
+    Dreht Kamera oder Displayable um die Y-Achse (in Grad). Reihenfolge:
+    X, Y, Z für Displayables, Z, Y, X für die Kamera.
 
-    If this is None, no y-axis rotation is applied.
+    Bei `None` erfolgt keine Rotation um die Y-Achse.
 
 .. transform-property:: zrotate
 
     :type: float or None
     :default: None
 
-    This rotates the camera or the displayable around the z axis. The value is
-    the rotation, in degrees. Rotations are applied to displayables in x, y, z
-    order. Rotations are applied to the camera in z, y, x order.
+    Dreht Kamera oder Displayable um die Z-Achse (in Grad). Reihenfolge:
+    X, Y, Z für Displayables, Z, Y, X für die Kamera.
 
-    If this is None, no z-axis rotation is applied.
+    Bei `None` erfolgt keine Rotation um die Z-Achse.
 
 .. transform-property:: matrixtransform
 
     :type: None or Matrix or TransformMatrix
     :default: None
 
-    If not None, this gives a matrix that is used to transform the vertices
-    of the child of the transform. The transformation goes from the coordinates
-    used by the screen to the coordinates used by the child of the transform.
+    Falls nicht `None`, eine Matrix zum Transformieren der Eckpunkte des
+    Kind-Displayables (von Bildschirmkoordinaten in Koordinaten des Kinds).
 
-    Interpolations involving this property are only supported when using a
-    TransformMatrix, and when the TransformMatrix values are structurally similar,
-    as described above.
+    Interpolation wird nur für TransformMatrix unterstützt, sofern die Werte
+    wie oben beschrieben strukturell ähnlich sind.
 
 .. transform-property:: perspective
 
     :type: True or False or Float or (Float, Float, Float)
     :default: None
 
-    When applied to a transform, this enables perspective rendering. This
-    takes a triple, giving the near plane, z-distance to the 1:1 plane, and
-    far plane.
+    Aktiviert perspektivisches Rendering für eine Transform. Erwartet ein
+    Tripel aus Near-Ebene, z-Abstand zur 1:1-Ebene und Far-Ebene.
 
-    If a single float, the distances to the near and far planes are taken
-    from :var:`config.perspective`. If True, all three values are taken
-    from that variable.
+    Bei einem einzelnen Float stammen Near und Far aus :var:`config.perspective`.
+    Bei `True` werden alle drei Werte aus dieser Variable übernommen.
 
-    When perspective is not false, the meaning of the :tpref:`xpos`, :tpref:`ypos`,
-    :tpref:`zpos`, and :tpref:`rotate` are inverted, providing the effect of positioning the
-    camera rather than the child.
+    Ist `perspective` nicht falsch, kehrt sich die Wirkung von :tpref:`xpos`,
+    :tpref:`ypos`, :tpref:`zpos` und :tpref:`rotate` um – so, als würde die
+    Kamera statt des Kinds positioniert.
 
-    As the perspective transformation assumes it's aligned with the window,
-    it doesn't make sense to reposition it using :tpref:`xanchor`, and :tpref:`yanchor`,
-    or properties that set those, such as :tpref:`anchor`, :tpref:`align`, :tpref:`center`,
-    etc.
+    Da die Perspektive auf das Fenster ausgerichtet ist, ist ein Versetzen mit
+    :tpref:`xanchor`, :tpref:`yanchor` oder entsprechenden Eigenschaften
+    (`anchor`, `align`, `center` usw.) nicht sinnvoll.
 
 .. transform-property:: zpos
 
     :type: float
     :default: 0
 
-    This offsets the child along the z-axis. When perspective is false,
-    this is used directly, otherwise it is multiplied by -1 and used.
+    Versetzt das Kind entlang der Z-Achse. Ist `perspective` falsch, wird der
+    Wert direkt genutzt, sonst mit -1 multipliziert.
 
-    If setting this causes the child to disappear, it's likely that the
-    transform is not being used with a displayable where zpos is False.
+    Verschwindet das Kind dadurch, wird die Transform vermutlich bei einem
+    Displayable eingesetzt, bei dem `zpos` auf False steht.
 
 .. transform-property:: zzoom
 
     :type: bool
     :default: False
 
-    If this is true, the z-distance to the 1:1 plane (`zone`) is determined,
-    along with this displayable's zpos. The child is then scaled by (`zone` - `zpos`) / `zone`
-    in the x and y axes.
+    Ist dies wahr, wird der z-Abstand zur 1:1-Ebene (`zone`) zusammen mit
+    `zpos` ermittelt und das Kind auf X- und Y-Achse mit
+    (`zone` - `zpos`) / `zone` skaliert.
 
-    The intended use for this is in displaying a background with a negative `zpos`, which
-    would normally make the background small. Setting this to true means that the background
-    will be displayed at 1:1 size.
+    Gedacht für Hintergründe mit negativem `zpos`, die sonst zu klein wären:
+    Mit `True` erscheinen sie wieder in 1:1-Größe.
