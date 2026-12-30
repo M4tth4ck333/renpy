@@ -1,40 +1,49 @@
-HTTPS/HTTP Fetch
+================
+HTTPS/HTTP-Abruf
 ================
 
-Ren'Py supports fetching information over HTTP and HTTPS using the
-renpy.fetch function. This function:
+Ren'Py unterstützt das Abrufen von Informationen über HTTP und HTTPS
+mithilfe der Funktion ``renpy.fetch``. Diese Funktion:
 
-* Supports GET, POST, and PUT requests.
-* Support POSTing or PUTing data or json to the server.
-* Can return the result as bytes, a string, or a json object.
+- unterstützt ``GET``-, ``POST``- und ``PUT``-Anfragen,
+- unterstützt das Senden von Daten oder JSON an den Server per
+  ``POST`` oder ``PUT``,
+- kann das Ergebnis als Bytes, String oder JSON-Objekt zurückgeben.
 
-The fetch function is meant to be used in the main thread of Ren'Py, after
-the game has started. It can be used on desktop, mobile, or the web platform.
-When used on the web platform, when not fetching from the same server that
-originally served the game, the server must support `CORS <https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS>`_.
+Die ``fetch``-Funktion ist für die Verwendung im Haupt-Thread von
+Ren'Py nach dem Spielstart gedacht. Sie funktioniert auf Desktop,
+Mobilgeräten sowie auf der Web-Plattform. Auf der Web-Plattform muss
+der Server bei Anfragen an einen anderen Server als den, von dem das
+Spiel ursprünglich ausgeliefert wurde, `CORS
+<https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS>`__
+unterstützen.
 
-As a very simple example, this gets news from a server::
+Als ganz einfaches Beispiel ruft dies Neuigkeiten von einem Server ab::
 
     $ news = renpy.fetch("https://example.com/news.txt", result="text")
     "Here's the news: [news]"
 
-And this posts JSON to a server, and gets JSON back::
+Und dies sendet JSON an einen Server und empfängt JSON zurück::
 
     $ result = renpy.fetch("https://example.com/api", json={"name": "Ren'Py"}, result="json")
 
-As with any application that communicates over the network, security needs
-to be considered when using renpy.fetch, especially when displaying media
-returned this way. (Ren'Py is generally not hardened against malicious images,
-movies, and audio files.)
+Wie bei jeder Anwendung, die über das Netzwerk kommuniziert, muss bei
+der Verwendung von ``renpy.fetch`` die Sicherheit bedacht werden –
+insbesondere beim Anzeigen von auf diesem Weg erhaltenen Medien.
+(Ren'Py ist im Allgemeinen nicht gegen bösartige Bild-, Video- und
+Audiodateien gehärtet.)
 
-The progress of ongoing fetch requests can be displayed using the :class:`FetchProgressValue` bar value.
+Der Fortschritt laufender Fetch-Anfragen lässt sich über den Balkenwert
+:class:`FetchProgressValue` anzeigen.
 
 .. include:: inc/fetch
 
 Requests
 --------
 
-On desktop and mobile, Ren'Py includes the `Requests <https://requests.readthedocs.io/>`_
-library. This is more powerful, but doesn't integrate as well as renpy.fetch.
-(For example, Ren'Py will call :func:`renpy.pause` to wait for data, while
-requests will block, which could lead to problems like audio stalling.)
+Auf Desktop und Mobilgeräten bringt Ren'Py die Bibliothek `Requests
+<https://requests.readthedocs.io/>`__ mit. Sie ist leistungsfähiger,
+integriert sich aber nicht so gut wie ``renpy.fetch``. (Beispielsweise
+ruft Ren'Py beim Warten auf Daten :func:`renpy.pause` auf, während
+``requests`` blockiert, was zu Problemen wie stockendem Audio führen
+kann.)
