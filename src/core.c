@@ -5,30 +5,27 @@
 #include <math.h>
 #include <stddef.h>
 
-// Shows how to do this.
+// Zeigt, wie Big-Endian-Prüfungen aufgebaut sind.
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
 #endif
 
-/* Initializes the stuff found in this file.
+/* Initialisiert die in dieser Datei enthaltenen Schnittstellen.
  */
 void core_init() {
     import_renpy__pygame__surface();
 }
 
-/* This pixellates a 32-bit RGBA pygame surface to a destination
- * surface of a given size.
+/* Verpixelt ein 32-Bit-RGBA-Pygame-Surface in ein Ziel-Surface
+ * mit vorgegebener Größe.
  *
- * pysrc - The source pygame surface, which must be 32-bit RGBA.
- * pydst - The destination pygame surface, which should be 32-bit
- * RGBA, and locked.
- * avgwidth - The width of the pixels that will be averaged together.
- * avgheight - The height of the pixels that will be averaged
- * together.
- * outwidth - The width of pixels that will be written to the output.
- * outheight - The height of pixels that will be written to the
- * output.
+ * pysrc     - Quell-Surface (muss 32-Bit-RGBA sein).
+ * pydst     - Ziel-Surface (sollte 32-Bit-RGBA und gesperrt/locked sein).
+ * avgwidth  - Breite der Pixelblöcke, die gemittelt werden.
+ * avgheight - Höhe der Pixelblöcke, die gemittelt werden.
+ * outwidth  - Breite des Zielblocks pro virtuellem Pixel.
+ * outheight - Höhe des Zielblocks pro virtuellem Pixel.
  *
- * We assume that pysrc and pydst have been locked before we are called.
+ * Es wird vorausgesetzt, dass pysrc und pydst vor dem Aufruf gelockt wurden.
  */
 void pixellate32_core(PyObject *pysrc,
                       PyObject *pydst,
@@ -64,11 +61,11 @@ void pixellate32_core(PyObject *pysrc,
     srch = src->h;
     dsth = dst->h;
 
-    /* Compute the virtual width and height. */
+    /* Virtuelle Breite und Höhe berechnen. */
     vw = ( srcw + avgwidth - 1) / avgwidth;
     vh = ( srch + avgheight - 1) / avgheight;
 
-    /* Iterate through each of the virtual pixels. */
+    /* Über jedes virtuelle Pixel iterieren. */
 
     for (y = 0; y < vh; y++) {
         int srcy = avgheight * y;
@@ -100,9 +97,7 @@ void pixellate32_core(PyObject *pysrc,
                 dstxlimit = dstw;
             }
 
-            // Please note that these names are just
-            // suggestions... It's possible that alpha will be
-            // in r, for example.
+            // Kanalnamen sind nur Richtwerte; je nach Layout kann Alpha z. B. in r liegen.
             int r = 0;
             int g = 0;
             int b = 0;
@@ -110,13 +105,13 @@ void pixellate32_core(PyObject *pysrc,
 
             int number = 0;
 
-            // pos always points to the start of the current line.
+            // pos zeigt stets auf den Anfang der aktuellen Zeile.
             unsigned char *pos = &srcpixels[srcy * srcpitch + srcx * 4];
 
-            /* Sum up the pixel values. */
+            /* Pixelwerte aufsummieren. */
 
             for (j = srcy; j < srcylimit; j++) {
-                // po points to the current pixel.
+                // po zeigt auf das aktuelle Pixel.
                 unsigned char *po = pos;
 
                 for (i = srcx; i < srcxlimit; i++) {
@@ -130,13 +125,13 @@ void pixellate32_core(PyObject *pysrc,
                 pos += srcpitch;
             }
 
-            /* Compute the average pixel values. */
+            /* Durchschnittswerte berechnen. */
             r /= number;
             g /= number;
             b /= number;
             a /= number;
 
-            /* Write out the average pixel values. */
+            /* Durchschnittswerte in das Ziel schreiben. */
             pos = &dstpixels[dsty * dstpitch + dstx * 4];
             for (j = dsty; j < dstylimit; j++) {
                 unsigned char *po = pos;
@@ -157,20 +152,16 @@ void pixellate32_core(PyObject *pysrc,
 
 }
 
-/* This pixellates a 32-bit RGBA pygame surface to a destination
- * surface of a given size.
+/* Verpixelt ein 24-Bit-RGB-Surface in ein Ziel-Surface gegebener Größe.
  *
- * pysrc - The source pygame surface, which must be 32-bit RGBA.
- * pydst - The destination pygame surface, which should be 32-bit
- * RGBA, and locked.
- * avgwidth - The width of the pixels that will be averaged together.
- * avgheight - The height of the pixels that will be averaged
- * together.
- * outwidth - The width of pixels that will be written to the output.
- * outheight - The height of pixels that will be written to the
- * output.
+ * pysrc     - Quell-Surface (24-Bit-RGB).
+ * pydst     - Ziel-Surface (24-Bit-RGB, gesperrt/locked).
+ * avgwidth  - Breite der Pixelblöcke, die gemittelt werden.
+ * avgheight - Höhe der Pixelblöcke, die gemittelt werden.
+ * outwidth  - Breite des Zielblocks pro virtuellem Pixel.
+ * outheight - Höhe des Zielblocks pro virtuellem Pixel.
  *
- * We assume that pysrc and pydst have been locked before we are called.
+ * Es wird vorausgesetzt, dass pysrc und pydst vor dem Aufruf gelockt wurden.
  */
 void pixellate24_core(PyObject *pysrc,
                       PyObject *pydst,
@@ -206,11 +197,11 @@ void pixellate24_core(PyObject *pysrc,
     srch = src->h;
     dsth = dst->h;
 
-    /* Compute the virtual width and height. */
+    /* Virtuelle Breite und Höhe berechnen. */
     vw = ( srcw + avgwidth - 1) / avgwidth;
     vh = ( srch + avgheight - 1) / avgheight;
 
-    /* Iterate through each of the virtual pixels. */
+    /* Über jedes virtuelle Pixel iterieren. */
 
     for (y = 0; y < vh; y++) {
         int srcy = avgheight * y;
@@ -242,22 +233,20 @@ void pixellate24_core(PyObject *pysrc,
                 dstxlimit = dstw;
             }
 
-            // Please note that these names are just
-            // suggestions... It's possible that blue will be
-            // in r, for example.
+            // Kanalnamen sind nur Richtwerte; je nach Layout kann Blau z. B. in r liegen.
             int r = 0;
             int g = 0;
             int b = 0;
 
             int number = 0;
 
-            // pos always points to the start of the current line.
+            // pos zeigt stets auf den Anfang der aktuellen Zeile.
             unsigned char *pos = &srcpixels[srcy * srcpitch + srcx * 3];
 
-            /* Sum up the pixel values. */
+            /* Pixelwerte aufsummieren. */
 
             for (j = srcy; j < srcylimit; j++) {
-                // po points to the current pixel.
+                // po zeigt auf das aktuelle Pixel.
                 unsigned char *po = pos;
 
                 for (i = srcx; i < srcxlimit; i++) {
@@ -270,12 +259,12 @@ void pixellate24_core(PyObject *pysrc,
                 pos += srcpitch;
             }
 
-            /* Compute the average pixel values. */
+            /* Durchschnittswerte berechnen. */
             r /= number;
             g /= number;
             b /= number;
 
-            /* Write out the average pixel values. */
+            /* Durchschnittswerte in das Ziel schreiben. */
             pos = &dstpixels[dsty * dstpitch + dstx * 3];
             for (j = dsty; j < dstylimit; j++) {
                 unsigned char *po = pos;
@@ -296,11 +285,8 @@ void pixellate24_core(PyObject *pysrc,
 }
 
 /*
- * This expects pysrc and pydst to be surfaces of the same size. It
- * the source surface to the destination surface, using the r, g, b,
- * and a maps. These maps are expected to be 256 bytes long, with each
- * byte corresponding to a possible value of a channel in pysrc,
- * giving what that value is mapped to in pydst.
+ * Erwartet gleich große Surfaces pysrc und pydst und bildet die Kanäle
+ * über die Lookup-Tabellen rmap, gmap, bmap und amap (je 256 Bytes) ab.
  */
 void map32_core(PyObject *pysrc,
                 PyObject *pydst,
@@ -414,11 +400,8 @@ void map24_core(PyObject *pysrc,
 }
 
 /*
- * This expects pysrc and pydst to be surfaces of the same size. It
- * the source surface to the destination surface, using the r, g, b,
- * and a maps. These maps are expected to be 256 bytes long, with each
- * byte corresponding to a possible value of a channel in pysrc,
- * giving what that value is mapped to in pydst.
+ * Erwartet gleich große Surfaces pysrc und pydst und skaliert die Kanäle
+ * linear mit Festkomma-Multiplikatoren (rmul, gmul, bmul, amul, >> 8).
  */
 void linmap32_core(PyObject *pysrc,
                 PyObject *pydst,
@@ -532,17 +515,16 @@ void linmap24_core(PyObject *pysrc,
 }
 
 /*
- * Helper function to describe averaging filters (AFs) needed to
- * approximate a specific Gaussian. Takes a desired standard deviation
- * and number of passes and produces lower and upper AF widths and the
- * number of passes to perform with the lower AF width.
- * ref: Peter Kovesi, "Fast Almost-Gaussian Filtering", 2010
- *      section II; equations 3 and 5
- *      https://www.peterkovesi.com/papers/FastGaussianSmoothing.pdf
+ * Hilfsfunktion zur Bestimmung der Box-Filter-Breiten (AFs) für eine
+ * Gauß-Approximation bei gegebener Standardabweichung `sigma` und
+ * Durchlaufzahl `n`. Liefert untere/obere Breite (`wl`, `wu`) sowie die
+ * Anzahl der Durchläufe mit `wl` (`m`).
+ * Quelle: Peter Kovesi, "Fast Almost-Gaussian Filtering", 2010
+ *         Abschnitt II, Gleichungen 3 und 5
+ *         https://www.peterkovesi.com/papers/FastGaussianSmoothing.pdf
  */
 void blur_filters(float sigma, int n, int *wl, int *wu, int *m) {
-    // Clamp the radius, which also replaces NaN, so the widths and the
-    // arithmetic on them stay in the range of an int.
+    // Radius begrenzen (ersetzt auch NaN), damit Breiten und Arithmetik im int-Bereich bleiben.
     if (!(sigma <= 4096)) {
         sigma = 4096;
     }
@@ -561,16 +543,13 @@ void blur_filters(float sigma, int n, int *wl, int *wu, int *m) {
 }
 
 /*
- * This expects pysrc, pywrk and pydst to be surfaces of the same size.
- * It approximates a Gaussian blur using several box blurs. Box sizes
- * are AF widths as described by blur_filters. Box blurs are performed
- * using two passes of a one-dimensional blur, on the x and y axes
- * respectively. The pywrk surface is used to hold intermediate results
- * only and should not be treated as valid output. pysrc may have a
- * different pitch from the others, but no two surfaces may overlap.
- * Radii above 4096 are treated as 4096.
- * ref: Ivan Kutskir, "Fastest Gaussian Blur (in linear time)", 2013
- *      http://blog.ivank.net/fastest-gaussian-blur.html
+ * Erwartet gleich große Surfaces pysrc, pywrk und pydst. Approximiert
+ * einen Gauß-Blur über mehrere 1D-Box-Blur-Durchläufe (X- und Y-Achse).
+ * pywrk dient nur als Zwischenpuffer. pysrc darf einen anderen Pitch haben,
+ * aber keine zwei Surfaces dürfen sich überlappen. Radien > 4096 werden auf
+ * 4096 geklemmt.
+ * Quelle: Ivan Kutskir, "Fastest Gaussian Blur (in linear time)", 2013
+ *         http://blog.ivank.net/fastest-gaussian-blur.html
  */
 void blur32_core(PyObject *pysrc,
                  PyObject *pywrk,
@@ -578,7 +557,7 @@ void blur32_core(PyObject *pysrc,
                  float xrad,
                  float yrad) {
 
-    int n = 3; // number of passes, no more than six
+    int n = 3; // Anzahl Durchläufe, maximal sechs
 
     int xl, xu, xm;
     int yl, yu, ym;
@@ -606,7 +585,7 @@ void blur24_core(PyObject *pysrc,
                  float xrad,
                  float yrad) {
 
-    int n = 3; // number of passes, no more than six
+    int n = 3; // Anzahl Durchläufe, maximal sechs
 
     int xl, xu, xm;
     int yl, yu, ym;
@@ -629,8 +608,7 @@ void blur24_core(PyObject *pysrc,
 }
 
 /*
- * The largest radius the one-dimensional blurs use. Larger radii are
- * clamped to it, which keeps the integer sums and divisors in range.
+ * Maximaler Radius für die 1D-Blurs (schützt Summen und Teiler vor Überlauf).
  */
 #define LINBLUR_MAX_RADIUS 16384
 
@@ -647,21 +625,17 @@ static int linblur_clamp_radius(int radius) {
 }
 
 /*
- * Returns true if the accumulator loops of the one-dimensional blurs
- * can handle a line of cols pixels with this radius. They read and
- * write only inside the line when the kernel fits in it.
+ * Liefert wahr, wenn die schnellen Akkumulator-Schleifen für `cols` Pixel
+ * und `radius` innerhalb der Zeile bleiben.
  */
 static int linblur_use_fast(int radius, int cols) {
     return 2 * radius + 1 <= cols;
 }
 
 /*
- * Blurs one line of cols pixels, of bpp bytes each, when the kernel is
- * wider than the line. Pixels past either end of the line count as
- * copies of the end pixel, as in the accumulator loops, so the result
- * matches what those loops would produce if they could run. The steps
- * are the distances in bytes between consecutive pixels of the line.
- * Reads and writes only the cols pixels of each line.
+ * Fallback-Blur für eine Zeile mit `cols` Pixeln (`bpp` Bytes/Pixel), wenn der
+ * Kernel breiter als die Zeile ist. Randpixel werden fortgesetzt; liest und
+ * schreibt nur innerhalb der Zeile.
  */
 static void linblur_line_slow(const unsigned char *src,
                               ptrdiff_t src_step,
@@ -678,9 +652,7 @@ static void linblur_line_slow(const unsigned char *src,
         const unsigned char *s = src + ch;
         unsigned char *d = dst + ch;
 
-        // The sum for pixel 0: radius + 1 copies of the first pixel,
-        // then pixels 1 to radius, with the last pixel repeated past
-        // the end of the line.
+        // Startsumme für Pixel 0: (radius + 1) * erstes Pixel plus Pixel 1..radius.
         int sum = (radius + 1) * s[0];
         int inside = radius < last ? radius : last;
 
@@ -712,13 +684,10 @@ static void linblur_line_slow(const unsigned char *src,
 }
 
 /*
- * This expects pysrc and pydst to be surfaces of the same size. It
- * implements a linear time one-dimensional blur using accumulators,
- * with a sample size of twice the radius plus one. It can operate in
- * both the x and y axes. Pixels past the edges count as copies of the
- * edge pixel, so any radius works; radii are clamped to
- * LINBLUR_MAX_RADIUS. The surfaces may have different pitches, but
- * must not overlap.
+ * Erwartet gleich große Surfaces pysrc und pydst. Linearer 1D-Blur mit
+ * Akkumulatoren (Fenstergröße 2 * radius + 1) in X- oder Y-Richtung.
+ * Randpixel werden fortgesetzt; Radien werden auf LINBLUR_MAX_RADIUS
+ * begrenzt. Unterschiedliche Pitches sind erlaubt, Überlappung nicht.
  */
 void linblur32_core(PyObject *pysrc,
                     PyObject *pydst,
@@ -783,8 +752,7 @@ void linblur32_core(PyObject *pysrc,
     int divisor = radius * 2 + 1;
 
     for (r = 0; r < rows; r++) {
-        // The values of the pixels on the left and right ends of the
-        // line.
+        // Randpixelwerte links und rechts der Zeile.
         unsigned char lr, lg, lb, la;
         unsigned char rr, rg, rb, ra;
 
@@ -810,7 +778,7 @@ void linblur32_core(PyObject *pysrc,
             leader += src_incr;
         }
 
-        // left side of the kernel is off of the screen.
+        // Linke Kernel-Hälfte liegt außerhalb des Rands.
         for (c = 0; c < radius; c++) {
             sumr += *leader++;
             sumg += *leader++;
@@ -832,7 +800,7 @@ void linblur32_core(PyObject *pysrc,
 
         int end = cols - radius - 1;
 
-        // The kernel is fully on the screen.
+        // Kernel liegt vollständig innerhalb der Zeile.
         for (; c < end; c++) {
             sumr += *leader++;
             sumg += *leader++;
@@ -858,7 +826,7 @@ void linblur32_core(PyObject *pysrc,
         rb = *leader++;
         ra = *leader++;
 
-        // The kernel is off the right side of the screen.
+        // Rechte Kernel-Hälfte liegt außerhalb des Rands.
         for (; c < cols; c++) {
             sumr += rr;
             sumg += rg;
@@ -946,8 +914,7 @@ void linblur24_core(PyObject *pysrc,
     int divisor = radius * 2 + 1;
 
     for (r = 0; r < rows; r++) {
-        // The values of the pixels on the left and right ends of the
-        // line.
+        // Randpixelwerte links und rechts der Zeile.
         unsigned char lr, lg, lb;
         unsigned char rr, rg, rb;
 
@@ -970,7 +937,7 @@ void linblur24_core(PyObject *pysrc,
             leader += src_incr;
         }
 
-        // left side of the kernel is off of the screen.
+        // Linke Kernel-Hälfte liegt außerhalb des Rands.
         for (c = 0; c < radius; c++) {
             sumr += *leader++;
             sumg += *leader++;
@@ -989,7 +956,7 @@ void linblur24_core(PyObject *pysrc,
 
         int end = cols - radius - 1;
 
-        // The kernel is fully on the screen.
+        // Kernel liegt vollständig innerhalb der Zeile.
         for (; c < end; c++) {
             sumr += *leader++;
             sumg += *leader++;
@@ -1011,7 +978,7 @@ void linblur24_core(PyObject *pysrc,
         rg = *leader++;
         rb = *leader++;
 
-        // The kernel is off the right side of the screen.
+        // Rechte Kernel-Hälfte liegt außerhalb des Rands.
         for (; c < cols; c++) {
             sumr += rr;
             sumg += rg;
@@ -1033,17 +1000,14 @@ done:
     Py_END_ALLOW_THREADS
 }
 
-// Alpha Munge takes a channel from the source pixel, maps it, and
-// sticks it into the alpha channel of the destination, overwriting
-// the destination's alpha channel.
-//
-// It's used to implement SmartDissolve.
+// Alpha Munge bildet einen Kanal aus dem Quellpixel über `amap` ab und
+// überschreibt damit den Alphakanal des Ziels (u. a. für SmartDissolve).
 
 void alphamunge_core(PyObject *pysrc,
                      PyObject *pydst,
-                     int src_bypp, // bytes per pixel.
-                     int src_aoff, // alpha offset.
-                     int dst_aoff, // alpha offset.
+                     int src_bypp, // Bytes pro Pixel.
+                     int src_aoff, // Alpha-Offset in der Quelle.
+                     int dst_aoff, // Alpha-Offset im Ziel.
                      char *amap) {
 
     int x, y;
@@ -1077,8 +1041,7 @@ void alphamunge_core(PyObject *pysrc,
     dsth = dst->h;
 
 
-    // We assume that src is bigger than dst, and so use dst
-    // to handle everything.
+    // Annahme: src ist mindestens so groß wie dst; Schleife läuft über dst.
 
     srcline = srcpixels;
     dstline = dstpixels;
@@ -1092,7 +1055,7 @@ void alphamunge_core(PyObject *pysrc,
 
             *dstp = amap[*srcp];
             srcp += src_bypp;
-            dstp += 4; // Need an alpha channel.
+            dstp += 4; // Alphakanal hat 4-Byte-Stride.
         }
 
         srcline += srcpitch;
@@ -1302,13 +1265,11 @@ void scale24_core(PyObject *pysrc, PyObject *pydst,
 
 #define I(a, b, mul) ((((((b - a) * mul)) >> 8) + a) & 0xff00ff)
 
-/** This appears to limit the expansion, such that 1/x yields a max
-    expansion of lg x */
+/** Begrenzt die Expansion, sodass 1/x maximal um lg x expandiert. */
 #define EPSILON (1.0 / 256.0)
 
 /****************************************************************************/
-/* A similar concept to rotozoom, but implemented differently, so we
-   can limit the target area. */
+/* Rotozoom-ähnliche Transformation mit Begrenzung des Zielbereichs. */
 int transform32_std(PyObject *pysrc, PyObject *pydst,
                     float corner_x, float corner_y,
                     float xdx, float ydx,
@@ -1326,8 +1287,7 @@ int transform32_std(PyObject *pysrc, PyObject *pydst,
     int srcw, srch;
     int dstw, dsth;
 
-    // The x and y source pixel coordinates, times 65536. And their
-    // delta-per-dest-x-pixel.
+    // Quellpixelkoordinaten * 65536 und deren Deltas pro Zielpixel in X.
     int sxi = 0, syi = 0, dsxi = 0, dsyi = 0;
 
     unsigned char *srcpixels;
@@ -1347,20 +1307,19 @@ int transform32_std(PyObject *pysrc, PyObject *pydst,
     srch = src->h;
     dsth = dst->h;
 
-    // Compute the coloring multiplier.
+    // Farbmultiplikator berechnen.
     unsigned int amul = (unsigned int) (a * 256);
 
-    // Compute the maximum x and y coordinates.
+    // Maximale Quellkoordinaten.
     double maxsx = srcw;
     double maxsy = srch;
 
-    // Deal with pre-6.10.1 versions of Ren'Py, which didn't give us
-    // that 1px border that allows us to be precise.
+    // Kompatibilität für Ren'Py vor 6.10.1 ohne 1-px-Rand.
     if (! precise) {
         maxsx -= EPSILON;
         maxsy -= EPSILON;
 
-        // If a delta is too even, subtract epsilon (towards 0) from it.
+        // Bei zu glatten Deltas Epsilon (Richtung 0) abziehen.
         if (xdx && fabs(fmodf(1.0 / xdx, 1)) < EPSILON) {
             xdx -= (xdx / fabs(xdx)) * EPSILON;
         }
@@ -1376,18 +1335,18 @@ int transform32_std(PyObject *pysrc, PyObject *pydst,
     }
 
 
-    // Loop through every line.
+    // Zeile für Zeile verarbeiten.
     for (y = 0; y < dsth; y++) {
 
-        // The source coordinates of the leftmost pixel in the line.
+        // Quellkoordinaten des linken Randpixels der Zeile.
         double leftsx = corner_x + y * xdy;
         double leftsy = corner_y + y * ydy;
 
-        // Min and max x-extent to draw on the current line.
+        // Min- und Max-X-Bereich für die aktuelle Zeile.
         double minx = 0;
         double maxx = dstw - 1;
 
-        // Figure out the x-extent based on xdx.
+        // X-Bereich über xdx bestimmen.
         if (xdx) {
             double x1 = (0.0 - leftsx) / xdx;
             double x2 = (maxsx - leftsx) / xdx;
@@ -1406,7 +1365,7 @@ int transform32_std(PyObject *pysrc, PyObject *pydst,
             }
         }
 
-        // Figure out the x-extent based on ydx.
+        // X-Bereich über ydx bestimmen.
         if (ydx) {
             double x1 = (0.0 - leftsy) / ydx;
             double x2 = (maxsy - leftsy) / ydx;
@@ -1432,14 +1391,14 @@ int transform32_std(PyObject *pysrc, PyObject *pydst,
             continue;
         }
 
-        // The start and end of line pointers.
+        // Start- und Endzeiger der Zielzeile.
         unsigned char *d = dstpixels + dstpitch * y;
         unsigned char *dend = d + 4 * (int) maxx;
 
-        // Advance start of line by 4.
+        // Startzeiger um minx versetzen.
         d += 4 * (int) minx;
 
-        // Starting coordinates and deltas.
+        // Startkoordinaten und Deltas.
         sxi = (int) ((leftsx + minx * xdx) * 65536);
         syi = (int) ((leftsy + minx * ydx) * 65536);
         dsxi = (int) (xdx * 65536);
@@ -1496,8 +1455,7 @@ int transform32_std(PyObject *pysrc, PyObject *pydst,
     Py_END_ALLOW_THREADS;
 
 
-    // This is bogus, and only serves to ensure that the FPU
-    // computes these variables at the right times.
+    // Dummy-Rückgabe, damit die FPU die Werte zum erwarteten Zeitpunkt auswertet.
     return sxi + syi + dsxi + dsyi;
 }
 
