@@ -1,154 +1,165 @@
-Interactive Director
-====================
+Interaktiver Regisseur (Interactive Director)
+============================================
 
-The Interactive Director is a tool that allows you to edit the script of
-your game from inside Ren'Py itself, with a live preview of the results
-of your editing. The director is not meant as a complete
-replacement for the use of a text editor, which is still required for
-writing the dialogue, choices, and logic of the visual novel.
+Der Interaktive Regisseur (Interactive Director) ist ein Werkzeug, mit
+dem du das Skript deines Spiels direkt aus Ren'Py heraus bearbeiten
+kannst – inklusive einer Live-Vorschau der Änderungen. Er ist kein
+vollständiger Ersatz für einen Texteditor, der weiterhin zum Schreiben
+von Dialogen, Auswahlen und der Spiellogik benötigt wird.
 
-Rather, it's intended to help you direct your game's script, by adding:
+Stattdessen soll er dich bei der Regiearbeit unterstützen, indem er
+folgende Anweisungen hinzufügt:
 
-* Image (say, show, and hide) statements.
-* Transition (with) statements.
-* Audio (play, queue, stop, and voice) statements.
+- Bild-Anweisungen (``say``, ``show`` und ``hide``)
+- Übergangs-Anweisungen (``with``)
+- Audio-Anweisungen (``play``, ``queue``, ``stop`` und ``voice``)
 
 
-Using the Director
-------------------
+Den Director verwenden
+----------------------
 
-You can access the director after starting your game by pressing the D
-(without Shift) key on your keyboard. If this is your first time in
-a session running the director, Ren'Py will reload your game to ensure
-it has the data required to edit it.
+Nach dem Starten des Spiels erreichst du den Director durch Drücken
+der Taste ``D`` (ohne ``Shift``). Startest du den Director zum ersten
+Mal in einer Sitzung, lädt Ren'Py das Spiel neu, um die für die
+Bearbeitung benötigten Daten bereitzustellen.
 
-The first director screen you'll see shows a list of lines that ran before
-the current line. Click outside the lines window to advance the script, or
-rollback outside it to roll back. Click the + between a lines to add a line, or the ✎ before a
-line to edit that line.
+Der erste Director-Screen zeigt eine Liste der Zeilen, die vor der
+aktuellen Zeile ausgeführt wurden. Klicke außerhalb des Zeilenfensters,
+um im Skript vorzurücken, oder rolle außerhalb davon zurück. Klicke auf
+das ``+`` zwischen zwei Zeilen, um eine Zeile hinzuzufügen, oder auf
+das ``✎`` vor einer Zeile, um sie zu bearbeiten.
 
-When editing a line, the statement type can be selected, along with
-appropriate parameters. Choose "Add" to add the new line, "Change" to change
-an existing line, "Cancel" to cancel editing, and "Remove" to remove an
-existing line.
+Beim Bearbeiten einer Zeile lässt sich der Anweisungstyp zusammen mit
+den passenden Parametern auswählen. Wähle „Add“, um die neue Zeile
+hinzuzufügen, „Change“, um eine bestehende Zeile zu ändern, „Cancel“,
+um die Bearbeitung abzubrechen, und „Remove“, um eine bestehende Zeile
+zu entfernen.
 
-Click "Done" when finished editing.
+Klicke nach Abschluss der Bearbeitung auf „Done“.
 
-Variables
+Variablen
 ---------
 
-There are a number of variables defined in the ``director`` namespace that control
-how the interactive director functions. These can be set using the define statement,
-or modified using Python.
+Im Namensraum ``director`` sind mehrere Variablen definiert, die die
+Funktionsweise des Interaktiven Regisseurs steuern. Sie lassen sich über
+``define`` setzen oder mit Python ändern.
 
 
-Scene, Show, and Hide
-^^^^^^^^^^^^^^^^^^^^^
+Scene, Show und Hide
+^^^^^^^^^^^^^^^^^^^^
 
 .. var:: director.tag_blacklist = { "black", "text", "vtext" }
 
-    A blacklist of tags that will not be shown for the show, scene, or hide
-    statements.
+    Eine Blacklist von Tags, die für die Anweisungen ``show``,
+    ``scene`` oder ``hide`` nicht angezeigt werden.
 
 .. var:: director.scene_tags = { "bg" }
 
-    The set of tags that will be presented for the scene statement, and hidden
-    from the show statement.
+    Die Menge an Tags, die für die ``scene``-Anweisung angeboten und
+    bei der ``show``-Anweisung ausgeblendet werden.
 
 .. var:: director.show_tags = set()
 
-    If not empty, only the tags present in this set will be presented for the
-    show statement.
+    Ist diese Menge nicht leer, werden für die ``show``-Anweisung nur
+    die darin enthaltenen Tags angeboten.
 
 .. var:: director.transforms = [ "left", "center", "right" ]
 
-    A list of transforms that will be presented as part of the editor.
-    In addition to these, any transform defined using the transform
-    statement outside of Ren'Py itself will be added to the list of
-    transforms, which is then sorted.
+    Eine Liste von Transforms, die im Editor angeboten werden. Zusätzlich
+    werden alle Transforms, die außerhalb von Ren'Py selbst über die
+    ``transform``-Anweisung definiert wurden, an die Liste angehängt und
+    anschließend sortiert.
 
 With
 ^^^^
 
 .. var:: director.transitions = [ "dissolve", "pixellate" ]
 
-    A list of transitions that are available to the with statement. Since
-    transitions can't be auto-detected, these must be added manually.
+    Eine Liste von Übergängen, die für die ``with``-Anweisung zur
+    Verfügung stehen. Da Übergänge nicht automatisch erkannt werden
+    können, müssen sie manuell hinzugefügt werden.
 
-Play, Queue, Stop, and Voice
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Play, Queue, Stop und Voice
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. var:: director.audio_channels = [ "music", "sound", "audio" ]
 
-    The name of the audio channels that can be used with the play, show
-    and stop statements.
+    Die Namen der Audiokanäle, die mit den Anweisungen ``play``,
+    ``show`` und ``stop`` verwendet werden können.
 
 .. var:: director.voice_channel = "voice"
 
-    The name of the audio channel used by voice.
+    Der Name des Audiokanals, der für Sprachausgabe (Voice) verwendet
+    wird.
 
 .. var:: director.audio_patterns = [ "*.opus", "*.ogg", "*.mp3" ]
 
-    The default list of audio patterns that are used to match the files
-    available in an audio channel.
+    Die Standardliste von Audio-Mustern, mit der die verfügbaren Dateien
+    in einem Audiokanal abgeglichen werden.
 
 .. var:: director.audio_channel_patterns = { }
 
-    A map from a channel name to the list of audio patterns that are
-    available in that audio channel. For example, if this is set to
-    ``{ 'sound' : [ 'sound/*.opus' ], 'music' : [ 'music/*.opus' ] }`` the
-    music and sound channels get their own lists of patterns.
+    Eine Zuordnung von einem Kanalnamen zur Liste der Audio-Muster, die
+    in diesem Kanal verfügbar sind. Ist dies beispielsweise auf
+    ``{ 'sound' : [ 'sound/*.opus' ], 'music' : [ 'music/*.opus' ] }``
+    gesetzt, erhalten die Kanäle ``music`` und ``sound`` eigene
+    Musterlisten.
 
-Access
-^^^^^^
+Zugriff (Access)
+^^^^^^^^^^^^^^^^
 
 .. var:: director.button = True
 
-    If True, the director displays a screen with a button to access the
-    director window. If False, the game can provide it's own access, by
-    making available the director.Start action.
+    Bei ``True`` zeigt der Director einen Screen mit einer Schaltfläche
+    zum Öffnen des Director-Fensters. Bei ``False`` kann das Spiel einen
+    eigenen Zugang bereitstellen, indem es die Aktion
+    ``director.Start`` anbietet.
 
-Line Spacing
-^^^^^^^^^^^^
+Zeilenabstand (Line Spacing)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. var:: director.spacing = 1
 
-    The spacing between a director (scene, show, hide, with, play, queue, and voice) line
-    and a non-director line, or vice versa. These spacings should be 0 or 1 lines, a higher spacing
-    may not work.
+    Der Abstand zwischen einer Director-Zeile (``scene``, ``show``,
+    ``hide``, ``with``, ``play``, ``queue`` und ``voice``) und einer
+    Nicht-Director-Zeile bzw. umgekehrt. Diese Abstände sollten ``0``
+    oder ``1`` Zeile betragen; größere Werte funktionieren unter
+    Umständen nicht.
 
 .. var:: director.director_spacing = 0
 
-    The spacing between two consecutive director lines.
+    Der Abstand zwischen zwei aufeinanderfolgenden Director-Zeilen.
 
 .. var:: director.other_spacing = 0
 
-    The spacing between two consecutive non-director lines.
+    Der Abstand zwischen zwei aufeinanderfolgenden Nicht-Director-Zeilen.
 
 Viewport
 ^^^^^^^^
 
 .. var:: director.viewport_height = 280
 
-    The maximum height of scrolling viewports used by the director.
+    Die maximale Höhe der scrollbaren Viewports, die der Director
+    verwendet.
 
-Audio Filename Functions
-------------------------
+Audio-Dateinamen-Funktionen
+---------------------------
 
-There are a number of audio filename functions that can be used to convert
-filenames on disk to filenames in Python source code. This can be used to
-match Ren'Py functionality that maps filenames. For example, if one has::
+Es gibt mehrere Audio-Dateinamen-Funktionen, mit denen sich Dateinamen
+auf dem Datenträger in Dateinamen im Python-Quellcode umwandeln lassen.
+So lässt sich das Verhalten von Ren'Py bei der Dateizuordnung
+nachbilden. Hat man beispielsweise::
 
     define config.voice_filename_format = "v/{filename}.ogg"
 
-one can define the functions::
+lassen sich dazu passend folgende Funktionen definieren::
 
     init python in director:
 
         def audio_code_to_filename(channel, code):
             """
-            This converts the name of an audio filename as seen in the code,
-            to the filename as seen on disk.
+            Wandelt einen im Code verwendeten Audio-Dateinamen in den
+            Dateinamen auf dem Datenträger um.
             """
 
             if channel == "voice":
@@ -158,8 +169,8 @@ one can define the functions::
 
         def audio_filename_to_code(channel, fn):
             """
-            This converts the name of an audio filename on disk to the filename
-            as seen in code.
+            Wandelt den Namen einer Audiodatei auf dem Datenträger in den
+            Namen um, wie er im Code erscheint.
             """
 
             if channel == "voice":
@@ -169,14 +180,11 @@ one can define the functions::
 
         def audio_filename_to_display(channel, fn):
             """
-            This converts the audio filename as seen on disk so it can be
-            presented to the creator.
+            Wandelt den Namen einer Audiodatei auf dem Datenträger so um,
+            dass er dem Entwickler angezeigt werden kann.
             """
 
             if channel == "voice":
                 return fn.replace("v/", "").replace(".ogg", "")
 
             return fn
-
-to match it.
-
