@@ -1,5 +1,4 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
-# Copyright 2010 Brian Warner <warner-pyecdsa@lothar.com>
 #
 # Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
 # dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
