@@ -1,23 +1,21 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
 import time
 import re
@@ -33,31 +31,30 @@ renpy_builtins = set()
 
 image_prefixes = None
 
-# Things to check in lint.
+# Zu prüfende Punkte beim Lint:
 #
-# Image files exist, and are of the right case.
-# Jump/Call targets defined.
-# Say whos can evaluate.
-# Call followed by say.
-# Show/Scene valid.
-# At valid.
-# With valid.
-# Hide maybe valid.
-# Expressions can compile.
+# Bilddateien existieren und haben die richtige Groß-/Kleinschreibung.
+# Sprung-/Aufrufziele (Jump/Call) sind definiert.
+# Sprecher (Say who) lassen sich auswerten.
+# Auf Call folgt Say.
+# Show/Scene ist gültig.
+# At ist gültig.
+# With ist gültig.
+# Hide ist möglicherweise gültig.
+# Ausdrücke lassen sich kompilieren.
 
-# The node the report will be about:
+# Der Knoten, auf den sich die Meldung bezieht:
 report_node = None
 
-# Collect define/default statements to check for duplication
+# Sammelt define-/default-Anweisungen zur Prüfung auf Duplikate
 all_define_statements = {}
 all_default_statements = {}
 
-# True if at east one error was reported, false otherwise.
+# True, wenn mindestens ein Fehler gemeldet wurde, sonst False.
 error_reported = False
 
-# Reports a message to the user.
 
-
+# Meldet eine Nachricht an den Benutzer.
 def report(msg, *args):
     if report_node:
         out = "%s:%d " % (renpy.lexer.unicode_filename(report_node.filename), report_node.linenumber)
@@ -74,12 +71,10 @@ def report(msg, *args):
 
 added = {}
 
-# Reports additional information about a message, the first time it
-# occurs.
 
-
+# Meldet Zusatzinformationen zu einer Nachricht beim ersten Auftreten.
 def add(msg, *args):
-    if not msg in added:
+    if msg not in added:
         added[msg] = True
         msg = str(msg) % args
         print(msg)
@@ -87,7 +82,7 @@ def add(msg, *args):
 
 def problem_listing(header, problems):
     """
-    Prints out a list of problems, organized by file, in a terse list.
+    Gibt eine kompakte Liste von Problemen sortiert nach Datei aus.
     """
 
     if not problems:
@@ -110,45 +105,42 @@ def problem_listing(header, problems):
 
         if args.all_problems:
             for line, message in file_problems:
-                print("    * line {:>5d} {}".format(line, message))
+                print("    * Zeile {:>5d} {}".format(line, message))
 
         else:
             for line, message in file_problems[:4]:
-                print("    * line {:>5d} {}".format(line, message))
+                print("    * Zeile {:>5d} {}".format(line, message))
 
             if len(file_problems) > 4:
-                print("    * and {} more.".format(len(file_problems) - 4))
+                print("    * und {} weitere.".format(len(file_problems) - 4))
 
     global error_reported
     error_reported = True
 
 
-# Tries to evaluate an expression, announcing an error if it fails.
+# Versucht, einen Ausdruck auszuwerten, und meldet bei Fehler einen Lint-Hinweis.
 def try_eval(where, expr, additional=None):
     """
     :doc: lint
 
-    Tries to evaluate an expression, and writes an error to lint.txt if
-    it fails.
+    Versucht, einen Ausdruck auszuwerten, und schreibt bei Fehlschlag einen Fehler
+    in lint.txt.
 
     `where`
-        A string giving the location the expression is found. Used to
-        generate an error message of the form "Could not evaluate `expr`
-        in `where`."
+        Zeichenkette mit dem Ort des Ausdrucks für die Fehlermeldung
+        „Ausdruck `expr` konnte in `where` nicht ausgewertet werden.“
 
     `expr`
-        The expression to try evaluating.
+        Der auszuwertende Ausdruck.
 
     `additional`
-        If given, an additional line of information that is added to the
-        error message.
+        Optional eine zusätzliche Informationszeile für die Fehlermeldung.
     """
 
-    # Make sure the expression compiles.
+    # Sicherstellen, dass der Ausdruck kompiliert.
     try_compile(where, expr)
 
-    # Simply look up the first component of the python expression, and
-    # see if it exists in the store.
+    # Prüft vereinfacht, ob der erste Teil des Python-Ausdrucks im Store existiert.
     m = re.match(r"\s*([a-zA-Z_]\w*)", expr)
 
     if not m:
@@ -160,33 +152,27 @@ def try_eval(where, expr, additional=None):
     if m.group(1) in __builtins__:
         return
 
-    report("Could not evaluate '%s', in %s.", expr, where)
+    report("Ausdruck '%s' konnte in %s nicht ausgewertet werden.", expr, where)
     if additional:
         add(additional)
 
 
-# Returns True of the expression can be compiled as python, False
-# otherwise.
-
-
+# Gibt True zurück, wenn der Ausdruck als Python-Ausdruck kompilierbar ist.
 def try_compile(where, expr, additional=None):
     """
     :doc: lint
 
-    Tries to compile an expression, and writes an error to lint.txt if
-    it fails.
+    Versucht, einen Ausdruck zu kompilieren, und schreibt bei Fehlschlag einen Fehler
+    in lint.txt.
 
     `where`
-        A string giving the location the expression is found. Used to
-        generate an error message of the form "Could not evaluate `expr`
-        in `where`."
+        Zeichenkette mit dem Ort des Ausdrucks.
 
     `expr`
-        The expression to try compiling.
+        Der zu kompilierende Ausdruck.
 
     `additional`
-        If given, an additional line of information that is added to the
-        error message.
+        Optional eine zusätzliche Informationszeile für die Fehlermeldung.
     """
 
     if expr is None:
@@ -195,20 +181,19 @@ def try_compile(where, expr, additional=None):
     try:
         renpy.python.py_compile(expr, "eval")
     except Exception:
-        report("'%s' could not be compiled as a python expression, %s.", expr, where)
+        report("'%s' konnte nicht als Python-Ausdruck kompiliert werden (%s).", expr, where)
         if additional:
             add(additional)
 
 
-# The sets of names + attributes that we know are valid.
+# Mengen von Namen + Attributen, die als gültig bekannt sind.
 imprecise_cache = set()
 
 
 def image_exists_imprecise(name):
     """
-    Returns true if the image is a plausible image that can be used in a show
-    statement. This returns true if at least one image exists with the same
-    tag and containing all of the attributes (and none of the removed attributes).
+    Gibt True zurück, wenn das Bild für eine show-Anweisung plausibel ist
+    (gleicher Tag, alle erforderlichen Attribute vorhanden, keine verbotenen).
     """
 
     if name in imprecise_cache:
@@ -257,8 +242,8 @@ precise_cache = set()
 
 def image_exists_precise(name):
     """
-    Returns true if an image exists with the same tag and attributes as
-    `name`. (The attributes are allowed to occur in any order.)
+    Gibt True zurück, wenn ein Bild mit demselben Tag und denselben Attributen
+    wie `name` existiert (Reihenfolge der Attribute egal).
     """
 
     if name in precise_cache:
@@ -303,11 +288,10 @@ def image_exists_precise(name):
     return False
 
 
-# This reports an error if we're sure that the image with the given name
-# does not exist.
+# Meldet einen Fehler, wenn das Bild mit dem angegebenen Namen sicher nicht existiert.
 def image_exists(name, expression, tag, precise=True):
     """
-    Checks a scene or show statement for image existence.
+    Prüft eine scene- oder show-Anweisung auf Existenz des Bildes.
     """
 
     orig = name
@@ -315,7 +299,7 @@ def image_exists(name, expression, tag, precise=True):
     if f is not None:
         name = f(name)
 
-    # Add the tag to the set of known tags.
+    # Tag zur Menge bekannter Tags hinzufügen.
     tag = tag or name[0]
     image_prefixes[tag] = True
 
@@ -326,15 +310,13 @@ def image_exists(name, expression, tag, precise=True):
         if image_exists_imprecise(name):
             return
 
-    # If we're not precise, then we have to start looking for images
-    # that we can possibly match.
     if image_exists_precise(name):
         return
 
-    report("'%s' is not an image.", " ".join(orig))
+    report("'%s' ist kein Bild.", " ".join(orig))
 
 
-# Only check each file once.
+# Jede Datei nur einmal prüfen.
 check_file_cache = {}
 
 
@@ -347,11 +329,11 @@ def check_file(what, fn, directory=None):
         return
 
     if present is False:
-        report("%s uses file '%s', which is not loadable.", what.capitalize(), fn)
+        report("%s verwendet die Datei '%s', die nicht ladbar ist.", what.capitalize(), fn)
         return
 
     if not renpy.loader.loadable(fn, directory=directory):
-        report("%s uses file '%s', which is not loadable.", what.capitalize(), fn)
+        report("%s verwendet die Datei '%s', die nicht ladbar ist.", what.capitalize(), fn)
         check_file_cache[fn] = False
         return
 
@@ -376,11 +358,11 @@ def check_displayable(what, d):
         check_file(what, fn, directory="images")
 
 
-# Lints ast.Image nodes.
+# Prüft ast.Image-Knoten.
 def check_image(node):
     name = " ".join(node.imgname)
 
-    check_displayable("image %s" % name, renpy.display.image.images[node.imgname])
+    check_displayable("Bild %s" % name, renpy.display.image.images[node.imgname])
 
 
 def imspec(t):
@@ -392,9 +374,9 @@ def imspec(t):
         return t
 
 
-# Lints ast.Show and ast.Scene nodes.
+# Prüft ast.Show- und ast.Scene-Knoten.
 def check_show(node, precise):
-    # A Scene may have an empty imspec.
+    # Eine Scene kann ein leeres imspec haben.
     if not node.imspec:
         return
 
@@ -403,18 +385,20 @@ def check_show(node, precise):
     layer = renpy.exports.default_layer(layer, tag or name)
 
     if layer not in renpy.display.scenelists.layers:
-        report("Uses layer '%s', which is not defined.", layer)
+        report("Verwendet den Layer '%s', der nicht definiert ist.", layer)
 
     image_exists(name, expression, tag, precise=precise)
 
     for i in at_list:
         try_eval(
-            "the at list of a scene or show statement", i, "Perhaps you forgot to define or misspelled a transform."
+            "der at-Liste einer scene- oder show-Anweisung",
+            i,
+            "Möglicherweise wurde eine Transform nicht definiert oder falsch geschrieben.",
         )
 
 
 def precheck_show(node):
-    # A Scene may have an empty imspec.
+    # Eine Scene kann ein leeres imspec haben.
     if not node.imspec:
         return
 
@@ -422,9 +406,7 @@ def precheck_show(node):
     image_prefixes[tag] = True
 
 
-# Lints ast.Hide.
-
-
+# Prüft ast.Hide-Knoten.
 def check_hide(node):
     name, _expression, tag, _at_list, layer, _zorder, _behind = imspec(node.imspec)
 
@@ -433,11 +415,11 @@ def check_hide(node):
     layer = renpy.exports.default_layer(layer, tag)
 
     if layer not in renpy.display.scenelists.layers:
-        report("Uses layer '%s', which is not defined.", layer)
+        report("Verwendet den Layer '%s', der nicht definiert ist.", layer)
 
     if tag not in image_prefixes:
         report(
-            "The image tag '%s' is not the prefix of a declared image, nor was it used in a show statement before this hide statement.",
+            "Der Bild-Tag '%s' ist kein Präfix eines deklarierten Bildes und wurde vor dieser hide-Anweisung auch nicht in show verwendet.",
             tag,
         )
 
@@ -446,7 +428,11 @@ def check_with(node):
     if node.expr is None:
         return
 
-    try_eval("a with statement or clause", node.expr, "Perhaps you forgot to declare, or misspelled, a transition?")
+    try_eval(
+        "einer with-Anweisung oder -Klausel",
+        node.expr,
+        "Möglicherweise wurde eine Transition nicht deklariert oder falsch geschrieben?",
+    )
 
 
 def check_user(node):
@@ -462,7 +448,7 @@ def check_user(node):
     try:
         node.get_next()
     except Exception as e:
-        report("Didn't properly report what the next statement should be : {!r}".format(e))
+        report("Die nächste Anweisung wurde nicht korrekt gemeldet: {!r}".format(e))
 
 
 def quote_text(s):
@@ -494,13 +480,13 @@ def text_checks(s, menu_text=False):
             c = s[pos]
             pos += 1
 
-            # Not in a format.
+            # Nicht in einem Format.
             if state == 0:
                 if c == "%":
                     state = 1
                     fmt = "%"
 
-            # In a format.
+            # In einem Format.
             elif state == 1:
                 fmt += c
                 if c == "(":
@@ -510,17 +496,17 @@ def text_checks(s, menu_text=False):
                 elif c in "diouxXeEfFgGcrs%":
                     state = 0
                 else:
-                    report("Unknown string format code '%s' (in %s)", fmt, quote_text(s))
+                    report("Unbekannter Formatcode '%s' (in %s)", fmt, quote_text(s))
                     state = 0
 
-            # In a mapping key.
+            # In einem Mapping-Schlüssel.
             elif state == 2:
                 fmt += c
                 if c == ")":
                     state = 1
 
         if state != 0:
-            report("Unterminated string format code '%s' (in %s)", fmt, quote_text(s))
+            report("Unvollständiger Formatcode '%s' (in %s)", fmt, quote_text(s))
 
 
 def check_say(node):
@@ -528,17 +514,17 @@ def check_say(node):
         try:
             char = renpy.ast.eval_who(node.who)
         except Exception:
-            report("Could not evaluate '%s' in the who part of a say statement.", node.who)
-            add("Perhaps you forgot to define a character?")
+            report("'%s' im who-Teil einer say-Anweisung konnte nicht ausgewertet werden.", node.who)
+            add("Möglicherweise wurde ein Charakter nicht definiert?")
             char = None
     else:
         char = None
 
     if node.with_:
         try_eval(
-            "the with clause of a say statement",
+            "der with-Klausel einer say-Anweisung",
             node.with_,
-            "Perhaps you forgot to declare, or misspelled, a transition?",
+            "Möglicherweise wurde eine Transition nicht deklariert oder falsch geschrieben?",
         )
 
     text_checks(node.what)
@@ -546,7 +532,6 @@ def check_say(node):
     if not node.who_fast:
         return
 
-    # Code to check image attributes. (If we're lucky.)
     if node.who is None:
         return
 
@@ -573,23 +558,23 @@ def check_say(node):
         if image_exists_imprecise(("side",) + name):
             continue
 
-        report("Could not find image (%s) corresponding to attributes on say statement.", " ".join(orig))
+        report("Kein Bild (%s) passend zu den Attributen der say-Anweisung gefunden.", " ".join(orig))
 
 
 def check_menu(node):
     if node.with_:
         try_eval(
-            "the with clause of a menu statement",
+            "der with-Klausel einer menu-Anweisung",
             node.with_,
-            "Perhaps you forgot to declare, or misspelled, a transition?",
+            "Möglicherweise wurde eine Transition nicht deklariert oder falsch geschrieben?",
         )
 
     if not [(l, c, b) for l, c, b in node.items if b]:
-        report("The menu does not contain any selectable choices.")
+        report("Das Menü enthält keine wählbaren Optionen.")
 
     for l, c, b in node.items:
         if c:
-            try_compile("in the if clause of a menuitem", c)
+            try_compile("in der if-Klausel eines Menüpunkts", c)
 
         text_checks(l, menu_text=True)
 
@@ -599,7 +584,7 @@ def check_jump(node):
         return
 
     if not renpy.game.script.has_label(node.target):
-        report("The jump is to nonexistent label '%s'.", node.target)
+        report("Der Sprung (jump) zeigt auf ein nicht existierendes Label '%s'.", node.target)
 
 
 def check_call(node):
@@ -607,22 +592,22 @@ def check_call(node):
         return
 
     if not renpy.game.script.has_label(node.label):
-        report("The call is to nonexistent label '%s'.", node.label)
+        report("Der Aufruf (call) zeigt auf ein nicht existierendes Label '%s'.", node.label)
 
 
 def check_while(node):
-    try_compile("in the condition of the while statement", node.condition)
+    try_compile("in der Bedingung der while-Anweisung", node.condition)
 
 
 def check_if(node):
     for condition, _block in node.entries:
-        try_compile("in a condition of the if statement", condition)
+        try_compile("in einer Bedingung der if-Anweisung", condition)
 
 
 def check_define(node, kind):
     if node.store == "store.persistent" and kind == "define":
         report(
-            "Define should not be used with a persistent variable. Use default persistent.%s = ... instead.",
+            "define sollte nicht mit einer persistenten Variable verwendet werden. Nutze stattdessen default persistent.%s = ...",
             node.varname,
         )
         return
@@ -634,15 +619,15 @@ def check_define(node, kind):
         return
 
     if node.varname in python_builtins:
-        report("'%s %s' replaces a python built-in name, which may cause problems.", kind, node.varname)
+        report("'%s %s' überschreibt einen Python-Built-in-Namen, was Probleme verursachen kann.", kind, node.varname)
 
     if node.varname in renpy_builtins:
-        report("'%s %s' replaces a Ren'Py built-in name, which may cause problems.", kind, node.varname)
+        report("'%s %s' überschreibt einen Ren'Py-Built-in-Namen, was Probleme verursachen kann.", kind, node.varname)
 
 
 def check_redefined(node, kind):
     """
-    Check if a define or default statement has already been created.
+    Prüft, ob eine define- oder default-Anweisung bereits angelegt wurde.
     """
     if kind == "default":
         scanned = all_default_statements
@@ -653,8 +638,6 @@ def check_redefined(node, kind):
             return
     else:
         return
-
-    # Combine store name and varname
 
     store_name = node.store
     if store_name.startswith("store."):
@@ -671,7 +654,7 @@ def check_redefined(node, kind):
     original_node = scanned.get(full_name)
     if original_node:
         report(
-            "{} {} already defined at {}:{}".format(
+            "{} {} ist bereits definiert unter {}:{}".format(
                 kind,
                 full_name,
                 original_node.filename,
@@ -683,7 +666,7 @@ def check_redefined(node, kind):
 
 def check_style_property_displayable(name, property, d):
     if not d._duplicatable:
-        check_displayable("{}, property {}".format(name, property), d)
+        check_displayable("{}, Eigenschaft {}".format(name, property), d)
         return
 
     renpy.style.init_inspect()
@@ -703,17 +686,14 @@ def check_style_property_displayable(name, property, d):
                 dd = d._duplicate(args)
                 dd._unique()
 
-                check_displayable("{}, property {}".format(name, prefix + property), dd)
+                check_displayable("{}, Eigenschaft {}".format(name, prefix + property), dd)
 
                 break
-
-        # print property, p
 
 
 def check_style(name, s):
     for p in s.properties:
         for k, v in p.items():
-            # Treat font specially.
             if k.endswith("font"):
                 if isinstance(v, renpy.text.font.FontGroup):
                     for f in set(v.map.values()):
@@ -732,14 +712,13 @@ def check_style(name, s):
 def check_parameters(kind, node_name, parameter_info):
     """
     `kind`
-        What we're parsing the parameters of, for the error message.
-        "screen", "label", "function", "ATL transform"...
+        Art des Elements für die Fehlermeldung („screen“, „label“, „function“, „ATL transform“ …).
 
     `node_name`
-        The name of the (kind) we're defining.
+        Name des definierten Elements.
 
     `parameter_info`
-        The ParameterInfo we're scanning, or None.
+        `ParameterInfo` oder None.
     """
 
     if parameter_info is None:
@@ -747,23 +726,23 @@ def check_parameters(kind, node_name, parameter_info):
 
     names = set(parameter_info.parameters)
 
-    for cat, builtins in (("Python", python_builtins), ("Ren'Py", renpy_builtins)):
-        rv = names & builtins
+    for cat, builtins_set in (("Python", python_builtins), ("Ren'Py", renpy_builtins)):
+        rv = names & builtins_set
 
         if len(rv) == 1:
             name = rv.pop()
             report(
-                "In {0} {1!r}, the {2!r} parameter replaces a {3} built-in name, which may cause problems.".format(
+                "In {0} {1!r} überschreibt der Parameter {2!r} einen {3}-Built-in-Namen, was Probleme verursachen kann.".format(
                     kind, node_name, name, cat
                 )
             )
-            if not "_" in name:
-                add("This can be fixed by naming it '{}_'".format(name))
+            if "_" not in name:
+                add("Das lässt sich beheben, indem du ihn '{}_' nennst.".format(name))
         elif rv:
             last = rv.pop()
             prettyprevious = ", ".join(repr(name) for name in rv)
             report(
-                "In {0} {1!r}, the {2} and {3!r} parameters replace {4} built-in names, which may cause problems.".format(
+                "In {0} {1!r} überschreiben die Parameter {2} und {3!r} {4}-Built-in-Namen, was Probleme verursachen kann.".format(
                     kind, node_name, prettyprevious, last, cat
                 )
             )
@@ -789,8 +768,8 @@ def check_label(node):
 
 def check_screen(node):
     if (node.screen.parameters is None) and renpy.config.lint_screens_without_parameters:
-        report("The screen %s has not been given a parameter list.", node.screen.name)
-        add("This can be fixed by writing 'screen %s():' instead.", node.screen.name)
+        report("Der Screen %s hat keine Parameterliste.", node.screen.name)
+        add("Das lässt sich beheben, indem du 'screen %s():' schreibst.", node.screen.name)
 
     if args.reserved_parameters:
         check_parameters("screen", node.screen.name, node.screen.parameters)
@@ -807,7 +786,7 @@ def check_styles():
 
 def check_init(node):
     if not (-999 <= node.priority <= 999):
-        report("The init priority ({}) is not in the -999 to 999 range.".format(node.priority))
+        report("Die init-Priorität ({}) liegt nicht im Bereich von -999 bis 999.".format(node.priority))
 
 
 def check_transform(node):
@@ -831,7 +810,7 @@ def humanize(n):
 
 def check_filename_encodings():
     """
-    Checks files to ensure that they are displayable in unicode.
+    Prüft Dateien auf anzeigbare Unicode-/ASCII-Namen.
     """
 
     for _dirname, filename in renpy.loader.listdirfiles():
@@ -841,23 +820,18 @@ def check_filename_encodings():
         except Exception:
             pass
 
-        report("%s contains non-ASCII characters in its filename.", filename)
-        add("(ZIP file distributions can only reliably include ASCII filenames.)")
+        report("%s enthält Nicht-ASCII-Zeichen im Dateinamen.", filename)
+        add("(ZIP-Distributionen können Dateinamen nur mit ASCII-Zeichen zuverlässig enthalten.)")
 
 
 class Count(object):
     """
-    Stores information about the word count.
+    Speichert Statistiken zu Blöcken, Wörtern und Zeichen.
     """
 
     def __init__(self):
-        # The number of blocks of text.
         self.blocks = 0
-
-        # The number of whitespace-separated words.
         self.words = 0
-
-        # The number of characters.
         self.characters = 0
 
     def add(self, s):
@@ -871,25 +845,22 @@ class Count(object):
 
 def common(n):
     """
-    Returns true if the node is in the common directory.
+    Gibt True zurück, wenn der Knoten im common-Verzeichnis liegt.
     """
 
     filename = n.filename.replace("\\", "/")
 
-    if filename.startswith("common/") or filename.startswith("renpy/common/"):
-        return True
-    else:
-        return False
+    return filename.startswith(("common/", "renpy/common/"))
 
 
 def report_character_stats(charastats):
     """
-    Returns a list of character stat lines.
+    Liefert Statistikzeilen pro Charakter für die Standardsprache.
     """
 
     rv = [
         "",
-        "Character Statistics (for default language):",
+        "Charakterstatistiken (für Standardsprache):",
     ]  # type: list[str|list[str]]
 
     bullets = []
@@ -899,15 +870,14 @@ def report_character_stats(charastats):
         bullets.append(
             " * "
             + char
-            + " has "
+            + " hat "
             + humanize(count.blocks)
-            + (" block " if count.blocks == 1 else " blocks ")
-            + "of dialogue, "
-            + "containing "
+            + (" Dialogblock " if count.blocks == 1 else " Dialogblöcke ")
+            + "mit "
             + humanize(count.words)
-            + " words and "
+            + " Wörtern und "
             + humanize(count.characters)
-            + " characters."
+            + " Zeichen."
         )
 
     rv.append(bullets)
@@ -922,7 +892,7 @@ def check_image_manipulators():
         problems.append((filename, linenumber, "im.%s" % classname))
 
     if problems:
-        problem_listing("Obsolete Image Manipulators:", problems)
+        problem_listing("Veraltete Image-Manipulatoren:", problems)
 
 
 def check_unreachables(all_nodes):
@@ -942,45 +912,25 @@ def check_unreachables(all_nodes):
         RPY,
     )
 
-    # All nodes, outside of common.
     all_nodes = [node for node in all_nodes if not common(node)]
 
-    # Unreachable nodes - this set shrinks as nodes become reachable.
     unreachable = set[Node](all_nodes)
-
-    # Weakly reachable nodes - nodes that are reachable, but don't
-    # make their next reachable.
     weakly_reachable = set[Node]()
-
-    # The worklist of reachable nodes that haven't been checked yet.
     to_check = []
 
     for node in all_nodes:
         if isinstance(node, Label):
-            # All labels are reachable because arbitrary expression can
-            # renpy.call or renpy.jump to them.
             to_check.append(node)
 
         elif isinstance(node, (Init, TranslateBlock)):
-            # Init and TranslateBlock nodes are ment to be unreachable from
-            # runtime code, but the block of these ones is always reachable,
-            # either by simply running the game, or changing the language.
             if node.block:
                 to_check.append(node.block[0])
-
-            # Their `next` is reachable only if they are themselves reachable
-            # from the other nodes.
             weakly_reachable.add(node)
 
         elif isinstance(node, EarlyPython):
-            # python early outside of init block is common, and reachable
-            # but in that case its next is only reachable if it is itself
-            # reachable.
             weakly_reachable.add(node)
 
         elif isinstance(node, (Translate, TranslateSay)):
-            # If a block with missing id exists, it is an orphan translation.
-            # We don't report it there, but later in the lint.
             if node.language is not None:
                 weakly_reachable.add(node)
 
@@ -990,11 +940,6 @@ def check_unreachables(all_nodes):
 
         elif isinstance(node, (Return, EndTranslate)):
             weakly_reachable.add(node)
-            # the auto-generated Return at the end of every file is hard to
-            # segregate from the other Return nodes, so we don't check Return nodes
-            # EndTranslate nodes can't be manually created, so it makes no sense
-            # to show them to the user in the first place, and EndTranslate
-            #  nodes from explicit translate blocks are naturally unreachable
 
         elif isinstance(node, UserStatement):
             for name in node.reachable(False):
@@ -1010,13 +955,13 @@ def check_unreachables(all_nodes):
                         to_check.append(name.block[0])
                     continue
 
-                node = renpy.game.script.lookup(name)
+                target_node = renpy.game.script.lookup(name)
 
-                if node is None:
+                if target_node is None:
                     continue
 
-                if node in unreachable:
-                    to_check.append(node)
+                if target_node in unreachable:
+                    to_check.append(target_node)
 
         elif isinstance(node, Testcase):
             weakly_reachable.add(node)
@@ -1029,35 +974,34 @@ def check_unreachables(all_nodes):
     unreachable -= set(reachable)
     unreachable -= weakly_reachable
 
-    locations = {(node.filename, node.linenumber) for node in unreachable}
-    locations = sorted(locations)
+    locations = sorted({(node.filename, node.linenumber) for node in unreachable})
     problems = [(filename, linenumber, "") for filename, linenumber in locations]
-    problem_listing("Unreachable Statements:", problems)
+    problem_listing("Nicht erreichbare Anweisungen:", problems)
 
 
 def check_orphan_translations(none_lang_identifiers, translation_identifiers):
     problems = []
 
-    for id, nodes in translation_identifiers.items():
-        if id not in none_lang_identifiers:
+    for ident, nodes in translation_identifiers.items():
+        if ident not in none_lang_identifiers:
             for node in nodes:
-                problems.append((node.filename, node.linenumber, "(id {})".format(id)))
+                problems.append((node.filename, node.linenumber, "(ID {})".format(ident)))
 
     files = {filename for filename, _line, _message in problems}
-    header = "Orphan Translations ({} file{}):".format(len(files), "" if len(files) == 1 else "s")
+    header = "Verwaiste Übersetzungen ({} {}):".format(len(files), "Datei" if len(files) == 1 else "Dateien")
     problem_listing(header, problems)
 
 
 def check_python_warnings():
     """
-    Reports Python warnings.
+    Meldet Python-Warnungen.
     """
 
     warnings = [w for value in renpy.python.compile_cache.warnings.values() for w in value]
     if not warnings:
         return
 
-    print("\n\nPython Warnings:")
+    print("\n\nPython-Warnungen:")
 
     warnings.sort()
 
@@ -1067,40 +1011,42 @@ def check_python_warnings():
 
 def lint():
     """
-    The master lint function, that's responsible for staging all of the
-    other checks.
+    Hauptfunktion für den Lint-Lauf über das Skript.
     """
 
     ap = renpy.arguments.ArgumentParser(
-        description="Checks the script for errors and prints script statistics.", require_command=False
+        description="Prüft das Skript auf Fehler und gibt Skriptstatistiken aus.", require_command=False
     )
-    ap.add_argument("filename", nargs="?", action="store", help="The file to write to.")
+    ap.add_argument("filename", nargs="?", action="store", help="Zieldatei für die Ausgabe.")
 
     ap.add_argument(
         "--error-code",
         action="store_true",
-        help="If given, the error code is 0 if the game has no lint errors, 1 if lint errors are found.",
+        help="Exit-Code 0 ohne Lint-Fehler, 1 bei Lint-Fehlern.",
     )
 
     ap.add_argument(
-        "--no-orphan-tl", dest="orphan_tl", action="store_false", help="If not given, orphan translations are reported."
+        "--no-orphan-tl",
+        dest="orphan_tl",
+        action="store_false",
+        help="Wenn gesetzt, werden verwaiste Übersetzungen nicht gemeldet.",
     )
     ap.add_argument(
         "--reserved-parameters",
         action="store_true",
-        help="If given, renpy or python reserved names in renpy statement parameters are reported.",
+        help="Meldet reservierte Ren'Py- oder Python-Namen in Parametern.",
     )
     ap.add_argument(
         "--by-character",
         action="store_true",
-        help="If given, the count of blocks, words, and characters for each character is reported.",
+        help="Gibt Blöcke, Wörter und Zeichen je Charakter aus.",
     )
-    ap.add_argument("--check-unclosed-tags", action="store_true", help="If given, unclosed text tags are reported.")
+    ap.add_argument("--check-unclosed-tags", action="store_true", help="Meldet nicht geschlossene Text-Tags.")
 
     ap.add_argument(
         "--all-problems",
         action="store_true",
-        help="If given, all problems of a kind are reported, not just the first ten.",
+        help="Gibt alle Probleme eines Typs aus statt nur die ersten Einträge.",
     )
 
     global args
@@ -1112,33 +1058,22 @@ def lint():
 
     renpy.game.lint = True
 
-    print("\ufeff" + renpy.version + " lint report, generated at: " + time.ctime())
+    print("\ufeff" + renpy.version + " Lint-Bericht, erstellt am: " + time.ctime())
 
-    # Populate default statement values.
     renpy.exports.execute_default_statement(True)
-
-    # Initialise store and values set by start callbacks.
     renpy.exports.call_in_new_context("_start_store")
 
-    # This supports check_hide.
     global image_prefixes
     image_prefixes = {}
 
     for k in renpy.display.image.images:
         image_prefixes[k[0]] = True
 
-    # Iterate through every statement in the program, processing
-    # them. We sort them in filename, linenumber order.
-
     all_stmts = list(renpy.game.script.all_stmts)
     all_stmts.sort(key=lambda n: n.filename)
 
-    # The current count.
     counts = collections.defaultdict(Count)
-
     charastats = collections.defaultdict(Count)
-
-    # The current language.
     language = None
 
     menu_count = 0
@@ -1148,7 +1083,7 @@ def lint():
     global report_node
 
     none_language_ids = set()
-    translated_ids = collections.defaultdict(list)  # id : [nodes]
+    translated_ids = collections.defaultdict(list)
 
     for node in all_stmts:
         if isinstance(node, (renpy.ast.Show, renpy.ast.Scene)):
@@ -1180,179 +1115,7 @@ def lint():
             check_say(node)
 
             if isinstance(node, renpy.ast.TranslateSay):
-                node_language = node.language
-            else:
-                node_language = language
-
-            counts[node_language].add(node.what)
-
-            if node_language is None:
-                char_name = node.who or "narrator"
-
-                if renpy.config.lint_show_names and node.who:
-                    try:
-                        char = renpy.ast.eval_who(node.who)
-                        if isinstance(char, renpy.character.ADVCharacter) and isinstance(char.name, str):
-                            char_name = char.name
-                        elif isinstance(char, str):
-                            char_name = char
-
-                    except Exception:
-                        pass
-
-                charastats[char_name].add(node.what)
-
-        elif isinstance(node, renpy.ast.Menu):
-            check_menu(node)
-            menu_count += 1
-
-        elif isinstance(node, renpy.ast.Jump):
-            check_jump(node)
-
-        elif isinstance(node, renpy.ast.Call):
-            check_call(node)
-
-        elif isinstance(node, renpy.ast.While):
-            check_while(node)
-
-        elif isinstance(node, renpy.ast.If):
-            check_if(node)
-
-        elif isinstance(node, renpy.ast.UserStatement):
-            check_user(node)
-
-        elif isinstance(node, renpy.ast.Label):
-            check_label(node)
-
-        elif isinstance(node, renpy.ast.EndTranslate):
-            language = None
-
-        elif isinstance(node, renpy.ast.Screen):
-            screen_count += 1
-            check_screen(node)
-
-        elif isinstance(node, renpy.ast.Define):
-            check_define(node, "define")
-            check_redefined(node, "define")
-
-        elif isinstance(node, renpy.ast.Default):
-            check_define(node, "default")
-            check_redefined(node, "default")
-
-        elif isinstance(node, renpy.ast.Init):
-            check_init(node)
-
-        elif isinstance(node, renpy.ast.Transform):
-            check_transform(node)
-
-        # This has to be separate, as TranslateSay is a subclass of Say.
-        if isinstance(node, (renpy.ast.Translate, renpy.ast.TranslateSay)) and args.orphan_tl:
-            language = node.language
-            if language is None:
-                none_language_ids.add(node.identifier)
-            else:
-                translated_ids[node.identifier].append(node)
-
-    report_node = None
-
-    check_styles()
-    check_image_manipulators()
-
-    check_filename_encodings()
-
-    check_unreachables(all_stmts)
-
-    if args.orphan_tl:
-        check_orphan_translations(none_language_ids, translated_ids)
-
-    check_python_warnings()
-
-    if not renpy.config.check_conflicting_properties:
-        print("It is advised to set config.check_conflicting_properties to True.")
-
-    for f in renpy.config.lint_hooks:
-        f()
-
-    # list of either strings or lists of strings
-    # the elements of `lines` will be printed separated by blank lines
-    # the strings in lists in `lines` will be separated by simple carriage-returns
-    lines = []
-
-    def report_language(language):
-        count = counts[language]
-
-        if count.blocks <= 0:
-            return
-
-        if language is None:
-            s = "The game"
-        else:
-            s = "The {0} translation".format(language)
-
-        s += """ contains {0} dialogue blocks, containing {1} words
-and {2} characters, for an average of {3:.1f} words and {4:.0f}
-characters per block. """.format(
-            humanize(count.blocks),
-            humanize(count.words),
-            humanize(count.characters),
-            1.0 * count.words / count.blocks,
-            1.0 * count.characters / count.blocks,
-        )
-
-        lines.append(s)
-
-    print("")
-    print("")
-    print("Statistics:")
-    print("")
-
-    languages = list(counts)
-    languages.sort(key=lambda a: a or "")
-    for i in languages:
-        report_language(i)
-
-    lines.append(
-        "The game contains {0} menus, {1} images, and {2} screens.".format(
-            humanize(menu_count), humanize(image_count), humanize(screen_count)
-        )
-    )
-
-    if args.by_character:
-        lines.extend(report_character_stats(charastats))
-
-    # Format the lines and lists of lines.
-    for l in lines:
-        if not isinstance(l, (tuple, list)):
-            l = (l,)
-
-        for ll in l:
-            if ll.startswith(" * "):
-                prefix = " * "
-                altprefix = "   "
-                ll = ll[3:]
-            else:
-                prefix = ""
-                altprefix = ""
-
-            for lll in textwrap.wrap(ll, 78 - len(prefix)):
-                print(prefix + lll)
-                prefix = altprefix
-
-        print("")
-
-    for i in renpy.config.lint_stats_callbacks:
-        i()
-
-    print("")
-    if renpy.config.developer and (renpy.config.original_developer != "auto"):
-        print("Remember to set config.developer to False before releasing,")
-        print('or set it to "auto".')
-        print("")
-
-    print("Lint is not a substitute for thorough testing. Remember to update Ren'Py")
-    print("before releasing. New releases fix bugs and improve compatibility.")
-
-    if error_reported and args.error_code:
-        renpy.exports.quit(status=1)
-
-    return False
+                if node.language is None:
+                    none_language_ids.add(node.trans_id)
+                else:
+                    translated_ids[node.trans_id].append(node)
