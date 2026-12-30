@@ -3,227 +3,249 @@
 Audio
 =====
 
-Ren'Py supports playing music and sound effects in the background,
-using the following audio file formats:
+Ren'Py unterstützt das Abspielen von Musik und Soundeffekten im Hintergrund
+mit den folgenden Audioformaten:
 
-* Opus
-* Ogg Vorbis
-* MP3
-* MP2
-* FLAC
-* WAV (uncompressed 16-bit signed PCM only)
+- Opus
+- Ogg Vorbis
+- MP3
+- MP2
+- FLAC
+- WAV (ausschließlich unkomprimiertes 16-bit signed PCM)
 
-On the web browser, Ren'Py will check a list of audio formats, and
-enable a mode that is faster and less prone to skipping if the web
-browser supports all modes on the list. If your game is using only
-mp3s, and skips on Safari, then consider changing :var:`config.webaudio_required_types`.
+Im Webbrowser prüft Ren'Py eine Liste von Audioformaten und aktiviert einen
+Modus, der schneller ist und weniger zu Aussetzern neigt, wenn der Webbrowser
+alle Modi auf der Liste unterstützt. Falls dein Spiel nur MP3s verwendet und
+in Safari stockt, solltest du :var:`config.webaudio_required_types` anpassen.
 
-Ren'Py supports an arbitrary number of audio channels. There are two
-normal channels defined by default:
+Ren'Py unterstützt eine beliebige Anzahl an Audiokanälen. Standardmäßig sind
+zwei normale Kanäle definiert:
 
-* ``music`` - A channel for music playback.
-* ``sound`` - A channel for sound effects.
+- ``music`` – Ein Kanal für die Musikwiedergabe.
+- ``sound`` – Ein Kanal für Soundeffekte.
 
-Normal channels support playing and queueing audio, but only play back
-one audio file at a time. New normal channels can be registered with
-:func:`renpy.music.register_channel`.
+Normale Kanäle unterstützen das Abspielen und Einreihen (Queueing) von Audio,
+geben aber immer nur eine Audiodatei gleichzeitig wieder. Neue normale Kanäle
+können mit :func:`renpy.music.register_channel` registriert werden.
 
-The Music Volume, Sound Volume, and Voice Volume settings
-of the in-game preferences menu are used to set individual
-volumes for these channels. See :ref:`volume` for more information.
+Die Einstellungen für Musiklautstärke, Soundlautstärke und Sprachlautstärke
+im Einstellungsmenü des Spiels legen die individuellen Lautstärken für diese
+Kanäle fest. Siehe :ref:`volume` für weitere Informationen.
 
-In addition to the normal channels, there are two special channels:
+Zusätzlich zu den normalen Kanälen gibt es zwei spezielle Kanäle:
 
-* ``audio`` - The audio channel supports playing back multiple audio files at one time,
-   but does not support queueing sound or stopping playback.
-* ``voice`` - The voice chanel is used by Ren'Py's voice system. Ren'Py will automaticall
-  play and stop voice files as characters speak, and may adjust the volume of the voice channel.
+- ``audio`` – Der Audio-Kanal unterstützt das gleichzeitige Abspielen mehrerer
+   Audiodateien, unterstützt aber weder das Einreihen von Sounds noch das
+   Stoppen der Wiedergabe.
+- ``voice`` – Der Voice-Kanal wird vom Sprachsystem von Ren'Py verwendet.
+  Ren'Py spielt und stoppt Sprachdateien automatisch, wenn Charaktere
+  sprechen, und passt gegebenenfalls die Lautstärke des Voice-Kanals an.
 
-Sounds can also be set to play when buttons, menu choices, or
-imagemaps enter their hovered or activated states. See
-:ref:`Button Style Properties <button-style-properties>`. Two configuration
-variables, :var:`config.main_menu_music` and :var:`config.game_menu_music` allow
-for the given music files to be played as the main and game menu music,
-respectively.
+Sounds können außerdem so festgelegt werden, dass sie abgespielt werden, wenn
+Schaltflächen, Menüauswahlen oder Imagemaps in den Hover- oder
+Aktiviert-Zustand wechseln. Siehe
+:ref:`Button Style Properties <button-style-properties>`. Zwei
+Konfigurationsvariablen, :var:`config.main_menu_music` und
+:var:`config.game_menu_music`, erlauben es, die angegebenen Musikdateien
+als Hauptmenü- bzw. Spielmenü-Musik abzuspielen.
 
-In-game, the usual way to play music and sound in Ren'Py is using
-the three music/sound statements. Audio files can either be provided directly
-as strings, or as defined names within the audio namespace.
+Im Spiel erfolgt die Wiedergabe von Musik und Sound üblicherweise über die
+drei Music-/Sound-Anweisungen. Audiodateien können entweder direkt als
+Strings oder als definierte Namen im ``audio``-Namensraum angegeben werden.
 
 .. _audio-namespace:
 
-Audio Directory and Namespace
------------------------------
+Audioverzeichnis und Namensraum
+-------------------------------
 
-When Ren'Py searches for an audio file used by audio statements or functions, it
-will start inside the ``game`` directory. If the provided file is not found there,
-it will also look in the ``game/audio`` directory. For example::
+Wenn Ren'Py nach einer Audiodatei sucht, die von Audio-Anweisungen oder
+-Funktionen verwendet wird, beginnt es im Verzeichnis ``game``. Wird die
+angegebene Datei dort nicht gefunden, sucht es zusätzlich im Verzeichnis
+``game/audio``. Zum Beispiel sucht::
 
     play music "opening.ogg"
 
-will first look for :file:`game/opening.ogg`. If not found, Ren'Py will look for
-:file:`game/audio/opening.ogg`. This is consistent with audio files in further
-subdirectories. The following statement::
+zuerst nach :file:`game/opening.ogg`. Falls nicht gefunden, sucht Ren'Py
+nach :file:`game/audio/opening.ogg`. Das gilt konsistent auch für
+Audiodateien in weiteren Unterverzeichnissen. Die folgende Anweisung::
 
     play music "my_music/opening.ogg"
 
-will first look for :file:`game/my_music/opening.ogg`, before looking for
-:file:`game/audio/my_music/opening.ogg` if the former is not found.
+sucht zuerst nach :file:`game/my_music/opening.ogg`, bevor sie – falls
+diese nicht gefunden wird – nach :file:`game/audio/my_music/opening.ogg`
+sucht.
 
-Files found in the ``game/audio`` directory, **as well as its subdirectories**, that end with
-a supported extension (currently, .wav, .mp2, .mp3, .ogg, and .opus) are also automatically
-placed by Ren'Py into the audio namespace. This means that :file:`game/audio/Town_theme.ogg`
-can be played with::
+Dateien im Verzeichnis ``game/audio`` **sowie in dessen Unterverzeichnissen**,
+die auf eine unterstützte Endung enden (derzeit .wav, .mp2, .mp3, .ogg und
+.opus), werden von Ren'Py außerdem automatisch in den ``audio``-Namensraum
+übernommen. Das bedeutet, dass :file:`game/audio/Town_theme.ogg` mit::
 
     play music town_theme
 
-The directories that are searched for files, and that are used to populate the audio namespace, can be changed by
-modifying :var:`config.audio_directories`. A file in a subdirectory is given relative to one of these directories, so
-with ``full/audio`` in the list, ``"mini/opening.ogg"`` will find :file:`game/full/audio/mini/opening.ogg`.
+abgespielt werden kann.
 
-The usable name is determined by stripping the extension and forcing the rest of
-the filename to lower case. This is only the case for audio files with names that
-can be expressed as Python variables, for example: :file:`my song.mp3`, :file:`8track.opus`,
-or :file:`this-is-a-song.ogg` will not work. Additionally, if two or more files would
-end up defined under the same name, only the first file (determined alphabetically by its path
-and filename, extension included) will be defined.
+Die Verzeichnisse, die nach Dateien durchsucht und zum Befüllen des
+``audio``-Namensraums verwendet werden, lassen sich durch Ändern von
+:var:`config.audio_directories` anpassen. Eine Datei in einem
+Unterverzeichnis wird relativ zu einem dieser Verzeichnisse angegeben; mit
+``full/audio`` in der Liste findet ``"mini/opening.ogg"`` also
+:file:`game/full/audio/mini/opening.ogg`.
 
-When a file isn't placed automatically into the audio namespace, either due to
-an incompatible name or being inside a different directory, it can still be placed
-there manually with the define statement.
+Der verwendbare Name ergibt sich durch Entfernen der Dateiendung und
+Umwandeln des restlichen Dateinamens in Kleinbuchstaben. Das gilt nur für
+Audiodateien, deren Namen als Python-Variablen ausgedrückt werden können –
+zum Beispiel funktionieren :file:`my song.mp3`, :file:`8track.opus` oder
+:file:`this-is-a-song.ogg` nicht. Falls zwei oder mehr Dateien unter
+demselben Namen definiert würden, wird nur die erste Datei definiert
+(alphabetisch bestimmt nach Pfad und Dateiname inklusive Endung).
 
-For example, one can write::
+Wenn eine Datei nicht automatisch in den ``audio``-Namensraum aufgenommen
+wird – etwa wegen eines inkompatiblen Namens oder weil sie in einem anderen
+Verzeichnis liegt –, kann sie dort trotzdem manuell mit der
+``define``-Anweisung hinterlegt werden.
+
+Beispielsweise kann man schreiben::
 
     define audio.sunflower = "my_music/sun-flower-slow-jam.ogg"
 
-and then use::
+und anschließend verwenden::
 
     play music sunflower
 
-The ``play`` and ``queue`` statements always evaluate their arguments in the
-audio namespace. Functions do not, meaning they will not work with ``sunflower``,
-but will work with ``audio.sunflower`` instead.
+Die Anweisungen ``play`` und ``queue`` werten ihre Argumente immer im
+``audio``-Namensraum aus. Funktionen tun das nicht – sie funktionieren also
+nicht mit ``sunflower``, wohl aber mit ``audio.sunflower``.
 
 .. _play-statement:
 
-Play Statement
+Play-Anweisung
 --------------
 
-The ``play`` statement is the most common way used to play sound and music.
-If a file is currently playing on a normal channel, it is interrupted and
-replaced with the new file.
+Die ``play``-Anweisung ist die gebräuchlichste Art, Sound und Musik
+abzuspielen. Läuft auf einem normalen Kanal bereits eine Datei, wird sie
+unterbrochen und durch die neue Datei ersetzt.
 
-The name of a channel is expected following the keyword ``play``.
-(Usually, this is either "sound", "music", "voice", or "audio"). This is
-followed by audiofile(s), where audiofile(s) can be one file or list of files.
-When the list is given, the item of it is played in order.
+Nach dem Schlüsselwort ``play`` wird der Name eines Kanals erwartet
+(üblicherweise „sound“, „music“, „voice“ oder „audio“). Darauf folgen die
+Audiodatei(en), wobei dies eine einzelne Datei oder eine Liste von Dateien
+sein kann. Bei einer Liste werden die Elemente der Reihe nach abgespielt.
 
-The ``fadein`` and ``fadeout`` clauses are optional. Fadeout gives the fadeout
-time for currently playing music, in seconds, while fadein gives the time
-it takes to fade in the new music. If fadeout is not given, :var:`config.fadeout_audio`
-is used.
+Die Klauseln ``fadein`` und ``fadeout`` sind optional. ``fadeout`` gibt die
+Ausblendzeit für aktuell laufende Musik in Sekunden an, während ``fadein``
+die Zeit angibt, die das Einblenden der neuen Musik benötigt. Ist kein
+``fadeout`` angegeben, wird :var:`config.fadeout_audio` verwendet.
 
-The ``loop`` and ``noloop`` clauses are also optional. The loop clause causes
-the music to loop, while noloop causes it to play only once. If neither of them are
-given, the default of the channel is used. ::
+Die Klauseln ``loop`` und ``noloop`` sind ebenfalls optional. ``loop`` lässt
+die Musik in einer Schleife laufen, während ``noloop`` sie nur einmal
+abspielt. Wird keine von beiden angegeben, gilt der Standard des Kanals. ::
 
         play music "mozart.ogg"
         play sound "woof.mp3"
-        play myChannel "punch.wav" # 'myChannel' needs to be defined with renpy.music.register_channel().
+        play myChannel "punch.wav" # 'myChannel' muss mit renpy.music.register_channel() definiert werden.
 
-        "We can also play a list of sounds, or music."
+        "Wir können auch eine Liste von Sounds oder Musik abspielen."
         play music [ "a.ogg", "b.ogg" ] fadeout 1.0 fadein 1.0
 
-When the ``if_changed`` clause is provided, and if the given track is currently playing
-on the channel, the play instruction doesn't interrupt it. ::
+Wird die Klausel ``if_changed`` angegeben und läuft der betreffende Track
+bereits auf dem Kanal, unterbricht die ``play``-Anweisung ihn nicht. ::
 
         label market_side:
             play music market
-            "We're entering the market."
+            "Wir betreten den Markt."
             jump market_main
 
         label market_main:
             play music market if_changed
-            "Maybe we just entered the market, maybe we were already there."
-            "If we were already there, the music didn't stop and start over, it just continued."
+            "Vielleicht haben wir den Markt gerade betreten, vielleicht waren wir schon da."
+            "Wenn wir schon da waren, hat die Musik nicht gestoppt und neu begonnen, sondern lief einfach weiter."
             jump market_main
 
-The ``volume`` clause is also optional, and specifies a relative amplitude for
-the track, between 0.0 and 1.0. This makes it possible to adjust the amplitude a
-track is played at, each time it's played. ::
+Die Klausel ``volume`` ist ebenfalls optional und legt eine relative
+Amplitude für den Track zwischen 0.0 und 1.0 fest. So lässt sich die
+Amplitude bei jedem Abspielen anpassen. ::
 
         play sound "woof.mp3" volume 0.5
 
-On the audio channel, multiple play statements play multiple sounds at the same
-time::
+Auf dem ``audio``-Kanal spielen mehrere ``play``-Anweisungen mehrere Sounds
+gleichzeitig ab::
 
         play audio "sfx1.opus"
         play audio "sfx2.opus"
 
-A variable may be used instead of a string here. If a variable exists in the
-:ref:`audio namespace <audio-namespace>`, it's used in preference to the default namespace::
+Anstelle eines Strings kann hier eine Variable verwendet werden. Existiert
+eine Variable im :ref:`audio-Namensraum <audio-namespace>`, wird sie dem
+Standard-Namensraum vorgezogen::
 
         play music illurock
 
-Files placed into the audio namespace may automatically define variables that can
-be used like this.
+Dateien, die im ``audio``-Namensraum abgelegt werden, können automatisch
+Variablen definieren, die so verwendet werden können.
 
 .. _synchro-start:
 
-Ren'Py supports a feature that can ensure that audio files start playing at the same time. This feature
-is enabled on looping audio channels (like music) by default, but can also be enabled by the
-`synchro_start` option to :func:`renpy.music.register_channel` or :func:`renpy.music.play`.
+Ren'Py unterstützt eine Funktion, die sicherstellen kann, dass Audiodateien
+gleichzeitig starten. Diese Funktion ist auf loopenden Audiokanälen (wie
+``music``) standardmäßig aktiv, kann aber auch über die Option
+``synchro_start`` bei :func:`renpy.music.register_channel` oder
+:func:`renpy.music.play` aktiviert werden.
 
-When synchro start is enabled and multiple play statements are run at the same time, the audio in each channel
-will start synchronized. Specifically, the audio will start:
+Ist Synchro-Start aktiviert und werden mehrere ``play``-Anweisungen
+gleichzeitig ausgeführt, startet das Audio in jedem Kanal synchronisiert.
+Genauer gesagt startet das Audio:
 
-* When the audio files on every channel have been loaded and audio samples are available.
-* When all channels have been faded out.
+- Wenn die Audiodateien auf jedem Kanal geladen wurden und Audiosamples
+  verfügbar sind.
+- Wenn alle Kanäle ausgeblendet (faded out) wurden.
 
-New audio will start playing when both conditions are met.
+Neues Audio beginnt zu spielen, sobald beide Bedingungen erfüllt sind.
 
-Synchro start applies when a channel begins playback. Files queued behind a
-playing track start as soon as that track ends, without waiting to synchronize
-with other channels.
+Synchro-Start greift, wenn ein Kanal die Wiedergabe beginnt. Dateien, die
+hinter einem laufenden Track eingereiht sind, starten sofort, sobald dieser
+Track endet, ohne auf die Synchronisation mit anderen Kanälen zu warten.
 
 
-Stop Statement
+Stop-Anweisung
 --------------
 
-The ``stop`` statement begins with the keyword ``stop``, followed by the name of a
-channel to stop sound on. It may optionally have a ``fadeout`` clause. If the
-fadeout clause is not given, :var:`config.fadeout_audio` is used. ::
+Die ``stop``-Anweisung beginnt mit dem Schlüsselwort ``stop``, gefolgt vom
+Namen des Kanals, auf dem der Sound gestoppt werden soll. Optional kann sie
+eine ``fadeout``-Klausel enthalten. Fehlt diese, wird
+:var:`config.fadeout_audio` verwendet. ::
 
         stop sound
         stop music fadeout 1.0
 
 
-Queue Statement
+Queue-Anweisung
 ---------------
 
-The ``queue`` statement is used to queue up audio files. They will be played when
-the channel finishes playing the currently playing file.
+Die ``queue``-Anweisung dient dazu, Audiodateien in die Warteschlange
+einzureihen. Sie werden abgespielt, sobald der Kanal die aktuell laufende
+Datei beendet hat.
 
-The queue statement begins with keyword ``queue``, followed by the name of a
-channel to play sound on. It optionally takes the ``fadein``, ``loop`` and ``noloop`` clauses. ::
+Die ``queue``-Anweisung beginnt mit dem Schlüsselwort ``queue``, gefolgt vom
+Namen des Kanals. Optional akzeptiert sie die Klauseln ``fadein``, ``loop``
+und ``noloop``. ::
 
         queue sound "woof.mp3"
         queue music [ "a.ogg", "b.ogg" ]
 
-Queue also takes the ``volume`` clause. ::
+``queue`` akzeptiert außerdem die Klausel ``volume``. ::
 
         play sound "woof.mp3" volume 0.25
         queue sound "woof.mp3" volume 0.5
         queue sound "woof.mp3" volume 0.75
         queue sound "woof.mp3" volume 1.0
 
-When multiple queue statements are given without an interaction between them,
-all sound files are added to the queue. After an interaction has occurred, the
-first queue statement clears the queue, unless it has already been cleared by
-a play or stop statement.
+Werden mehrere ``queue``-Anweisungen ohne Interaktion dazwischen
+ausgeführt, werden alle Sounddateien zur Warteschlange hinzugefügt. Nach
+einer Interaktion leert die erste ``queue``-Anweisung die Warteschlange,
+sofern diese nicht bereits durch eine ``play``- oder ``stop``-Anweisung
+geleert wurde.
 
-A variable may be used instead of a string here. If a variable exists in the
-:ref:`audio namespace <audio-namespace>`, it's used in preference to the default namespace::
+Anstelle eines Strings kann hier eine Variable verwendet werden. Existiert
+eine Variable im :ref:`audio-Namensraum <audio-namespace>`, wird sie dem
+Standard-Namensraum vorgezogen::
 
     define audio.woof = "woof.mp3"
 
@@ -231,148 +253,156 @@ A variable may be used instead of a string here. If a variable exists in the
 
     play sound woof
 
-The advantage of using these statements is that your program will be checked for
-missing sound and music files when lint is run. The functions below exist to allow
-access to allow music and sound to be controlled from Python, and to expose
-advanced (rarely used) features.
+Der Vorteil dieser Anweisungen besteht darin, dass dein Programm beim
+Ausführen von ``lint`` auf fehlende Sound- und Musikdateien geprüft wird.
+Die untenstehenden Funktionen ermöglichen den Zugriff zur Steuerung von
+Musik und Sound aus Python heraus und legen fortgeschrittene (selten
+genutzte) Funktionen offen.
 
 
 .. _partial-playback:
 
-Partial Playback
-----------------
+Teilweise Wiedergabe (Partial Playback)
+---------------------------------------
 
-Ren'Py supports partial playback of audio files. This is done by putting a playback
-specification, enclosed in angle brackets, at the start of the file.
-The partial playback specification should consist of alternating
-property name and value pairs, with every thing separated by spaces.
+Ren'Py unterstützt die teilweise Wiedergabe von Audiodateien. Dazu wird
+am Anfang des Dateinamens eine Wiedergabespezifikation in spitzen Klammern
+platziert. Sie soll aus abwechselnden Paaren von Eigenschaftsname und Wert
+bestehen, jeweils durch Leerzeichen getrennt.
 
-The values are always interpreted as seconds from the start of the file.
-Audio positions are rounded to the nearest sample at the playback sample rate.
-The three properties are:
+Die Werte werden stets als Sekunden ab Dateianfang interpretiert.
+Audiopositionen werden auf das nächste Sample bei der Wiedergabe-Abtastrate
+gerundet. Die drei Eigenschaften sind:
 
 ``from``
-    Specifies the position in the file at which the first play-through
-    begins playing. (This defaults to 0.0 seconds.)
+    Legt die Position in der Datei fest, an der der erste Durchlauf
+    beginnt (Standard: 0.0 Sekunden).
 
 ``to``
-    Specifies the position in the file at which the file ends playing.
-    (This defaults to the full duration of the file.)
+    Legt die Position in der Datei fest, an der die Wiedergabe endet
+    (Standard: Gesamtdauer der Datei).
 
 ``loop``
-    Specifies the position in the file at which the second and later
-    play-throughs begin playing. (This defaults to the start time
-    given by ``from`` if specified, or to the start of the file.)
+    Legt die Position in der Datei fest, an der der zweite und alle
+    weiteren Durchläufe beginnen (Standard: Startzeit aus ``from``, falls
+    gesetzt, sonst Dateianfang).
 
-For example::
+Zum Beispiel spielt::
 
         play music "<from 5 to 15.5>waves.opus"
 
-will play 10.5 seconds of waves.opus, starting at the 5 second mark. The statement::
+10,5 Sekunden von ``waves.opus`` ab, beginnend bei Sekunde 5. Die
+Anweisung::
 
         play music "<loop 6.333>song.opus"
 
-will play song.opus all the way through once, then loop back to the 6.333
-second mark before playing it again all the way through to the end.
+spielt ``song.opus`` einmal komplett ab und springt dann für alle weiteren
+Durchläufe zurück zur Marke 6,333 Sekunden.
 
 
 .. _sync-start:
 
-Sync Start Position
--------------------
+Synchronisierte Startposition (Sync Start Position)
+--------------------------------------------------
 
-The position in the file at which the clip begins playing can also be synced to
-another channel with a currently-playing track using a filename like
-"<sync channelname>track.opus", where channelname is the name of the channel,
-which could be "music", "sound", or any other registered channels.
+Die Position in der Datei, an der der Clip beginnt, lässt sich ebenfalls
+mit einem anderen Kanal synchronisieren, auf dem gerade ein Track läuft –
+über einen Dateinamen wie ``"<sync channelname>track.opus"``, wobei
+``channelname`` für ``"music"``, ``"sound"`` oder einen anderen
+registrierten Kanal steht.
 
-This can be used to sync multi-layered looping tracks together. For example::
+Das lässt sich nutzen, um mehrschichtige Loop-Tracks miteinander zu
+synchronisieren. Zum Beispiel::
 
         play music_2 [ "<sync music_1>layer_2.opus", "layer_2.opus" ]
 
-Will play :file:`layer_2.opus` with the start time synced to the current track in
-channel music_1 in the first iteration, before playing the whole track in
-subsequent iterations. (By default, the :file:`layer_2.opus` start time will remain
-modified even in subsequent iterations in the loop.)
+spielt :file:`layer_2.opus` im ersten Durchlauf mit einer Startzeit ab, die
+mit dem aktuellen Track in Kanal ``music_1`` synchronisiert ist, und spielt
+in den nachfolgenden Durchläufen den gesamten Track. (Standardmäßig bleibt
+die angepasste Startzeit von :file:`layer_2.opus` auch in späteren
+Durchläufen des Loops erhalten.)
 
 
 .. _volume:
 
-Volume
-------
+Lautstärke (Volume)
+-------------------
 
-The volume at which a given track is going to be played depends on a number
-of variables:
+Die Lautstärke, mit der ein Track abgespielt wird, hängt von mehreren
+Variablen ab:
 
-- the "main" mixer's volume
-- the volume of the mixer which the channel relates to
-- the volume of the channel
-- the relative amplitude of the track itself
-- the relative amplitude associated with the filename
+- der Lautstärke des „main“-Mixers
+- der Lautstärke des Mixers, dem der Kanal zugeordnet ist
+- der Lautstärke des Kanals
+- der relativen Amplitude des Tracks selbst
+- der relativen Amplitude, die dem Dateinamen zugeordnet ist
 
-These four volumes are values between 0 and 1, and their multiplication results
-in the volume the track will be played at.
+Diese Lautstärkewerte liegen zwischen 0 und 1; ihr Produkt ergibt die
+tatsächliche Wiedergabelautstärke des Tracks.
 
-For example, if the main volume is 80% (or 0.8), the mixer's volume is 100%,
-the channel volume is 50% (0.5) and the track's relative volume is 25% (0.25),
-and the filename's relative volume is 50% (0.5), the resulting volume is .8\*1.\*.5\*.25\*.5 = .0.5 so 5%.
+Wenn beispielsweise die Hauptlautstärke 80 % (0,8), die Mixer-Lautstärke
+100 %, die Kanallautstärke 50 % (0,5), die relative Track-Lautstärke 25 %
+(0,25) und die relative Dateinamen-Lautstärke 50 % (0,5) beträgt, ergibt
+sich 0,8 × 1 × 0,5 × 0,25 × 0,5 = 0,05, also 5 %.
 
-Note that while all of these volumes are amplitudes, the mixers are presented as
-decibels in the preferences menu.
+Beachte, dass zwar alle diese Werte Amplituden sind, die Mixer im
+Einstellungsmenü aber in Dezibel dargestellt werden.
 
-The mixers' volumes can be set using :func:`preferences.set_mixer`, using the
-:func:`SetMixer` action, or using the :func:`Preference` action with the
-``"mixer <mixer> volume"`` key.
-The "audio" and "sound" channels relate to the "sfx" mixer, the "music" channel
-to the "music" mixer and the "voice" channel to the "voice" mixer.
-Every channel additionally relates to the "main" mixer, as shown above.
+Die Mixer-Lautstärken lassen sich über :func:`preferences.set_mixer`, die
+Aktion :func:`SetMixer` oder die Aktion :func:`Preference` mit dem
+Schlüssel ``"mixer <mixer> volume"`` setzen. Die Kanäle ``"audio"`` und
+``"sound"`` gehören zum Mixer ``"sfx"``, ``"music"`` zu ``"music"`` und
+``"voice"`` zu ``"voice"``. Zusätzlich hängt jeder Kanal wie oben gezeigt
+am Mixer ``"main"``.
 
-A channel's volume can be set using :func:`renpy.music.set_volume`. It is only
-useful when several channels use the same mixer. The ``mixer`` parameter of the
-:func:`renpy.music.register_channel` function sets to which mixer the registered
-channel relates, creating it in the process if it doesn't already exist.
+Die Lautstärke eines Kanals lässt sich mit :func:`renpy.music.set_volume`
+festlegen. Das ist nur sinnvoll, wenn mehrere Kanäle denselben Mixer nutzen.
+Der Parameter ``mixer`` von :func:`renpy.music.register_channel` legt fest,
+zu welchem Mixer der registrierte Kanal gehört (und erstellt ihn bei Bedarf).
 
-A track's relative volume is set with the ``volume`` clause of the :ref:`play-statement`.
+Die relative Lautstärke eines Tracks wird über die ``volume``-Klausel der
+:ref:`play-statement` gesetzt.
 
-A filename's relative volume is set with a volume clause in angle brackets,
-such as "<volume 0.5>track.opus".
+Die relative Lautstärke eines Dateinamens wird über eine ``volume``-Klausel
+in spitzen Klammern gesetzt, etwa ``"<volume 0.5>track.opus"``.
 
-In addition to these volume values, there is the mute flag of the mixer which
-the channel relates to. If enabled, it will reduce the played volume to 0.
-They can be set using the :func:`SetMute` or :func:`ToggleMute` actions, or
-using the :func:`Preference` action with the "mixer <mixer> mute" key, or using
-the :func:`preferences.set_mute` function.
+Zusätzlich zu diesen Lautstärkewerten gibt es das Mute-Flag des zugehörigen
+Mixers. Ist es aktiv, reduziert es die Wiedergabelautstärke auf 0. Es lässt
+sich über die Aktionen :func:`SetMute` oder :func:`ToggleMute`, über
+:func:`Preference` mit dem Schlüssel ``"mixer <mixer> mute"`` oder über
+:func:`preferences.set_mute` setzen.
 
 
 .. _silence:
 
-Playing Silence
----------------
+Stille abspielen (Playing Silence)
+----------------------------------
 
-A specified duration of silence can played using a filename like
-"<silence 3.0>", where 3.0 is the number of seconds of silence that is
-desired. This can be used to delay the start of a sound file. For example::
+Eine bestimmte Dauer an Stille lässt sich über einen Dateinamen wie
+``"<silence 3.0>"`` abspielen, wobei ``3.0`` die gewünschte Dauer in
+Sekunden ist. Damit lässt sich der Start einer Sounddatei verzögern. Zum
+Beispiel::
 
         play audio [ "<silence .5>", "boom.opus" ]
 
-Will play silence for half a second, and then an explosion sound.
+spielt eine halbe Sekunde Stille und danach ein Explosionsgeräusch ab.
 
 
-Actions
--------
+Aktionen (Actions)
+------------------
 
-See :ref:`audio-actions`.
+Siehe :ref:`audio-actions`.
 
 
-Functions
----------
+Funktionen (Functions)
+----------------------
 
 .. include:: inc/audio
 
 
-Sound Functions
----------------
+Sound-Funktionen (Sound Functions)
+----------------------------------
 
-Most ``renpy.music`` functions have aliases in ``renpy.sound``. These functions are similar,
-except they default to the sound channel rather than the music channel, and default
-to not looping.
+Die meisten ``renpy.music``-Funktionen haben Aliase in ``renpy.sound``. Sie
+funktionieren ähnlich, nutzen aber standardmäßig den ``sound``-Kanal statt
+des ``music``-Kanals und loopen standardmäßig nicht.
