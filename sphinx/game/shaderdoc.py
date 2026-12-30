@@ -1,22 +1,58 @@
-from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
+from __future__ import absolute_import, division, print_function, unicode_literals
 
+import hashlib
 import os
-import renpy
+import re
+import sqlite3
 import textwrap
 
-import re
+import renpy
+
+DB_PATH = "docs.sqlite3"
 
 
-def shaders(incdir="source/inc"):
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-    def p(s):
-        print(s, file=outf)
 
-    def indented(s):
-        s = textwrap.dedent(s)
-        for i in s.split("\n"):
-            print("    " + i, file=outf)
+def _record_artifact(db_path, path, kind, content):
+    digest = sha256_text(content)
+    conn = sqlite3.connect(db_path)
+    try:
+        with conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS doc_artifacts (
+                    path TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT INTO doc_artifacts (path, kind, sha256)
+                VALUES (?, ?, ?)
+                ON CONFLICT(path) DO UPDATE SET
+                    kind = excluded.kind,
+                    sha256 = excluded.sha256,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (path, kind, digest),
+            )
+    finally:
+        conn.close()
 
+
+def _write_and_hash(path, kind, content, db_path):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as outf:
+        outf.write(content)
+    _record_artifact(db_path, path, kind, content)
+
+
+def shaders(incdir="source/inc", db_path=DB_PATH):
     parts = list(renpy.gl2.gl2shadercache.shader_part.values())
     parts.sort(key=lambda x: x.name)
 
@@ -36,103 +72,119 @@ def shaders(incdir="source/inc"):
     fragment_priorities.sort()
     vertex_priorities.sort()
 
-    with open(os.path.join(incdir, "shadervertexpriorities"), "w") as outf:
-        for prio, name in vertex_priorities:
-            p("| %d. :ref:`%s <shader-%s>`" % (prio, name, name))
+    vertex_lines = [f"| {prio}. :ref:`{name} <shader-{name}>`" for prio, name in vertex_priorities]
+    _write_and_hash(
+        os.path.join(incdir, "shadervertexpriorities"),
+        "shader_vertex_priorities",
+        "\n".join(vertex_lines) + ("\n" if vertex_lines else ""),
+        db_path,
+    )
 
-    with open(os.path.join(incdir, "shaderfragmentpriorities"), "w") as outf:
-        for prio, name in fragment_priorities:
-            p("| %d. :ref:`%s <shader-%s>`" % (prio, name, name))
+    fragment_lines = [f"| {prio}. :ref:`{name} <shader-{name}>`" for prio, name in fragment_priorities]
+    _write_and_hash(
+        os.path.join(incdir, "shaderfragmentpriorities"),
+        "shader_fragment_priorities",
+        "\n".join(fragment_lines) + ("\n" if fragment_lines else ""),
+        db_path,
+    )
 
-    with open(os.path.join(incdir, "shadersource"), "w") as outf:
-        # Shaders.
-        for sp in parts:
-            if sp.name == "renpy.ftl":
-                continue
+    source_lines = []
 
-            header = "{}".format(sp.name)
+    def p(s=""):
+        source_lines.append(s)
 
-            p(".. _shader-{}:".format(sp.name))
+    def indented(s):
+        dedented = textwrap.dedent(s)
+        for line in dedented.split("\n"):
+            source_lines.append("    " + line)
+
+    for sp in parts:
+        if sp.name == "renpy.ftl":
+            continue
+
+        header = f"{sp.name}"
+
+        p(f".. _shader-{sp.name}:")
+        p("")
+
+        p(header)
+        p("-" * len(header))
+
+        if sp.raw_variables:
+            p("Variables::")
+            indented(sp.raw_variables)
+
+        if sp.uniform_defaults:
+            p("Defaults::")
             p("")
 
-            p(header)
-            p("-" * len(header))
-
-            if sp.raw_variables:
-                p("Variables::")
-
-                s = textwrap.dedent(sp.raw_variables)
-
-                indented(sp.raw_variables)
-
-            if sp.uniform_defaults:
-                p("Defaults::")
-                p("")
-
-                for k, v in sorted(sp.uniform_defaults.items()):
-                    if callable(v):
-                        p(f"    {k} = {getattr(v, '__name__', repr(v))}()")
-                    else:
-                        p(f"    {k} = {v!r}")
-
-                p("")
-
-            if sp.vertex_functions:
-                p("Vertex functions::")
-                indented(sp.vertex_functions)
-
-            for prio, _, s in sorted(sp.vertex_parts):
-                p("Vertex shader (priority %d)::" % prio)
-
-                indented(s)
-
-            if sp.fragment_functions:
-                p("Fragment functions::")
-                indented(sp.fragment_functions)
-
-            for prio, _, s in sorted(sp.fragment_parts):
-                p("Fragment shader (priority %d)::" % prio)
-
-                indented(s)
-
-
-def textshaders(incdir="source/inc"):
-
-    with open(incdir + "/builtintextshaders", "w") as outf:
-        for name, shader in sorted(renpy.config.textshaders.items()):
-            if not shader.doc:
-                continue
-
-            doc = textwrap.dedent(shader.doc)
-
-            uniforms = {}
-
-            for u, v in shader.uniforms:
-                uniforms[u] = v
-
-            def replace_uniform(m):
-                u = m.group(1)[1:-1]
-                value = uniforms[u]
-
-                u = u.replace("u_textshader_" + name + "_", "u__")
-
-                if isinstance(value, renpy.display.displayable.Displayable):
-                    value = "..."
+            for k, v in sorted(sp.uniform_defaults.items()):
+                if callable(v):
+                    p(f"    {k} = {getattr(v, '__name__', repr(v))}()")
                 else:
-                    value = repr(value)
+                    p(f"    {k} = {v!r}")
 
-                return "`{}` = {}".format(u, value)
+            p("")
 
-            doc = re.sub(r"(`u_.*?`)", replace_uniform, doc)
+        if sp.vertex_functions:
+            p("Vertex functions::")
+            indented(sp.vertex_functions)
 
-            outf.write(".. textshader:: {}\n".format(name))
-            outf.write("\n")
+        for prio, _, s in sorted(sp.vertex_parts):
+            p(f"Vertex shader (priority {prio})::")
+            indented(s)
 
-            for i in doc.split("\n"):
-                outf.write("    {}\n".format(i))
+        if sp.fragment_functions:
+            p("Fragment functions::")
+            indented(sp.fragment_functions)
 
-            if not shader.include_default:
-                outf.write("\n")
-                outf.write("    Using this shader will prevent the default text shader from being used.\n")
+        for prio, _, s in sorted(sp.fragment_parts):
+            p(f"Fragment shader (priority {prio})::")
+            indented(s)
 
-            outf.write("\n")
+    _write_and_hash(
+        os.path.join(incdir, "shadersource"),
+        "shader_source",
+        "\n".join(source_lines) + ("\n" if source_lines else ""),
+        db_path,
+    )
+
+
+def textshaders(incdir="source/inc", db_path=DB_PATH):
+    lines = []
+
+    for name, shader in sorted(renpy.config.textshaders.items()):
+        if not shader.doc:
+            continue
+
+        doc = textwrap.dedent(shader.doc)
+        uniforms = {u: v for u, v in shader.uniforms}
+
+        def replace_uniform(m):
+            u = m.group(1)[1:-1]
+            value = uniforms[u]
+            u = u.replace("u_textshader_" + name + "_", "u__")
+
+            if isinstance(value, renpy.display.displayable.Displayable):
+                value = "..."
+            else:
+                value = repr(value)
+
+            return f"`{u}` = {value}"
+
+        doc = re.sub(r"(`u_.*?`)", replace_uniform, doc)
+
+        lines.append(f".. textshader:: {name}")
+        lines.append("")
+
+        for i in doc.split("\n"):
+            lines.append(f"    {i}")
+
+        if not shader.include_default:
+            lines.append("")
+            lines.append("    Using this shader will prevent the default text shader from being used.")
+
+        lines.append("")
+
+    out_path = os.path.join(incdir, "builtintextshaders")
+    _write_and_hash(out_path, "builtin_text_shaders", "\n".join(lines), db_path)
