@@ -1,7 +1,7 @@
-Welcome to Ren'Py's documentation!
-==================================
+Willkommen in der Ren'Py-Dokumentation!
+=======================================
 
-To find out more about Ren'Py, please visit the Ren'Py home page:
+Weitere Informationen zu Ren'Py findest du auf der Ren'Py-Startseite:
 
     http://www.renpy.org/
 
@@ -24,7 +24,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
     :maxdepth: 3
-    :caption: Getting Started
+    :caption: Einstieg (Getting Started)
 
     quickstart
     gui
@@ -32,7 +32,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: The Ren'Py Language
+   :caption: Die Ren'Py-Sprache
 
    language_basics
    label
@@ -49,7 +49,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Text, Displayables, Transforms, and Transitions
+   :caption: Text, Displayables, Transforms und Transitions
 
    text
    translation
@@ -65,7 +65,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Customizing Ren'Py
+   :caption: Ren'Py anpassen
 
    style
    style_properties
@@ -82,7 +82,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Tools
+   :caption: Werkzeuge
 
    launcher
    developer_tools
@@ -92,7 +92,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Other Functionality
+   :caption: Weitere Funktionen
 
    nvl_mode
    bubble
@@ -111,7 +111,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Python and Ren'Py
+   :caption: Python und Ren'Py
 
    statement_equivalents
    save_load_rollback
@@ -139,7 +139,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Building, Updating, and Other Platforms
+   :caption: Erstellen, Aktualisieren und weitere Plattformen
 
    build
    android
@@ -155,7 +155,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: End-User Documentation
+   :caption: Endnutzer-Dokumentation
 
    security
    problems
@@ -165,7 +165,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Library and Tool Developer Documentation
+   :caption: Dokumentationen für Bibliotheks- und Werkzeugentwickler
 
    template_projects
    cli
@@ -173,7 +173,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Engine Developer Documentation
+   :caption: Dokumentationen für Engine-Entwickler
 
    editor
    skins
@@ -182,7 +182,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Changes, License, and Credits
+   :caption: Änderungen, Lizenz und Danksagungen
 
    changelog
    changelog6
@@ -191,19 +191,19 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
    credits
    sponsors
 
-Indices
+Indizes
 -------
 
-* `Style Property Index <std-style-property-index.html>`_
-* `Transform Property Index <std-transform-property-index.html>`_
-* `Variable and Definition Index <std-var-index.html>`_
-* `Function and Class Index <py-function-class-index.html>`_
-* `Reserved Names Index <reserved.html>`_
-* `Shader Part Index <shader_parts.html>`_
-* `General Index <genindex.html>`_
+- `Style-Eigenschaften-Index <std-style-property-index.html>`_
+- `Transform-Eigenschaften-Index <std-transform-property-index.html>`_
+- `Variablen- und Definitionsindex <std-var-index.html>`_
+- `Funktions- und Klassenindex <py-function-class-index.html>`_
+- `Index reservierter Namen <reserved.html>`_
+- `Shader-Teil-Index <shader_parts.html>`_
+- `Gesamtindex <genindex.html>`_
 
-Example Scripts
+Beispielskripte
 ---------------
 
-* :doc:`thequestion`
-* :doc:`thequestion_nvl`
+- :doc:`thequestion`
+- :doc:`thequestion_nvl`
