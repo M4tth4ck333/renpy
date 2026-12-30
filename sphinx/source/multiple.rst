@@ -1,85 +1,90 @@
-Multiple Character Dialogue
-===========================
+Dialog mehrerer Charaktere (Multiple Character Dialogue)
+========================================================
 
-Ren'Py supports displaying dialogue from multiple characters simultaneously.
-Multiple dialogue is invoked by giving the lines of dialogue the multiple
-argument. For example::
+Ren'Py unterstützt die gleichzeitige Anzeige von Dialogen mehrerer
+Charaktere. Ein Mehrfachdialog wird ausgelöst, indem den Dialogzeilen das
+Argument ``multiple`` übergeben wird. Zum Beispiel::
 
     e "Ren'Py supports displaying multiple lines of dialogue simultaneously." (multiple=2)
     l "About bloody time! I've been waiting for this for years." (multiple=2)
 
-Multiple dialogue is invoked by passing a line of dialogue the `multiple` argument
-with the number of lines of dialogue to combine together. (So if we had ``multiple=3``,
-three blocks of dialogue would be combined.)
+Ausgelöst wird ein Mehrfachdialog, indem einer Dialogzeile das Argument
+`multiple` mit der Anzahl der zu kombinierenden Dialogzeilen übergeben wird.
+(Bei ``multiple=3`` würden also drei Dialogblöcke zusammengefasst.)
 
-Multiple dialogue works by showing the say screen more than once, with
-different styles. Each say screen is responsible for showing dialogue from
-a single character.
+Ein Mehrfachdialog funktioniert, indem der ``say``-Screen mehrmals mit
+unterschiedlichen Stilen (Styles) angezeigt wird. Jeder ``say``-Screen ist
+für die Anzeige des Dialogs eines einzelnen Charakters zuständig.
 
-There are a few restrictions on multiple dialogue:
+Für Mehrfachdialoge gelten einige Einschränkungen:
 
-* When displaying multiple dialogue, text tags that cause the text to pause,
-  like {p} and {w}, will not function properly. This is because each screen is
-  only displayed once, and those tags require screens to be displayed multiple
-  times to function.
+- Bei der Anzeige von Mehrfachdialogen funktionieren Text-Tags, die den Text
+  anhalten – wie ``{p}`` und ``{w}`` –, nicht richtig. Das liegt daran, dass
+  jeder Screen nur einmal angezeigt wird, diese Tags aber erfordern, dass
+  Screens mehrmals angezeigt werden, um zu funktionieren.
 
-* Auto-forward mode only works on the last block of text. While this should be
-  fine in most cases, it can lead to problems if the last block of text is
-  shorter than the rest, as auto-forward may engage early.
+- Der Auto-Forward-Modus funktioniert nur beim letzten Textblock. Das ist in
+  den meisten Fällen unproblematisch, kann aber zu Problemen führen, wenn der
+  letzte Textblock kürzer als die übrigen ist, da Auto-Forward dann zu früh
+  auslösen kann.
 
-* Extend will not work. (It will only apply to the last block of text.)
+- ``extend`` funktioniert nicht. (Es wird nur auf den letzten Textblock
+  angewendet.)
 
 Styles
 ------
 
-Generally, the way multiple dialogue works is to display the say screen
-multiple times, with the styles of various displayables systematically
-renamed to reflect the block number and the number of blocks in total.
+Im Allgemeinen funktioniert ein Mehrfachdialog so, dass der ``say``-Screen
+mehrfach angezeigt wird und die Styles verschiedener Displayables systematisch
+umbenannt werden, um die Blocknummer und die Gesamtzahl der Blöcke
+widerzuspiegeln.
 
-Specifically, multiple dialogue uses styles with names of the form
-block\ `n`\ _multiple\ `m`\ _\ `stylename`\ , where `n` is the number
-of the block (starting from 1, not 0), and `m` is the number of blocks
-of dialogue being displayed at once.
+Genauer gesagt verwendet ein Mehrfachdialog Styles mit Namen der Form
+``block``\ `n`\ ``_multiple``\ `m`\ ``_``\ `stylename`\ , wobei `n` die
+Nummer des Blocks (beginnend bei ``1``, nicht ``0``) und `m` die Anzahl der
+gleichzeitig angezeigten Dialogblöcke ist.
 
-In our example above, the window corresponding to each block of dialogue
-are given the names:
+Im obigen Beispiel erhalten die Fenster (Windows), die zu den jeweiligen
+Dialogblöcken gehören, die Namen:
 
-* block1_multiple2_say_window
-* block2_multiple2_say_window
+- ``block1_multiple2_say_window``
+- ``block2_multiple2_say_window``
 
-This naming scheme is used for the dialogue, name, and namebox, as well
-as the window. It's designed so style inheritance is useful here. For
-the window styles we'll have:
+Dieses Namensschema wird für den Dialog, den Namen und die Namebox sowie für
+das Fenster verwendet. Es ist so ausgelegt, dass Style-Vererbung hier
+sinnvoll genutzt werden kann. Für die Fenster-Styles haben wir dann:
 
-say_window
-    Used for the normal case of a single dialogue window, this can serve as
-    a base for all dialogue windows.
+``say_window``
+    Wird für den Normalfall eines einzelnen Dialogfensters verwendet und kann
+    als Basis für alle Dialogfenster dienen.
 
-multiple2_say_window
-    This can be used for properties common to the two dialogue windows,
-    like changing the background and reducing the margin and padding.
+``multiple2_say_window``
+    Kann für Eigenschaften genutzt werden, die beiden Dialogfenstern gemeinsam
+    sind – etwa das Ändern des Hintergrunds sowie das Verringern von Margin
+    und Padding.
 
-block1_multiple2_say_window
-    This could be used to position the first of the two dialogue windows,
-    such as using xalign 0.0 to put it on the left side.
+``block1_multiple2_say_window``
+    Könnte verwendet werden, um das erste der beiden Dialogfenster zu
+    positionieren, zum Beispiel mit ``xalign 0.0`` auf der linken Seite.
 
-block2_multiple2_say_window
-    Similarly, this can be used to position the second window, with
-    xalign 1.0 putting it on the right side.
+``block2_multiple2_say_window``
+    Entsprechend kann dies verwendet werden, um das zweite Fenster zu
+    positionieren, wobei ``xalign 1.0`` es auf der rechten Seite platziert.
 
-The Multiple Say Screen
+Der Multiple-Say-Screen
 -----------------------
 
-For more control, there is the multiple\_say screen. When it exists, the
-multiple\_say screen is used in place of the normal say screen. It takes
-a third argument, `multiple`, which is a tuple. The first component of
-the tuple is the block number, and the second is the total number of
-screens.
+Für mehr Kontrolle gibt es den Screen ``multiple_say``. Wenn er existiert,
+wird der ``multiple_say``-Screen anstelle des normalen ``say``-Screens
+verwendet. Er nimmt ein drittes Argument `multiple` entgegen, das ein Tupel
+ist. Die erste Komponente des Tupels ist die Blocknummer und die zweite die
+Gesamtzahl der Screens.
 
 
-NVL-Mode
---------
+NVL-Modus (NVL-Mode)
+--------------------
 
-By default, NVL-Mode displays multiple text blocks one on top of another.
-This can be customized by changing the :ref:`nvl screen <nvl-screen>`, which is passed
-a list of objects with the multiple argument that can be reorganized and presented.
+Standardmäßig zeigt der NVL-Modus mehrere Textblöcke übereinander an. Dies
+lässt sich anpassen, indem der :ref:`nvl-Screen <nvl-screen>` geändert wird,
+dem eine Liste von Objekten mit dem Argument ``multiple`` übergeben wird, die
+neu angeordnet und dargestellt werden können.
