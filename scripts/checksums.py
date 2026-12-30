@@ -7,6 +7,7 @@ import subprocess
 
 
 def hash_all(f, hash_name, hash_func, directory):
+    """Schreibt Prüfsummen für passende Release-Archive in die Zieldatei."""
     f.write("\n")
     f.write("# {}\n".format(hash_name))
 
@@ -34,6 +35,7 @@ def main():
     ap.add_argument("directory")
     args = ap.parse_args()
 
+    # Zu berechnende Hash-Algorithmen.
     hashes = [("md5", hashlib.md5), ("sha1", hashlib.sha1), ("sha256", hashlib.sha256)]
 
     checksum_fn = os.path.join(args.directory, "checksums.txt")
@@ -44,9 +46,11 @@ def main():
 
         f.write("\n\n")
 
+    # Alte Signaturdatei entfernen, falls vorhanden.
     if os.path.exists(checksum_fn + ".asc"):
         os.unlink(checksum_fn + ".asc")
 
+    # Klartext-Signatur mit GPG erzeugen und checksums.txt ersetzen.
     subprocess.check_call(["gpg2", "--clearsign", checksum_fn])
     os.rename(checksum_fn + ".asc", checksum_fn)
 
