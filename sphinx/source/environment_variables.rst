@@ -1,187 +1,210 @@
-Environment Variables
+=====================
+Umgebungsvariablen
 =====================
 
-Ren'Py accepts a number of environment variables that influence its behavior.
-These environment variables may disappear or change between Ren'Py releases.
+Ren'Py akzeptiert eine Reihe von Umgebungsvariablen, die sein Verhalten
+beeinflussen. Diese Umgebungsvariablen können zwischen
+Ren'Py-Versionen entfallen oder sich ändern.
 
-The following environment variables control the behavior of Ren'Py:
+Die folgenden Umgebungsvariablen steuern das Verhalten von Ren'Py:
 
 
 .. envvar:: RENPY_DEBUG_SOUND
 
-    If set, Ren'Py will generate exceptions when audio errors occur.
+    Ist diese Variable gesetzt, erzeugt Ren'Py bei Audiofehlern
+    Exceptions.
 
 .. envvar:: RENPY_DISABLE_JOYSTICK
 
-    If set, joystick detection is disabled. Use this if a faulty joystick is
-    causing Ren'Py to advance when not desired.
+    Ist diese Variable gesetzt, wird die Joystick-Erkennung deaktiviert.
+    Nützlich, wenn ein fehlerhafter Joystick ein ungewolltes
+    Weiterblättern in Ren'Py verursacht.
 
 .. envvar:: RENPY_DISABLE_FULLSCREEN
 
-    If set, Ren'Py will refuse to go into fullscreen mode.
+    Ist diese Variable gesetzt, verweigert Ren'Py den Wechsel in den
+    Vollbildmodus.
 
 .. envvar:: RENPY_DISABLE_SOUND
 
-    This prevents sound playback from occurring. If this variable contains
-    "pss", sound playback will be disabled.
+    Verhindert die Audiowiedergabe. Enthält diese Variable ``"pss"``,
+    wird die Audiowiedergabe deaktiviert.
 
 .. envvar:: RENPY_DRAWABLE_RESOLUTION_TEXT
 
-    If set to 0, Ren'Py will not use draw text at the screen's resolution.
+    Bei ``0`` zeichnet Ren'Py Text nicht in der nativen Auflösung des
+    Bildschirms.
 
 .. envvar:: RENPY_EDIT_PY
 
-    The path to an .edit.py file telling Ren'Py how to invoke a text editor.
-    See :doc:`editor` for more information.
+    Pfad zu einer ``.edit.py``-Datei, die Ren'Py mitteilt, wie ein
+    Texteditor aufgerufen wird. Siehe :doc:`editor` für weitere
+    Informationen.
 
 .. envvar:: RENPY_GLSL_VERSION
 
-    Forces the GLSL dialect Ren'Py emits shaders in. 300 and 330 select the
-    modern dialect and 100 and 120 the legacy one, emitted as the version the
-    platform uses. When not set, Ren'Py will choose the dialect from what the
-    OpenGL context reports supporting.
+    Erzwingt den GLSL-Dialekt, in dem Ren'Py Shader ausgibt. ``300`` und
+    ``330`` wählen den modernen Dialekt, ``100`` und ``120`` den
+    älteren Dialekt (ausgegeben als Version, die die Plattform nutzt).
+    Ist die Variable nicht gesetzt, wählt Ren'Py den Dialekt anhand der
+    vom OpenGL-Kontext gemeldeten Unterstützung.
 
 .. envvar:: RENPY_GL_ENVIRON
 
-    Sets the OpenGL texture environment.
+    Legt die OpenGL-Texturumgebung fest.
 
 .. envvar:: RENPY_GL_RTT
 
-    Sets the OpenGL render-to-texture method.
+    Legt das OpenGL-Render-to-Texture-Verfahren fest.
 
 .. envvar:: RENPY_GL_VSYNC
 
-    This determines if Ren'Py will attempt to synchronize with the display's
-    vertical refresh. (This prevents tearing, at the cost of potentially
-    lowering framerate.) Set this to "0" to disable synchronization, or
-    "1" to sync to every vertical refresh.
+    Steuert, ob Ren'Py mit der vertikalen Aktualisierung des Displays
+    synchronisiert (verhindert Tearing, kann aber die Framerate
+    senken). ``"0"`` deaktiviert die Synchronisation, ``"1"``
+    synchronisiert mit jedem vertikalen Refresh.
 
 .. envvar:: RENPY_LANGUAGE
 
-    If set, gives the translation language Ren'Py will use.
+    Falls gesetzt, legt dies die von Ren'Py verwendete
+    Übersetzungssprache fest.
 
 .. envvar:: RENPY_LESS_MEMORY
 
-    This causes Ren'Py to reduce its memory usage, in exchange for reductions
-    in speed.
+    Reduziert den Speicherverbrauch von Ren'Py auf Kosten der
+    Geschwindigkeit.
 
 .. envvar:: RENPY_LESS_MOUSE
 
-    This causes Ren'Py to disable the mouse at all times.
+    Deaktiviert die Maus dauerhaft.
 
 .. envvar:: RENPY_LESS_PAUSES
 
-    This causes Ren'Py to disable the pauses created by the {p} and {w}
-    text tags.
+    Deaktiviert die durch die Text-Tags ``{p}`` und ``{w}`` erzeugten
+    Pausen.
 
 .. envvar:: RENPY_LESS_UPDATES
 
-    This causes Ren'Py to reduce the number of screen updates that occur.
+    Verringert die Anzahl der Bildschirmaktualisierungen.
 
 .. envvar:: RENPY_LOG_EVENTS
 
-    If set, Ren'Py will log pygame-style events to the log.txt file. This will hurt performance, but might be
-    useful for debugging certain problems.
+    Ist diese Variable gesetzt, protokolliert Ren'Py pygame-artige
+    Events in der Datei ``log.txt``. Das beeinträchtigt die Leistung,
+    kann aber beim Debuggen bestimmter Probleme hilfreich sein.
 
 .. envvar:: RENPY_MULTIPERSISTENT
 
-    The path to a directory where Ren'Py stores multipersistent data.
+    Pfad zu einem Verzeichnis, in dem Ren'Py Multipersistent-Daten
+    speichert.
 
 .. envvar:: RENPY_NO_STEAM
 
-    If present in the environment, Ren'Py will not initialize Steamworks.
+    Ist diese Variable in der Umgebung vorhanden, initialisiert Ren'Py
+    Steamworks nicht.
 
 .. envvar:: RENPY_OPEN_FILE_ENCODING
 
-    Sets the default encoding for :func:`renpy.open_file`. This is mostly
-    used to help Python 2 games run on Python 3 based versions of Ren'Py
-    try "utf-8" and "latin-1" to see if it helps a those games run. (But
-    remember to set this back for newer games.)
+    Legt die Standardkodierung für :func:`renpy.open_file` fest. Das
+    hilft vor allem dabei, Python-2-Spiele unter Python-3-basierten
+    Ren'Py-Versionen auszuführen – teste etwa ``"utf-8"`` und
+    ``"latin-1"`` (und denke daran, dies für neuere Spiele wieder
+    zurückzusetzen).
 
 .. envvar:: RENPY_PATH_TO_SAVES
 
-    The path to a directory where Ren'Py stores it's saves. The actual saves
-    for a game are stored in a game-specific path underneath this directory.
+    Pfad zu einem Verzeichnis, in dem Ren'Py seine Spielstände
+    speichert. Die eigentlichen Spielstände eines Spiels liegen in einem
+    spielspezifischen Unterpfad dieses Verzeichnisses.
 
 .. envvar:: RENPY_SCREENSHOT_CLIPBOARD
 
-    If set to 0, screenshots taken with the screenshot key are not copied to
-    the clipboard.
+    Bei ``0`` werden Screenshots, die mit der Screenshot-Taste
+    aufgenommen wurden, nicht in die Zwischenablage kopiert.
 
 .. envvar:: RENPY_SCREENSHOT_PATTERN
 
-    A pattern used to create screenshot filenames. It should contain a single
-    %d substitution in it. For example, setting this to "screenshot%04d.jpg" will
-    cause Ren'Py to write out jpeg screenshots rather than the usual pngs.
+    Muster zur Erzeugung von Screenshot-Dateinamen. Es muss eine
+    einzelne ``%d``-Ersetzung enthalten. Beispielsweise sorgt
+    ``"screenshot%04d.jpg"`` dafür, dass Ren'Py JPEG-Screenshots statt
+    der üblichen PNGs schreibt.
 
-    By default, this is relative to the game's base directory. An absolute path can
-    be used to place screenshots elsewhere on the filesystem.
+    Standardmäßig relativ zum Basisverzeichnis des Spiels; ein absoluter
+    Pfad legt Screenshots an einer anderen Stelle im Dateisystem ab.
 
 .. envvar:: RENPY_SEARCHPATH
 
-    If set, a double-colon (\:\:) separated list of additional paths that
-    are added to :var:`config.searchpath`.
+    Falls gesetzt, eine durch Doppel-Doppelpunkte (``::``) getrennte
+    Liste zusätzlicher Pfade, die zu :var:`config.searchpath`
+    hinzugefügt werden.
 
 .. envvar:: RENPY_SIMPLE_EXCEPTIONS
 
-    When set, this disables Ren'Py's graphical exception handling.
+    Ist diese Variable gesetzt, deaktiviert dies die grafische
+    Ausnahmebehandlung von Ren'Py.
 
 .. envvar:: RENPY_SKIP_MAIN_MENU
 
-    When set, skips the main menu.
+    Ist diese Variable gesetzt, wird das Hauptmenü übersprungen.
 
 .. envvar:: RENPY_SKIP_SPLASHSCREEN
 
-    When set, skips the splashscreen.
+    Ist diese Variable gesetzt, wird der Splashscreen übersprungen.
 
 .. envvar:: RENPY_SOUND_BUFSIZE
 
-    This controls the sound buffer size. Larger values can prevent sound from
-    skipping, at the cost of a larger delay from when a sound is invoked to
-    when it is played.
+    Steuert die Größe des Sound-Puffers. Größere Werte können
+    Aussetzer bei der Audiowiedergabe verhindern, erhöhen aber die
+    Verzögerung zwischen Auslösen und Abspielen eines Sounds.
 
 .. envvar:: RENPY_TEST_VC_REVISION
 
-    This is used as the default value of :var:`_test.vc_revision`, part of the
-    automated testing framework.
+    Dient als Standardwert für :var:`_test.vc_revision`, einem Teil des
+    Frameworks für automatisierte Tests.
 
 .. envvar:: RENPY_TIMEWARP
 
-    This can be set to make time run faster or slower. For example, setting
-    a timewarp of 0.5 makes things run at half-speed, while a timewarp of
-    2.0 makes everything run at twice normal speed.
+    Kann gesetzt werden, um die Zeit schneller oder langsamer laufen zu
+    lassen. Ein Timewarp von ``0.5`` lässt alles mit halber
+    Geschwindigkeit ablaufen, ``2.0`` mit doppelter Geschwindigkeit.
 
 .. envvar:: RENPY_USE_DRAWABLE_RESOLUTION
 
-    If set to 0, Ren'Py will perform certain operations (including dissolve
-    transforms and text rendering) at the game's virtual resolution rather
-    than the screen's native resolution.
+    Bei ``0`` führt Ren'Py bestimmte Operationen (darunter
+    ``dissolve``-Transforms und Textrendering) in der virtuellen
+    Auflösung des Spiels statt in der nativen Bildschirmauflösung aus.
 
 .. envvar:: RENPY_VARIANT
 
-    This should be set to a space-separated list of screen variants that
-    Ren'Py is expected to use.
+    Sollte auf eine durch Leerzeichen getrennte Liste von
+    Screen-Varianten gesetzt werden, die Ren'Py verwenden soll.
 
-As Ren'Py uses SDL, its behavior can also be controlled by the SDL environment
-variables.
+Da Ren'Py SDL nutzt, lässt sich sein Verhalten zusätzlich über die
+SDL-Umgebungsvariablen steuern.
 
-On desktop POSIX systems, including Linux, macOS, and BSD, Ren'Py ensures that
-the native character locale and the environment inherited by external programs
-use UTF-8. This allows tools such as native file dialogs to handle translated
-text. An already UTF-8 character locale is left unchanged. Otherwise, Ren'Py
-tries ``C.UTF-8``, ``C.utf8``, and the character-category-only ``UTF-8`` locale,
-using the first available locale with a UTF-8 encoding.
+Auf Desktop-POSIX-Systemen – darunter Linux, macOS und BSD – stellt
+Ren'Py sicher, dass das native Zeichen-Locale und die von externen
+Programmen geerbte Umgebung UTF-8 verwenden. Dadurch können Werkzeuge
+wie native Dateidialoge übersetzte Texte verarbeiten. Ein bereits
+auf UTF-8 stehendes Zeichen-Locale bleibt unverändert. Andernfalls
+probiert Ren'Py ``C.UTF-8``, ``C.utf8`` und das reine
+Zeichenkategorie-Locale ``UTF-8`` und verwendet das erste verfügbare
+Locale mit UTF-8-Kodierung.
 
-This changes ``LC_CTYPE``, not the language selected by ``LANG`` or
-``LANGUAGE``. If ``LC_ALL`` overrides the character locale, Ren'Py removes it
-after preserving its effective settings in the other locale categories.
-Numeric, monetary, date, message, and collation settings are preserved.
-If the environment's locale is invalid or no usable UTF-8 locale is available,
-Ren'Py prints a warning and retains the original locale and environment.
-This normalization does not apply to Windows, Android, iOS, or web builds.
+Dies ändert ``LC_CTYPE``, nicht jedoch die über ``LANG`` oder
+``LANGUAGE`` gewählte Sprache. Überschreibt ``LC_ALL`` das
+Zeichen-Locale, entfernt Ren'Py es, nachdem seine wirksamen
+Einstellungen in den übrigen Locale-Kategorien gesichert wurden.
+Einstellungen für Zahlen, Währungen, Datum, Meldungen und Sortierung
+bleiben erhalten. Ist das Locale der Umgebung ungültig oder kein
+brauchbares UTF-8-Locale verfügbar, gibt Ren'Py eine Warnung aus und
+behält das ursprüngliche Locale sowie die ursprüngliche Umgebung bei.
+Diese Normalisierung gilt nicht für Windows-, Android-, iOS- oder
+Web-Builds.
 
-At startup, Ren'Py will look in the Ren'Py directory (the one containing
-renpy.exe or renpy.py) for the file :file:`environment.txt`. If it exists, it will be
-evaluated as a Python file, and the values defined in that file will be used as
-the default values of environment variables. Character-locale normalization
-takes place after these defaults are loaded.
+Beim Start sucht Ren'Py im Ren'Py-Verzeichnis (dem Verzeichnis mit
+``renpy.exe`` oder ``renpy.py``) nach der Datei
+:file:`environment.txt`. Existiert sie, wird sie als Python-Datei
+ausgewertet und die darin definierten Werte dienen als Standardwerte
+für Umgebungsvariablen. Die Normalisierung des Zeichen-Locales findet
+nach dem Laden dieser Standardwerte statt.
