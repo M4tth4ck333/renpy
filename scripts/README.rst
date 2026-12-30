@@ -1,176 +1,184 @@
-Scripts
+Skripte
 =======
 
-Tests for these tools live in ``scripts/tests`` and use pytest. Run them from
-the repository root with ``uv run pytest scripts/tests``. They do not require
-engine initialization or compiled Ren'Py extensions. ``uv run pytest`` runs only
-the engine Python tests by default.
+Tests für diese Werkzeuge liegen unter ``scripts/tests`` und nutzen pytest.
+Starte sie aus dem Repository-Root mit ``uv run pytest scripts/tests``. Sie
+benötigen keine Engine-Initialisierung und keine kompilierten Ren'Py-Erweiterungen.
+``uv run pytest`` führt standardmäßig nur die Python-Tests der Engine aus.
 
 add_all.sh
 ----------
 
-Runs add.py using the Python in lib/, giving it the ``--real`` flag. add.py tags
-and publishes a release, and refuses to do so if the updates.json file in dl/
-isn't for the current version.
-With ``-n`` (``--no-tag``), the current Ren'Py commit must already have a tag.
+Führt add.py mit dem Python aus lib/ und der Option ``--real`` aus. add.py
+taggt und veröffentlicht ein Release und verweigert dies, falls die Datei
+updates.json in dl/ nicht zur aktuellen Version passt.
+Mit ``-n`` (``--no-tag``) muss der aktuelle Ren'Py-Commit bereits ein Tag haben.
 
 alter_translations.py
 ---------------------
 
-This can be used to replace one string translation with another. It's used
-when the string changes from `old` to `new`, but the translatoons are
-expected to be correct.
+Kann verwendet werden, um eine String-Übersetzung durch eine andere zu ersetzen.
+Wird genutzt, wenn sich ein String von `old` zu `new` ändert, die Übersetzungen
+aber voraussichtlich korrekt bleiben.
 
 check_copyright.py
 ------------------
 
-Checks the copyright notice is present.
+Prüft, ob der Copyright-Hinweis vorhanden ist.
 
 checksums.py
 ------------
 
-Used by add.py. This computes the checksums of a released Ren'Py, and
-signs them using GPG.
+Wird von add.py verwendet. Berechnet die Prüfsummen einer veröffentlichten
+Ren'Py-Version und signiert sie mit GPG.
 
 distribute_all.sh
 -----------------
 
-Builds a release. It checks the git tree, updates and builds the Ren'Py and
-renpy-build checkouts, builds the documentation, and then runs distribute.py.
-Its arguments are given to distribute.py. The ones most likely to be useful are:
+Erstellt ein Release. Prüft den Git-Baum, aktualisiert und baut die
+Ren'Py- und renpy-build-Checkouts, baut die Dokumentation und führt dann
+distribute.py aus. Dessen Argumente werden an distribute.py weitergereicht.
+Die wahrscheinlich nützlichsten sind:
 
 ``--allow-dirty``
-    Allows a full build from a git tree with uncommitted changes.
+    Erlaubt einen vollständigen Build aus einem Git-Baum mit uncommitteten
+    Änderungen.
 
 ``--nosign``
-    Doesn't sign the Mac app or build a dmg. The updates are still signed.
+    Signiert die macOS-App nicht und erstellt kein DMG. Updates werden
+    weiterhin signiert.
 
-distribute.py checks the files it built, and fails if one is missing or doesn't
-match the version. Its ``--fast`` flag only builds the SDK, without updates, and
-places it in ``dl/<version>-fast``.
+distribute.py prüft die erstellten Dateien und schlägt fehl, wenn eine fehlt
+oder nicht zur Version passt. Das Flag ``--fast`` baut nur das SDK ohne
+Updates und legt es unter ``dl/<version>-fast`` ab.
 
 fetch_prism.py
 --------------
 
-Fetches the standalone Prism runtime shared libraries for Windows, macOS,
-and Linux from GitHub Releases into ``lib/py3-*`` using HTTP Range requests.
+Lädt die eigenständigen Shared Libraries der Prism-Laufzeit für Windows,
+macOS und Linux über HTTP-Range-Anfragen aus GitHub Releases nach
+``lib/py3-*``.
 
 fix_translations.py
 -------------------
 
-Removes BOMs and TODO comments from translations.
+Entfernt BOMs und TODO-Kommentare aus Übersetzungen.
 
 generate_pyi.py
 ---------------
 
-This must be run using a Python with the Ren'Py, after modules have been
-built. This generates .pyi files in typings/ and renpy, allowing
-tools to analyze Ren'Py.
+Muss mit einem Python inklusive Ren'Py ausgeführt werden, nachdem die Module
+gebaut wurden. Erzeugt .pyi-Dateien in typings/ und renpy, damit Werkzeuge
+Ren'Py analysieren können.
 
 generate_update_keys.py
 -----------------------
 
-Generate update keys that can be used by the Ren'Py updater.
+Generiert Update-Schlüssel für den Ren'Py-Updater.
 
 mac/
 ----
 
-Scripts used to sign mac apps.
+Skripte zum Signieren von macOS-Apps.
 
 pyi/
 ----
 
-Pyi files used by generate_pyi.py.
+.pyi-Dateien, die von generate_pyi.py verwendet werden.
 
 relative_imports.py
 --------------------
 
-This generates the relative import sections of __init__.py files. These fake
-the imports, allowing typing tools to find all of Ren'Py.
+Erzeugt die relativen Import-Abschnitte in ``__init__.py``-Dateien. Diese
+imitieren die Imports, sodass Typing-Werkzeuge ganz Ren'Py finden können.
 
 release_changes.py
 ------------------
 
-Shows how files have changed in size between releases.
+Zeigt, wie sich Dateigrößen zwischen Releases verändert haben.
 
 rt/
 ---
 
-Contains a template game for testing.
+Enthält ein Testspiel als Vorlage.
 
 rt.py
 -----
 
-A tool that helps with creating and running test games.
+Ein Werkzeug zum Erstellen und Ausführen von Testspielen.
 
 run_testcases.py
 ----------------
 
-Runs the test suites of the testcases, tutorial, the_question, and launcher
-projects concurrently on each selected target, and prints a combined synopsis to stdout.
-Targets can run in the repository, in a private copy of the tree (natively or
-under wine), or on another computer using rsync and ssh. They run like normal
-games unless they're set to be headless. Use --project to run some of the
-projects, which test filters require.
+Führt die Test-Suites der Projekte testcases, tutorial, the_question und
+launcher auf jedem ausgewählten Ziel parallel aus und gibt eine kombinierte
+Zusammenfassung auf stdout aus. Ziele können im Repository, in einer privaten
+Kopie des Baums (nativ oder unter Wine) oder auf einem anderen Rechner per
+rsync und ssh laufen. Sie starten wie normale Spiele, sofern sie nicht als
+headless konfiguriert sind. Mit ``--project`` lassen sich einzelne Projekte
+ausführen, was Testfilter erfordern.
 
-The launcher's build_project testcase builds signed PC and Mac updates for its
-temporary game. It installs both updates from the generated RPU files and checks
-the installed executable, game script, license, and Python runtime against the
-desktop ZIPs.
+Der Testfall ``build_project`` des Launchers baut signierte PC- und
+Mac-Updates für sein temporäres Spiel. Er installiert beide Updates aus den
+erzeugten RPU-Dateien und prüft ausführbare Datei, Spielskript, Lizenz und
+Python-Laufzeit gegen die Desktop-ZIPs.
 
-Alongside the projects, each target apart from a source one also runs the updater
-test described under run_updater_test.py. It's selected with --project updater,
-and reported in the synopsis as updater and updater:the_question. When it's the
-only thing selected, it takes the --version, --variant, and --channel of
-run_updater_test.py after --, as in
+Neben den Projekten führt jedes Ziel – außer Source-Zielen – auch den
+Updater-Test aus, der unter run_updater_test.py beschrieben ist. Er wird mit
+``--project updater`` gewählt und in der Zusammenfassung als ``updater`` und
+``updater:the_question`` geführt. Wenn er als Einziges ausgewählt ist, nimmt
+er ``--version``, ``--variant`` und ``--channel`` von run_updater_test.py
+nach ``--`` entgegen, etwa als
 ``run_testcases.py -p updater -- --version 8.6.1``.
 
-Without those, it updates the SDK of this repository's version. If that SDK
-hasn't been built in dl/, the updater test is reported as XFAIL, an expected
-failure that doesn't fail the run. A version named with --version that hasn't
-been built is an error.
+Ohne diese Angaben aktualisiert er das SDK der Version dieses Repositories.
+Falls dieses SDK nicht in dl/ gebaut wurde, wird der Updater-Test als XFAIL
+gemeldet (erwarteter Fehlschlag, der den Lauf nicht fehlschlagen lässt). Eine
+mit ``--version`` angegebene Version, die nicht gebaut wurde, ist ein Fehler.
 
-Failure reports include assertion messages and tracebacks, including errors in
-test hooks. Routine test output stays in the logs, and expected failures do not
-print diagnostics.
+Fehlerberichte enthalten Assertion-Meldungen und Tracebacks, einschließlich
+Fehlern in Test-Hooks. Reguläre Testausgaben bleiben in den Logs, und
+erwartete Fehlschläge geben keine Diagnosen aus.
 
-Targets are defined in ~/.renpy/dev/testcases.toml. To create it, copy and edit
-run_testcases.example.toml, which documents the format. Logs and artifacts are
-kept in tmp/run-testcases/.
+Ziele werden in ``~/.renpy/dev/testcases.toml`` definiert. Zum Anlegen
+``run_testcases.example.toml`` kopieren und anpassen, dort ist das Format
+dokumentiert. Logs und Artefakte liegen unter ``tmp/run-testcases/``.
 
 run_updater_test.py
 -------------------
 
-Tests the updater. run_testcases.py runs this test as well, and this script
-runs it alone. On each target of run_testcases.py, apart from source targets,
-this unpacks the SDK that was built into dl/<version>, uses its launcher to
-update it to a nightly build, and checks that the launcher restarts as the new
-version and that the_question's tests pass in it. The version defaults to that
-of this repository, and --version picks another one. The update channel
-defaults to Nightly Fix for a version in the series that's getting fixes and to
-Nightly otherwise, and --channel picks another one.
+Testet den Updater. run_testcases.py führt diesen Test ebenfalls aus, dieses
+Skript startet ihn einzeln. Auf jedem Ziel von run_testcases.py – außer
+Source-Zielen – entpackt es das unter ``dl/<version>`` gebaute SDK,
+aktualisiert es über dessen Launcher auf einen Nightly-Build und prüft, ob der
+Launcher mit der neuen Version neu startet und die Tests von the_question
+darin bestehen. Die Version ist standardmäßig die dieses Repositories,
+``--version`` wählt eine andere. Der Update-Kanal ist standardmäßig Nightly Fix
+für eine Version in der Serie, die Fixes erhält, sonst Nightly;
+``--channel`` wählt einen anderen.
 
-The update is downloaded from the real update servers, so each target needs to
-reach them. On a computer reached with ssh, the SDK is kept in the updater-test
-directory inside the target's destination. Logs are kept in
-tmp/run-updater-test/.
+Das Update wird von den echten Update-Servern geladen, jedes Ziel muss diese
+also erreichen können. Auf einem Rechner per ssh liegt das SDK im Verzeichnis
+``updater-test`` innerhalb des Zielpfads. Logs liegen unter
+``tmp/run-updater-test/``.
 
 sign_update.py
 ---------------
 
-This signs updates used by the Ren'Py updater.
+Signiert Updates für den Ren'Py-Updater.
 
 update_copyright.py
 -------------------
 
-Updates the copyright line when the year changes.
+Aktualisiert die Copyright-Zeile beim Jahreswechsel.
 
 update_piglatin.sh
 ------------------
 
-Updates the piglatin translation.
+Aktualisiert die Pig-Latin-Übersetzung.
 
 utflf.py
 --------
 
-Fixes line endings and adds UTF-8 BOM to all rpy files in a directory.
+Korrigiert Zeilenenden und ergänzt eine UTF-8-BOM bei allen ``.rpy``-Dateien
+in einem Verzeichnis.
