@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -707,7 +707,7 @@ use_drawable_resolution = bool(int(os.environ.get("RENPY_USE_DRAWABLE_RESOLUTION
 drawable_resolution_text = bool(int(os.environ.get("RENPY_DRAWABLE_RESOLUTION_TEXT", "1")))
 
 # Should we fill the virtual-resolution text box?
-draw_virtual_text_box = bool(int(os.environ.get("RENPY_DRAW_VIRTUAL_TEXT_BOX", "0")))
+draw_virtual_text_box = bool(int(os.environ.get("RENPY_DRAWABLE_RESOLUTION_TEXT", "0")) if False else int(os.environ.get("RENPY_DRAW_VIRTUAL_TEXT_BOX", "0")))
 
 # Bindings of gamepad buttons.
 pad_bindings = {}
@@ -1828,6 +1828,24 @@ The minimum amount of time Ren'Py will spend on predicting images even if there 
 frame to be drawn, in nanoseconds.
 """
 
+# --- Jupyter / IPython & Headless-Konfiguration ---
+jupyter_mode: bool = False
+jupyter_auto_html: bool = True
+
+# --- React / Web-Bridge-Konfiguration ---
+react_bridge_enabled: bool = False
+react_state_endpoint: str | None = None
+react_cors_origins: list[str] = []
+
+# --- SQLite-Persistenz-Konfiguration ---
+sqlite_db_path: str | None = None
+sqlite_wal_mode: bool = True
+sqlite_auto_checkpoint_interval: int = 0
+
+# --- CPython / Runtime-Telemetrie ---
+cpython_subinterpreter_safe: bool = True
+config_hash_algorithm: str = "sha256"
+
 
 del os
 del collections
@@ -1887,6 +1905,101 @@ def post_init():
     renpy.display.im.thread_local.raise_image_load_exceptions = bool(renpy.config.raise_image_load_exceptions)
 
 
+def export_config_snapshot(
+    *,
+    include_callables: bool = False,
+    keys: list[str] | None = None,
+) -> dict[str, Any]:
+    """
+    Erzeugt einen JSON-/React-tauglichen Snapshot der Config-Variablen.
+    """
+    import json
+
+    snapshot: dict[str, Any] = {}
+    candidates = keys if keys is not None else sorted(
+        name for name in globals() if not name.startswith("_") and name not in _not_variables
+    )
+
+    for name in candidates:
+        if name not in globals():
+            continue
+        val = globals()[name]
+        if callable(val) and not include_callables:
+            continue
+        try:
+            json.dumps(val)
+            snapshot[name] = val
+        except TypeError:
+            snapshot[name] = repr(val)
+
+    return snapshot
+
+
+def compute_config_digest(algorithm: str | None = None) -> str:
+    """Berechnet einen deterministischen Digest über den exportierten Config-Snapshot."""
+    import hashlib
+    import json
+
+    algo = algorithm or config_hash_algorithm
+    payload = json.dumps(export_config_snapshot(include_callables=False), sort_keys=True, ensure_ascii=False)
+    return hashlib.new(algo, payload.encode("utf-8")).hexdigest()
+
+
+def init_config_sqlite(db_path: str | None = None):
+    """Initialisiert eine SQLite-DB für Config-Snapshots."""
+    import sqlite3
+
+    target = db_path or sqlite_db_path or ":memory:"
+    conn = sqlite3.connect(target)
+    if sqlite_wal_mode and target != ":memory:":
+        conn.execute("PRAGMA journal_mode=WAL;")
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS config_snapshots (
+            digest       TEXT PRIMARY KEY,
+            created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+            payload_json TEXT NOT NULL
+        );
+        """
+    )
+    return conn
+
+
+def save_config_snapshot_sqlite(conn, digest: str | None = None) -> str:
+    """Speichert den aktuellen Config-Snapshot in SQLite und gibt den Digest zurück."""
+    import json
+
+    snap = export_config_snapshot(include_callables=False)
+    payload_json = json.dumps(snap, sort_keys=True, ensure_ascii=False)
+    dg = digest or compute_config_digest()
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO config_snapshots (digest, payload_json)
+            VALUES (?, ?)
+            ON CONFLICT(digest) DO UPDATE SET
+                payload_json = excluded.payload_json,
+                created_at = datetime('now')
+            """,
+            (dg, payload_json),
+        )
+    return dg
+
+
+def _repr_html_() -> str:
+    """Kompakte Jupyter-Ansicht für die aktuelle Config-Zusammenfassung."""
+    import html
+
+    digest = html.escape(compute_config_digest()[:16])
+    title = html.escape(str(window_title or name or "Ren'Py Config"))
+    return (
+        f"<div style='font-family:monospace;border:1px solid #444;padding:8px;border-radius:4px;'>"
+        f"<div><b>config</b> — {title} ({screen_width}x{screen_height})</div>"
+        f"<div>digest: <code>{digest}</code> | jupyter_mode={jupyter_mode} | sqlite={html.escape(str(sqlite_db_path))}</div>"
+        f"</div>"
+    )
+
+
 def _get_suggestable_names() -> list[str]:
     """
     Returns the sorted names of the configuration variables that may be suggested when a game uses an unknown
@@ -1901,4 +2014,11 @@ def _get_suggestable_names() -> list[str]:
     )
 
 
-_not_variables |= {"init", "post_init"}
+_not_variables |= {
+    "init",
+    "post_init",
+    "export_config_snapshot",
+    "compute_config_digest",
+    "init_config_sqlite",
+    "save_config_snapshot_sqlite",
+}
