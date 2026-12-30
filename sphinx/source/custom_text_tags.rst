@@ -1,40 +1,42 @@
-﻿================
-Custom Text Tags
-================
+=============================
+Eigene Text-Tags (Custom Text Tags)
+=============================
 
-Ren'Py has support for defining your own text tags. These text tags
-can manipulate the text and text tags defined within, including adding
-and removing text and other text tags.
+Ren'Py unterstützt das Definieren eigener Text-Tags. Diese Text-Tags
+können den darin enthaltenen Text sowie darin enthaltene Text-Tags
+manipulieren – einschließlich des Hinzufügens und Entfernens von Text
+und anderen Text-Tags.
 
-Custom text tags are created by assigning a text tag function to an
-entry in one of the following dictionaries. A tag must be in one or
-the other dictionary, not both.
+Eigene Text-Tags werden erstellt, indem einem Eintrag in einem der
+folgenden Dictionaries eine Text-Tag-Funktion zugewiesen wird. Ein Tag
+darf nur in einem der beiden Dictionaries stehen, nicht in beiden.
 
 .. var:: config.custom_text_tags = { }
 
-    Maps text tag names to text tag functions, when the text tag can
-    wrap other text.
+    Ordnet Text-Tag-Namen Text-Tag-Funktionen zu, wenn der Text-Tag
+    anderen Text umschließen kann.
 
 .. var:: config.self_closing_custom_text_tags = { }
 
-    Maps text tag names to a self-closing text tag functions, when the text tag
-    does not wrap other text.
+    Ordnet Text-Tag-Namen selbstschließenden Text-Tag-Funktionen zu, wenn
+    der Text-Tag keinen anderen Text umschließt.
 
 .. warning::
 
-    The functions may be called at any moment as part of the prediction
-    process. For that reason, their behavior should not depend on the state
-    of the game (global variables, typically) and they should not induce
-    side-effects (calling :doc:`statement_equivalents` for example, or
-    changing global variables).
+    Die Funktionen können im Rahmen des Prediction-Prozesses jederzeit
+    aufgerufen werden. Aus diesem Grund sollte ihr Verhalten nicht vom
+    Spielzustand (typischerweise globalen Variablen) abhängen und keine
+    Seiteneffekte auslösen (z. B. das Aufrufen von
+    :doc:`statement_equivalents` oder das Verändern globaler Variablen).
 
-A text tag function takes three arguments: The tag itself, the argument
-for the tag, and a list of content tuples. For example, for the text::
+Eine Text-Tag-Funktion nimmt drei Argumente entgegen: den Tag selbst,
+das Argument für den Tag sowie eine Liste von Inhaltstupeln (Content
+Tuples). Zum Beispiel für den Text::
 
     "{big=2}Hello, {b}World{/b}{/big}"
 
-The tag will be "big", the argument will be the string "2", and the list
-of content tuples will be::
+Hier ist der Tag ``"big"``, das Argument der String ``"2"`` und die
+Liste der Inhaltstupel::
 
     [
         (renpy.TEXT_TEXT, "Hello, "),
@@ -43,44 +45,46 @@ of content tuples will be::
         (renpy.TEXT_TAG, "/b"),
     ]
 
-The text tag function should return a new list of content tuples, which
-is used to replace the text tag and its contents.
+Die Text-Tag-Funktion soll eine neue Liste von Inhaltstupeln
+zurückgeben, die den Text-Tag und seinen Inhalt ersetzt.
 
-Content tuples consist of two components. The first component is one of the
-the constants in the following list. The second component varies based on
-the first component, as described below.
+Inhaltstupel bestehen aus zwei Komponenten. Die erste Komponente ist eine
+der Konstanten aus der folgenden Liste. Die zweite Komponente hängt von
+der ersten ab, wie unten beschrieben:
 
 renpy.TEXT_TEXT
-    The second component is text that is intended for display to the user.
+    Die zweite Komponente ist Text, der dem Nutzer angezeigt werden soll.
 
 renpy.TEXT_TAG
-    The second component is the contents of a text tag, without the
-    enclosing braces.
+    Die zweite Komponente ist der Inhalt eines Text-Tags ohne die
+    umschließenden geschweiften Klammern.
 
 renpy.TEXT_DISPLAYABLE
-    The second component is a displayable to be embedded into the text.
+    Die zweite Komponente ist ein Displayable, das in den Text
+    eingebettet werden soll.
 
 renpy.TEXT_PARAGRAPH
-    This represents a break between paragraphs, and the second component
-    is undefined (but must be present).
+    Steht für einen Absatzumbruch; die zweite Komponente ist undefiniert
+    (muss aber vorhanden sein).
 
-A self-closing text tag function is similar, except that it does not take
-the third argument.
+Eine selbstschließende Text-Tag-Funktion funktioniert ähnlich, nimmt aber
+das dritte Argument nicht entgegen.
 
-Lists of tokens can be passed to :func:`Text` when its `tokenized`
-argument is True.
+Token-Listen können an :func:`Text` übergeben werden, wenn dessen
+Argument ``tokenized`` auf ``True`` gesetzt ist.
 
 .. warning::
 
-    The dialogue text tags {p}, {w}, {nw}, and {fast} are processed before
-    custom text tags, and should either be not included inside a custom
-    text tag, or passed through unchanged.
+    Die Dialog-Text-Tags ``{p}``, ``{w}``, ``{nw}`` und ``{fast}`` werden
+    vor eigenen Text-Tags verarbeitet und sollten entweder nicht innerhalb
+    eines eigenen Text-Tags vorkommen oder unverändert durchgereicht
+    werden.
 
-Examples
---------
+Beispiele
+---------
 
-The example ``big`` text tag works like the {size} text tag, but applies a
-multiplier to its argument. ::
+Der Beispiel-Text-Tag ``big`` funktioniert wie der Text-Tag ``{size}``,
+wendet aber einen Multiplikator auf sein Argument an::
 
     init python:
 
@@ -99,8 +103,9 @@ multiplier to its argument. ::
 
     "This is {big=3}BIG!{/big}"
 
-The example ``rot13`` text tag applies the ROT13 transform to text. Note that
-ROT26 – ROT13 applied twice – is just normal text. ::
+Der Beispiel-Text-Tag ``rot13`` wendet die ROT13-Transformation auf den
+Text an. Beachte, dass ROT26 – also zweimal angewendetes ROT13 –
+einfach normaler Text ist::
 
     init python:
 
@@ -136,8 +141,8 @@ ROT26 – ROT13 applied twice – is just normal text. ::
 
     "Rot0. {rot13}Rot13. {rot13}Rot26. {/rot13}Rot13. {/rot13}Rot0."
 
-The ``bang`` text tag inserts a specific image into the text, and doesn't require
-a closing tag. ::
+Der Text-Tag ``bang`` fügt ein bestimmtes Bild bzw. eine formatierte
+Ausgabe in den Text ein und benötigt keinen schließenden Tag::
 
     init python:
         def bang_tag(tag, argument):
