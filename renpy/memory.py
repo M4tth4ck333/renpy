@@ -1,26 +1,24 @@
 # Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>
 #
-# Permission is hereby granted, free of charge, to any person
-# obtaining a copy of this software and associated documentation files
-# (the "Software"), to deal in the Software without restriction,
-# including without limitation the rights to use, copy, modify, merge,
-# publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# Genehmigung wird hiermit kostenlos jeder Person erteilt, die eine Kopie
+# dieser Software und der zugehörigen Dokumentationsdateien (die „Software“)
+# erhält, um ohne Einschränkung mit der Software zu handeln, einschließlich
+# der Rechte zur Nutzung, zum Kopieren, Ändern, Zusammenführen, Veröffentlichen,
+# Verteilen, Unterlizenzieren und/oder Verkaufen von Kopien der Software,
+# vorbehaltlich der folgenden Bedingungen:
 #
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
+# Der obige Urheberrechtsvermerk und dieser Genehmigungsvermerk müssen in
+# allen Kopien oder wesentlichen Teilen der Software enthalten sein.
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+# DIE SOFTWARE WIRD „WIE BESEHEN“ BEREITGESTELLT, OHNE JEGLICHE AUSDRÜCKLICHE
+# ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG, EINSCHLIESSLICH ABER NICHT BESCHRÄNKT
+# AUF DIE GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER EIGNUNG FÜR EINEN
+# BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER. IN KEINEM
+# FALL HAFTEN DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+# ODER SONSTIGE HAFTUNG.
 
-# This file contains functions used to help debug memory leaks. They aren't
-# called by default, but can be used when problems occur.
+# Diese Datei enthält Hilfsfunktionen zum Debuggen von Speicherlecks. Sie werden
+# nicht standardmäßig aufgerufen, können aber bei Problemen genutzt werden.
 
 from __future__ import division, absolute_import, with_statement, print_function, unicode_literals
 from renpy.compat import PY2, basestring, bchr, bord, chr, open, pystr, range, round, str, tobytes, unicode  # *
@@ -38,7 +36,7 @@ import renpy
 
 memory_log = renpy.log.open("memory")
 
-# Names that are intended to be constant containers and may be skipped during profiling.
+# Namen, die als konstante Container gelten und beim Profiling übersprungen werden können.
 constant_containers = {
     "renpy.game.script",
     "renpy.display.image.images",
@@ -60,11 +58,11 @@ constant_containers = {
 
 def print_garbage(gen):
     """
-    Prints out the garbage after collecting a generation of memory.
+    Gibt die verbliebenen Objekte (Garbage) nach einer Garbage-Collection-Generation aus.
     """
 
     print()
-    print("Garbage after collecting generation {}:".format(gen))
+    print("Garbage nach Sammlung von Generation {}:".format(gen))
 
     for i in gc.garbage:
         prefix = ""
@@ -72,7 +70,7 @@ def print_garbage(gen):
 
         if hasattr(i, "cell_contents"):
             i = i.cell_contents
-            prefix = "cell: "
+            prefix = "Zelle: "
 
         try:
             suffix = " (" + inspect.getfile(i) + ")"
@@ -126,13 +124,13 @@ def cycle_finder(o, name):
             o_repr = "<" + o.__class__.__name__ + ">"
 
         elif isinstance(o, types.MethodType):
-            o_repr = "<method {0}.{1}>".format(o.__self__.__class__.__name__, o.__name__)
+            o_repr = "<Methode {0}.{1}>".format(o.__self__.__class__.__name__, o.__name__)
 
         elif isinstance(o, object):
             o_repr = "<{0}>".format(type(o).__name__)
 
         else:
-            o_repr = "BAD TYPE <{0}>".format(type(o).__name__)
+            o_repr = "UNGÜLTIGER TYP <{0}>".format(type(o).__name__)
 
         o_repr_cache[ido] = o_repr
 
@@ -153,8 +151,7 @@ def cycle_finder(o, name):
             except Exception:
                 reduction = []
 
-            # Gets an element from the reduction, or o if we don't have
-            # such an element.
+            # Liefert ein Element aus der Reduktion oder den Fallback-Wert.
             def get(idx, default):
                 if idx < len(reduction) and reduction[idx] is not None:
                     return reduction[idx]
@@ -195,7 +192,7 @@ def cycle_finder(o, name):
 
     while edges:
         print()
-        print("Cycle:")
+        print("Zyklus:")
 
         edge = list(edges)[0]
 
@@ -213,28 +210,19 @@ def cycle_finder(o, name):
 
 def walk_memory(roots, seen=None):
     """
-    Walks over memory, trying to account it to the objects in `roots`. Each
-    object in memory is attributed to at most one of the roots. We use a
-    breadth-first search to try to come up with the most accurate
-    attribution possible.
+    Durchläuft den Speicher per Breitensuche und ordnet erreichbare Objekte
+    möglichst genau den Einträgen in `roots` zu.
 
     `roots`
-        A list of (name, object) tuples.
+        Liste von `(Name, Objekt)`-Tupeln.
 
-    Returns a dictionary mapping names to the number of bytes
-    reachable from that name, and a dictionary mapping object ids to
-    names.
+    Gibt ein Dict `(Name -> Bytes)` sowie ein Dict `(id(obj) -> Name)` zurück.
     """
 
-    # A map from id(o) to the name o is accounted under.
     if seen is None:
         seen = {}
 
-    # A deque of (name, object) pairs.
-    # We use a deque because we want to pop from the left.
     worklist = collections.deque()
-
-    # A map from root_name to total_size.
     size = collections.defaultdict(int)
 
     for name, o in roots:
@@ -246,7 +234,6 @@ def walk_memory(roots, seen=None):
         seen[id_o] = name
         worklist.append((name, o))
 
-    # For speed, cache name lookups.
     getsizeof = sys.getsizeof
     get_referents = gc.get_referents
     worklist_append = worklist.append
@@ -275,12 +262,10 @@ def walk_memory(roots, seen=None):
 
 def profile_memory_common(packages=["renpy", "store"], skip_constants=False):
     """
-    Profiles object, surface, and texture memory used in the renpy and store
-    packages.
+    Profiliert Objekt-, Surface- und Texturspeicher in den Paketen `renpy`
+    und `store`.
 
-    Returns a map from name to the number of bytes accounted for by that
-    name, and a dictionary mapping object ids to
-    names.
+    Gibt `(Größen-Dict, Seen-Dict)` zurück.
     """
 
     roots = []
@@ -316,43 +301,35 @@ def profile_memory(fraction=1.0, minimum=0, skip_constants=False):
     """
     :doc: memory
 
-    Profiles object, surface, and texture memory use by Ren'Py and the
-    game. Writes an accounting of memory use by to the memory.txt file and
-    stdout.
+    Profiliert den Speicherverbrauch von Ren'Py und dem Spiel (Objekte,
+    Surfaces, Texturen) und schreibt die Auswertung nach `memory.txt` sowie
+    auf stdout.
 
-    The accounting is by names in the store and in the Ren'Py implementation
-    that the memory is reachable from. If an object is reachable from more
-    than one name, it's assigned to the name it's most directly reachable
-    from.
+    Die Zuordnung erfolgt über Namen im Store und in der Ren'Py-Implementierung.
 
     `fraction`
-        The fraction of the total memory usage to show. 1.0 will show all
-        memory usage, .9 will show the top 90%.
+        Anteil des Gesamtspeicherverbrauchs, der angezeigt wird (1.0 = alles,
+        0.9 = obere 90 %).
 
     `minimum`
-        If a name is accounted less than `minimum` bytes of memory, it will
-        not be printed.
+        Mindestgröße in Bytes, ab der ein Eintrag ausgegeben wird.
 
     `skip_constants`
-        If True, the profiler will skip scanning of large Ren'Py's containers,
-        that are intended to be immutable after startup.
+        Wenn True, werden große, nach dem Start als konstant gedachte
+        Container übersprungen.
 
-    As it has to scan all memory used by Ren'Py, this function may take a
-    long time to complete.
+    Da der gesamte Speicher gescannt wird, kann der Aufruf lange dauern.
     """
 
     write("=" * 78)
     write("")
-    write("Memory profile at " + time.ctime() + ":")
+    write("Speicherprofil am " + time.ctime() + ":")
     write("")
 
     usage = [(v, k) for (k, v) in profile_memory_common(skip_constants=skip_constants)[0].items()]
     usage.sort()
 
-    # The total number of bytes allocated.
     total = sum(i[0] for i in usage)
-
-    # The number of bytes we have yet to process.
     remaining = total
 
     for size, name in usage:
@@ -363,7 +340,7 @@ def profile_memory(fraction=1.0, minimum=0, skip_constants=False):
         remaining -= size
 
     write("-" * 13)
-    write("{:13,d} Total object, surface, and texture memory usage (in bytes).".format(total))
+    write("{:13,d} Gesamtspeicherverbrauch für Objekte, Surfaces und Texturen (in Bytes).".format(total))
     write("")
 
 
@@ -375,21 +352,15 @@ def diff_memory(update=True, skip_constants=False):
     """
     :doc: memory
 
-    Profiles objects, surface, and texture memory use by Ren'Py and the game.
-    Writes (to memory.txt and stdout) the difference in memory usage from the
-    last time this function was called with `update` true.
-
-    The accounting is by names in the store and in the Ren'Py implementation
-    that the memory is reachable from. If an object is reachable from more
-    than one name, it's assigned to the name it's most directly reachable
-    from.
+    Vergleicht den Speicherverbrauch (Objekte, Surfaces, Texturen) mit dem
+    letzten Aufruf (sofern `update=True` war) und schreibt die Differenz nach
+    `memory.txt` sowie auf stdout.
 
     `skip_constants`
-        If True, the profiler will skip scanning of large Ren'Py's containers,
-        that are intended to be immutable after startup.
+        Wenn True, werden große, nach dem Start als konstant gedachte
+        Container übersprungen.
 
-    As it has to scan all memory used by Ren'Py, this function may take a
-    long time to complete.
+    Da der gesamte Speicher gescannt wird, kann der Aufruf lange dauern.
     """
 
     global old_usage
@@ -397,7 +368,7 @@ def diff_memory(update=True, skip_constants=False):
 
     write("=" * 78)
     write("")
-    write("Memory diff at " + time.ctime() + ":")
+    write("Speicherdifferenz am " + time.ctime() + ":")
     write("")
 
     usage = profile_memory_common(skip_constants=skip_constants)[0]
@@ -418,7 +389,7 @@ def diff_memory(update=True, skip_constants=False):
             write("{:+14,d} {:13,d} {}".format(change, usage[name], name))
 
     write("-" * 14 + " " + "-" * 13)
-    write("{:+14,d} {:13,d} {}".format(total - old_total, total, "Total memory usage (in bytes)."))
+    write("{:+14,d} {:13,d} {}".format(total - old_total, total, "Gesamtspeicherverbrauch (in Bytes)."))
     write("")
 
     if update:
@@ -430,21 +401,17 @@ def profile_rollback():
     """
     :doc: memory
 
-    Profiles memory used by the rollback system. Writes (to memory.txt and
-    stdout) the memory used by the rollback system. This tries to account
-    for rollback memory used by various store variables, as well as by
-    internal aspects of the rollback system.
+    Profiliert den Speicherverbrauch des Rollback-Systems (Store-Variablen
+    sowie interne Rollback-Strukturen) und schreibt das Ergebnis nach
+    `memory.txt` und stdout.
     """
 
     write("=" * 78)
     write("")
-    write("Rollback profile at " + time.ctime() + ":")
+    write("Rollback-Profil am " + time.ctime() + ":")
     write("")
 
-    # Profile live memory.
     seen = profile_memory_common(["store", "renpy.display"])[1]
-
-    # Like seen, but for objects found in rollback.
     new_seen = {}
 
     log = list(renpy.game.log.log)
@@ -452,7 +419,6 @@ def profile_rollback():
 
     roots = []
 
-    # Walk the log, finding new roots and rollback information.
     for rb in log:
         for store_name, store in rb.stores.items():
             for var_name, o in store.items():
@@ -467,21 +433,21 @@ def profile_rollback():
         for o, roll in rb.objects:
             id_o = id(o)
 
-            name = "<unknown>"
+            name = "<unbekannt>"
             name = new_seen.get(id_o, name)
             name = seen.get(id_o, name)
 
             roots.append((name, roll))
 
-        roots.append(("<scene lists>", rb.context.scene_lists))
-        roots.append(("<context>", rb.context))
+        roots.append(("<Szenenlisten>", rb.context.scene_lists))
+        roots.append(("<Kontext>", rb.context))
 
     sizes = walk_memory(roots, seen)[0]
 
     usage = [(v, k) for (k, v) in sizes.items()]
     usage.sort()
 
-    write("Total Bytes".rjust(13) + " " + "Per Rollback".rjust(13))
+    write("Bytes gesamt".rjust(13) + " " + "Je Rollback".rjust(13))
     write("-" * 13 + " " + "-" * 13 + " " + "-" * 50)
 
     for size, name in usage:
@@ -492,13 +458,13 @@ def profile_rollback():
             write("{:13,d} {:13,d} {}".format(size, size // len(log), name))
 
     write("")
-    write("{} Rollback objects exist.".format(len(log)))
+    write("{} Rollback-Objekte vorhanden.".format(len(log)))
     write("")
 
 
 def find_parents(cls):
     """
-    Finds the parents of every object of type `cls`.
+    Sucht die Eltern-/Referenzketten aller Objekte des Typs `cls`.
     """
 
     if gc.garbage:
@@ -519,15 +485,15 @@ def find_parents(cls):
             objects.append(o)
             last = o
 
-            print(prefix + "%x" % id(o), "(%d referrers)" % len(gc.get_referrers(o)), type(o), end=" ")
+            print(prefix + "%x" % id(o), "(%d Referenzen)" % len(gc.get_referrers(o)), type(o), end=" ")
 
             try:
                 if isinstance(o, dict) and "__name__" in o:
-                    print("with name", o["__name__"])
+                    print("mit Namen", o["__name__"])
                 else:
                     print(repr(o))
             except Exception:
-                print("Bad repr.")
+                print("Ungültiges repr.")
 
             found = False
 
@@ -543,7 +509,7 @@ def find_parents(cls):
                     if v is objects[-4]:
                         k = k()
                         seen.add(id(k))
-                        queue.append((k, prefix + " (key) "))
+                        queue.append((k, prefix + " (Schlüssel) "))
 
             for i in gc.get_referrers(o):
                 if i is objs or i is objects:
@@ -564,7 +530,7 @@ def find_parents(cls):
                 break
 
             if not found:
-                print("<no parent, popping>")
+                print("<kein Elternobjekt, entferne aus Stack>")
 
             o, prefix = queue.pop()
 
