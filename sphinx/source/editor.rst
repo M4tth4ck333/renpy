@@ -1,65 +1,71 @@
 .. _text-editor-integration:
 
-=======================
-Text Editor Integration
-=======================
+===========================
+Texteditor-Integration
+===========================
 
-Ren'Py uses a text editor to allow the user to edit game scripts from the
-launcher, and to report errors to the user. The editor to be used can be
-customized by the user as necessary.
+Ren'Py nutzt einen Texteditor, damit Nutzer Spielskripte über den
+Launcher bearbeiten und Fehler anzeigen lassen können. Welcher Editor
+verwendet wird, lässt sich bei Bedarf anpassen.
 
-The editor is customized by creating an Editor class in a .edit.py file. This
-class contains methods that are called to manage text editing.
+Die Anpassung erfolgt durch das Anlegen einer ``Editor``-Klasse in einer
+``.edit.py``-Datei. Diese Klasse enthält Methoden, die zur Steuerung
+der Textbearbeitung aufgerufen werden.
 
-When run directly, Ren'Py first looks at the RENPY_EDIT_PY environment
-variable to find an .edit.py file to use. If it can find one, it uses the
-Editor class defined in that file. If not, it uses a built-in editor class
-that launches the editor in a system-specific manner.
+Beim direkten Start prüft Ren'Py zuerst die Umgebungsvariable
+``RENPY_EDIT_PY``, um eine ``.edit.py``-Datei zu finden. Wird eine
+gefunden, nutzt Ren'Py die darin definierte ``Editor``-Klasse;
+andernfalls kommt eine eingebaute Editor-Klasse zum Einsatz, die den
+Editor systemabhängig startet.
 
-When the Ren'Py Launcher is run, it scans subdirectories of the projects
-directory and Ren'Py directory to find files of the form `name`.edit.py. (For
-example, it would find launcher/jEdit.edit.py and myeditor/MyEditor.edit.py.)
-The latest editor with a given `name` is presented to the creator as part of
-the launcher options. The launcher also sets RENPY_EDIT_PY to the selected
-file, so that games launched from the launcher will use the selected editor.
+Wird der Ren'Py-Launcher gestartet, durchsucht er Unterverzeichnisse
+des Projektverzeichnisses und des Ren'Py-Verzeichnisses nach Dateien
+der Form ``<name>.edit.py`` (zum Beispiel ``launcher/jEdit.edit.py``
+und ``myeditor/MyEditor.edit.py``). Der jeweils aktuellste Editor mit
+einem bestimmten ``<name>`` wird dem Entwickler in den
+Launcher-Optionen angeboten. Der Launcher setzt außerdem
+``RENPY_EDIT_PY`` auf die ausgewählte Datei, sodass aus dem Launcher
+gestartete Spiele diesen Editor verwenden.
 
 
-Writing an .edit.py File
-------------------------
+Eine .edit.py-Datei schreiben
+----------------------------
 
-An edit.py file is a Python (not Ren'Py) file that must define a single
-class, named Editor. Ren'Py will call methods on this class to cause
-editing to occur.
+Eine ``.edit.py``-Datei ist eine Python-Datei (kein Ren'Py-Skript), die
+eine einzige Klasse namens ``Editor`` definieren muss. Ren'Py ruft
+Methoden dieser Klasse auf, um die Bearbeitung auszulösen.
 
-Use of the editor is done as part of an editor transaction, which groups
-related operations together. For example, if an editor transaction asks
-for a new window, all of the files in that transaction should be opened
-in the same new window. An editor transaction starts with a call to the
-begin method, may contain one or more calls to operation methods, and ends
-with a call to the end method.
+Der Zugriff auf den Editor erfolgt im Rahmen einer Editor-Transaktion,
+die zusammengehörige Operationen bündelt. Verlangt eine Transaktion
+etwa ein neues Fenster, sollen alle Dateien dieser Transaktion im
+selben neuen Fenster geöffnet werden. Eine Transaktion beginnt mit dem
+Aufruf von ``begin``, kann einen oder mehrere Aufrufe von
+Operationsmethoden enthalten und endet mit ``end``.
 
-The edit.py file should import renpy.editor, and the Editor class should
-inherit from renpy.editor.Editor. As additional keyword arguments may be
-added to methods, each method you define should ignore unknown keyword
-arguments. Since you're expected to define your own
-Editor subclass, we present the methods with the `self` parameter.
+Die ``.edit.py``-Datei sollte ``renpy.editor`` importieren, und die
+``Editor``-Klasse sollte von ``renpy.editor.Editor`` erben. Da in
+Zukunft weitere Schlüsselwortargumente zu Methoden hinzukommen können,
+sollte jede definierte Methode unbekannte Schlüsselwortargumente
+ignorieren. Da eine eigene ``Editor``-Unterklasse erwartet wird, sind
+die Methoden mit dem Parameter ``self`` dargestellt.
 
 .. class:: Editor
 
   .. method:: begin(self, new_window=False, **kwargs)
 
-    Starts an editor transaction.
+    Startet eine Editor-Transaktion.
 
-    If `new_window` is true, the editor should attempt to open a new window.
-    Otherwise, it should attempt to perform the transaction in an existing editor
-    window.
+    Ist ``new_window`` wahr, soll der Editor versuchen, ein neues Fenster
+    zu öffnen; andernfalls soll die Transaktion in einem bestehenden
+    Editorfenster ausgeführt werden.
 
   .. method:: end(self, **kwargs)
 
-    Ends a transaction.
+    Beendet eine Transaktion.
 
-  .. method:: open(self,  filename, line=None, **kwargs)
+  .. method:: open(self, filename, line=None, **kwargs)
 
-    Opens a `filename` in the editor.
+    Öffnet ``filename`` im Editor.
 
-    If `line` is not None, attempts to position the editing cursor at `line`.
+    Ist ``line`` nicht ``None``, wird versucht, den Cursor auf die Zeile
+    ``line`` zu setzen.
