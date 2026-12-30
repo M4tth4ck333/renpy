@@ -6,7 +6,7 @@
 # including without limitation the rights to use, copy, modify, merge,
 # publish, distribute, sublicense, and/or sell copies of the Software,
 # and to permit persons to whom the Software is furnished to do so,
-# subject to the following conditions:
+# subject to following conditions:
 #
 # The above copyright notice and this permission notice shall be
 # included in all copies or substantial portions of the Software.
@@ -43,9 +43,9 @@ type ExpressionContext = Literal["eval", "exec", "hide", "unknown"]
 
 class ParseError(SyntaxError):
     """
-    Special exception type for syntax errors in Ren'Py.
-    This exception includes syntax errors of Python code, converted to
-    appropriate report style, and Ren'Py own syntax errors in user script.
+    Spezieller Fehler für Syntaxfehler in Ren'Py.
+    Enthält Syntaxfehler aus Python-Code im passenden Berichtsstil
+    sowie eigene Ren'Py-Syntaxfehler in Nutzerskripten.
     """
 
     _message: str | None = None
@@ -65,7 +65,7 @@ class ParseError(SyntaxError):
     @property
     def message(self) -> str:
         """
-        Fully formatted message of the error close to the result of
+        Fertige Fehlermeldung, ähnlich wie bei
         `traceback.format_exception_only`.
         """
         if self._message is None:
@@ -73,14 +73,14 @@ class ParseError(SyntaxError):
             lineno = self.lineno or 1
             message = f'File "{filename}", line {lineno}: {self.msg}'
             if self.text is not None:
-                # Neither Python nor this class does not support multiline syntax error code.
-                # Just strip the first line of provided code.
+                # Weder Python noch diese Klasse unterstützt mehrzeiligen Fehlercode.
+                # Nur die erste Zeile nehmen.
                 text = self.text.split("\n")[0]
 
-                # Remove ending escape chars, so we can render it.
+                # Escapes am Ende entfernen.
                 text = text.rstrip()
 
-                # And also replace any escape chars at the start with an indent.
+                # Escapes am Anfang einrücken.
                 message += f"\n    {text.lstrip()}"
 
                 if self.offset is not None:
@@ -93,7 +93,7 @@ class ParseError(SyntaxError):
                         self.text,
                     )
 
-                    # Fallback to single caret for cases end_offset is before offset.
+                    # Fallback auf ein ^, wenn end_offset vor offset liegt.
                     if self.end_offset is None or self.end_offset <= offset:
                         end_offset = offset + 1
                     else:
@@ -124,10 +124,10 @@ class ParseError(SyntaxError):
         renpy.parser.deferred_parse_errors[queue].append(self.message)
 
 
-# Something to hold the expected line number.
+# Merkt sich die erwartete Zeilennummer.
 class LineNumberHolder:
     """
-    Holds the expected line number.
+    Hält die erwartete Zeilennummer.
     """
 
     def __init__(self):
@@ -136,7 +136,7 @@ class LineNumberHolder:
 
 def unicode_filename(fn):
     """
-    Converts the supplied filename to unicode.
+    Wandelt den Dateinamen in Unicode um.
     """
 
     if isinstance(fn, str):
@@ -148,18 +148,18 @@ def unicode_filename(fn):
     except Exception:
         pass
 
-    # Mac and (sane) Unix
+    # Mac und normales Unix.
     try:
         return fn.decode("utf-8")
     except Exception:
         pass
 
-    # Insane systems, mojibake.
+    # Kaputte Systeme, Mojibake.
     return fn.decode("latin-1")
 
 
 def munge_filename(fn):
-    # The prefix that's used when __ is found in the file.
+    # Präfix, wenn __ im Dateinamen steht.
     rv = os.path.basename(fn)
 
     rv = rv.removesuffix("_ren.py")
@@ -177,8 +177,7 @@ def munge_filename(fn):
 
 def elide_filename(fn):
     """
-    Returns a version of fn that is either relative to the base directory,
-    or relative to the Ren'Py directory.
+    Gibt fn relativ zum Basisverzeichnis oder zum Ren'Py-Verzeichnis zurück.
     """
 
     fn = fn.replace("\\", "/")
@@ -186,11 +185,11 @@ def elide_filename(fn):
     basedir = os.path.abspath(renpy.config.basedir).replace("\\", "/") + "/"
     renpy_base = os.path.abspath(renpy.config.renpy_base).replace("\\", "/") + "/"
 
-    # This is SDK inside the project, for some reason, or it is the same path
+    # SDK liegt im Projekt oder ist derselbe Pfad.
     if renpy_base.startswith(basedir):
         dirs = [renpy_base, basedir]
 
-    # This is a projects dir inside SDK or it's different paths
+    # Projekt liegt im SDK oder Pfade sind getrennt.
     else:
         dirs = [basedir, renpy_base]
 
@@ -243,13 +242,13 @@ def get_string_munger(prefix: str) -> Callable[[str], str]:
         return functools.partial(re.sub, r"(\.|\[+)__(\w+)", munge_string)
 
 
-# The filename that the start and end positions are relative to.
+# Dateiname für Start- und Endpositionen.
 original_filename = ""
 
-# Matches any amount of blank lines, comment-only lines, and backslash-newlines.
+# Leerzeilen, Kommentarzeilen und Backslash-Zeilenumbrüche.
 IGNORE_PATTERN = re.compile(r"(?:\ *+(?:#[^\n]*+)?(?:\\)?\n)*+")
 
-# Matches a word that should be munged.
+# Wort, das gemungt werden soll.
 NEED_MUNGE_PATTERN = re.compile(r"\b__([a-zA-Z0-9\u0080-\U0010FFFF]+(?:_[a-zA-Z0-9\u0080-\U0010FFFF]+)*_?)\b")
 
 
@@ -259,12 +258,11 @@ def list_logical_lines(
     linenumber: int = 1,
 ) -> list[tuple[str, int, str]]:
     """
-    Reads `filename`, and divides it into logical lines.
+    Liest `filename` und zerlegt es in logische Zeilen.
 
-    Returns a list of (filename, line number, line text) triples.
+    Gibt eine Liste aus (Dateiname, Zeilennummer, Zeilentext) zurück.
 
-    If `filedata` is given, it should be a unicode string giving the file
-    contents. In that case, `filename` need not exist.
+    Mit `filedata` wird direkt der String gelesen und `filename` muss nicht existieren.
     """
 
     global original_filename
@@ -276,7 +274,7 @@ def list_logical_lines(
 
     munge_string = get_string_munger(prefix)
 
-    # Convert windows and mac newlines to \n, so we don't have to worry about it.
+    # Windows- und Mac-Zeilenumbrüche auf \n vereinheitlichen.
     if filedata is not None:
         data_io = io.StringIO(filedata, None)
     else:
@@ -288,49 +286,47 @@ def list_logical_lines(
     if filename.endswith("_ren.py"):
         data = ren_py_to_rpy(data, filename)
 
-    # Add couple empty lines, so we can safely check for pos + 2 for triple-string.
+    # Zwei Leerzeilen anhängen, damit pos + 2 bei Triple-Strings passt.
     data += "\n\n"
 
-    # The current position we're looking at in the buffer.
+    # Aktuelle Position im Puffer.
     pos = 0
 
-    # Skip the BOM, if any.
+    # BOM überspringen.
     if data[0] == "\ufeff":
         pos += 1
 
-    # Result tuples of (filename, line number, line) for each logical line.
+    # Ergebnisliste aus (Dateiname, Zeilennummer, Zeile).
     result: list[tuple[str, int, str]] = []
 
-    # The line number in the physical file.
+    # Zeilennummer in der Datei.
     number = linenumber
 
     len_data = len(data)
 
-    # The line number of the start of this logical line.
+    # Startzeile der aktuellen logischen Zeile.
     start_number = 0
 
-    # The line that we're building up.
+    # Teile der aktuellen Zeile.
     line: list[str] = []
 
-    # Stack of open paren (char, line number, column) tuples.
+    # Offene Klammern: (Zeichen, Zeile, Spalte).
     open_parens: list[tuple[str, int, int]] = []
 
-    # Position at the beginning of current physical line.
-    # This is used to calculate current column offset by pos - physical_line_start.
+    # Anfang der aktuellen physischen Zeile für Spaltenversätze.
     physical_line_start = pos
 
-    # Put some frequently used variables in locals.
+    # Häufig genutzte Muster lokal binden.
     ignore_pattern = IGNORE_PATTERN
     need_munge_pattern = NEED_MUNGE_PATTERN
 
-    # Position at which last append to current line happened.
-    # This is used to speed up join later as there would be less parts to join.
+    # Letzte Append-Position für schnelleres join.
     last_append_pos = pos
 
-    # True if we are at the start of a new logical line.
+    # True am Anfang einer neuen logischen Zeile.
     new_logical_line = True
 
-    # Looping over whole file to find logical lines.
+    # Datei nach logischen Zeilen durchsuchen.
     while pos < len_data:
         if new_logical_line:
             if match := ignore_pattern.match(data, pos):
@@ -344,19 +340,16 @@ def list_logical_lines(
             new_logical_line = False
             continue
 
-        # Looping over parts of single logical line.
+        # Teile einer logischen Zeile durchgehen.
 
-        # Most tokens are split by spaces, so just skip over them.
-        # That includes initial indent.
+        # Leerzeichen inklusive Einrückung überspringen.
         if spaces_pos := match_whitespace(data, pos):
             pos = spaces_pos
 
-        # Words, i.e. number parts, identifiers or image name components are
-        # the most frequent tokens, so we want to try to match them first.
+        # Wörter kommen am häufigsten vor, also zuerst prüfen.
         word_pos = match_logical_word(data, pos)
 
-        # But string prefixes are valid words, so check if we have a
-        # string literal here.
+        # String-Präfixe sind Wörter, daher auf String-Literal prüfen.
         if string_match := match_string(data, pos, word_pos or pos):
             if string_match == -1:
                 raise ParseError(
@@ -380,7 +373,7 @@ def list_logical_lines(
                 physical_line_start = new_line_startpos
 
             if need_munge:
-                # There is `__` in a string.
+                # `__` im String mungen.
                 line.append(data[last_append_pos:pos])
                 line.append(munge_string(data[pos:string_endpos]))
                 last_append_pos = pos = string_endpos
@@ -402,10 +395,9 @@ def list_logical_lines(
 
         c = data[pos]
 
-        # Comments.
+        # Kommentare.
         if c == "#":
-            # Comments should not appear in final line so user don't have to
-            # worry about them using regexes.
+            # Kommentare aus der Zeile werfen, damit Regexes nicht stören.
             line.append(data[last_append_pos:pos])
             pos = data.find("\n", pos)
             if pos == -1:
@@ -414,7 +406,7 @@ def list_logical_lines(
             last_append_pos = pos
             c = "\n"
 
-        # Newline.
+        # Zeilenumbruch.
         if c == "\n":
             if open_parens:
                 pos += 1
@@ -429,12 +421,12 @@ def list_logical_lines(
 
             assert rv_line.strip(), f"Got empty logical line in {filename}:{start_number}:{physical_line_start}."
 
-            # Add to the results.
+            # Zeile speichern.
             result.append((filename, start_number, rv_line))
             new_logical_line = True
             continue
 
-        # Parenthesis.
+        # Klammern auf.
         if c in "([{":
             open_parens.append((c, number, pos - physical_line_start))
             pos += 1
@@ -469,7 +461,7 @@ def list_logical_lines(
             pos = op_pos
             continue
 
-        # Backslash/newline.
+        # Backslash-Zeilenumbruch.
         if c == "\\":
             if data[pos + 1] != "\n":
                 raise ParseError(
@@ -490,7 +482,7 @@ def list_logical_lines(
         if c == "\t":
             name = "Tab character"
 
-        # Some kind of non alpha-numeric character in ASCII range.
+        # Sonstiges Steuerzeichen im ASCII-Bereich.
         else:
             name = f"ASCII control character '{c}'"
 
@@ -515,7 +507,7 @@ def list_logical_lines(
 
 
 class GroupedLine(NamedTuple):
-    # The filename the line is from.
+    # Dateiname der Zeile.
     filename: str
     number: int
     indent: int
@@ -525,11 +517,8 @@ class GroupedLine(NamedTuple):
 
 def group_logical_lines(lines: list[tuple[str, int, str]]) -> list[GroupedLine]:
     """
-    This takes as input the list of logical line triples output from
-    list_logical_lines, and breaks the lines into blocks. Each block
-    is represented as a list of (filename, line number, starting column, line text,
-    block) tuples, where block is a block list (which may be empty if
-    no block is associated with this line.)
+    Baut aus logischen Zeilen eine Baumstruktur aus Blöcken.
+    Jeder Eintrag enthält Dateiname, Zeile, Einrückung, Text und Unterblock.
     """
 
     if not lines:
@@ -552,15 +541,15 @@ def group_logical_lines(lines: list[tuple[str, int, str]]) -> list[GroupedLine]:
         rest = text.lstrip(" ")
         indent = len(text) - len(rest)
 
-        # Indent.
+        # Einrücken.
         if indent > block_indent:
             block_indent = indent
             block = block[-1].block
             stack.append((block_indent, block))
 
-        # Dedent.
+        # Ausrücken.
         elif indent < block_indent:
-            stack.pop()  # Safe because indent can't be less than 0, so stack is never empty.
+            stack.pop()  # Stack ist nie leer, weil indent >= 0.
             while stack:
                 block_indent, block = stack[-1]
                 if indent == block_indent:
@@ -582,12 +571,8 @@ def group_logical_lines(lines: list[tuple[str, int, str]]) -> list[GroupedLine]:
     return stack[0][1]
 
 
-# A list of keywords which should not be parsed as names, because
-# there is a huge chance of confusion.
-#
-# Note: We need to be careful with what's in here, because these
-# are banned in simple_expressions, where we might want to use
-# some of them.
+# Schlüsselwörter, die nicht als Namen geparst werden sollen.
+# Vorsicht: In simple_expressions verboten, wo manche davon erlaubt sein sollen.
 KEYWORDS = {
     "as",
     "if",
@@ -647,8 +632,7 @@ image_word_regexp = r"[-0-9a-zA-Z_\u00a0-\ufffd][-0-9a-zA-Z_\u00a0-\ufffd]*"
 
 class SubParse:
     """
-    This represents the information about a subparse that can be provided to
-    a creator-defined statement.
+    Daten eines Unterblocks für selbst definierte Statements.
     """
 
     def __init__(self, block):
@@ -663,15 +647,14 @@ class SubParse:
 
 class Lexer:
     """
-    The lexer that is used to lex script files. This works on the idea
-    that we want to lex each line in a block individually, and use
-    sub-lexers to lex sub-blocks.
+    Lexer für Ren'Py-Skripte.
+    Jede Zeile wird einzeln gelext, Unterblöcke bekommen eigene Lexer.
     """
 
     block: list[GroupedLine]
 
     strict_expression: bool = True
-    "A default for lexers pickled into creator-defined statement data before strictness existed."
+    "Standard für alte gepickelte Lexer ohne strict_expression."
 
     def __init__(
         self,
@@ -683,18 +666,17 @@ class Lexer:
         subparses=None,
         strict_expression: bool = True,
     ):
-        # Older version of Lexer had block being a list of tuples. Those lists can be found in UserStatements,
-        # and so need to be upgraded.
+        # Alte Lexer hatten Tupel statt GroupedLine in block.
         if block and not isinstance(block[0], GroupedLine):
             block = [GroupedLine(filename, line, 0, text, subblock) for filename, line, text, subblock in block]
 
-        # Are we underneath an init block?
+        # Liegt das unter einem init-Block?
         self.init = init
 
-        # The priority of the init block we're in, if any.
+        # Priorität des init-Blocks.
         self.init_priority = 0
 
-        # The priority of auto-defined init statements.
+        # Versatz für automatisch erzeugte init-Statements.
         self.init_offset = init_offset
 
         self.block = block
@@ -702,7 +684,7 @@ class Lexer:
 
         self.line = -1
 
-        # These are set by advance.
+        # Wird durch advance gesetzt.
         self.filename = ""
         self.text: str = ""
         self.number = 0
@@ -713,7 +695,7 @@ class Lexer:
         self.word_cache_newpos = -1
         self.word_cache = ""
 
-        # The column text starts at.
+        # Startspalte der Zeile.
         self.column = 0
 
         self.monologue_delimiter = monologue_delimiter
@@ -722,22 +704,14 @@ class Lexer:
 
         self.strict_expression: bool = strict_expression
         """
-        The default strictness of the expressions this lexer makes. A syntax error in a strict expression is
-        reported when the script loads; in other expressions, it's reported when the expression is evaluated.
-        Methods that make eval expressions take an `expr` argument, and rest takes a `strict` argument, that
-        override this when they aren't None.
+        Standard-Strenge für Ausdrücke. Fehler in strikten Ausdrücken kommen beim Laden,
+        sonst erst beim Auswerten. Argumente in Methoden überschreiben diesen Wert.
         """
 
     def advance(self):
         """
-        Advances this lexer to the next line in the block. The lexer
-        starts off before the first line, so advance must be called
-        before any matching can be done. Returns True if we've
-        successfully advanced to a line in the block, or False if we
-        have advanced beyond all lines in the block. In general, once
-        this method has returned False, the lexer is in an undefined
-        state, and it doesn't make sense to call any method other than
-        advance (which will always return False) on the lexer.
+        Geht zur nächsten Zeile im Block. Muss vor dem ersten Matchen aufgerufen werden.
+        Gibt True bei Erfolg zurück, sonst False. Nach False ist der Zustand undefiniert.
         """
 
         self.line += 1
@@ -754,9 +728,8 @@ class Lexer:
 
     def unadvance(self):
         """
-        Puts the parsing point at the end of the previous line. This is used
-        after renpy_statement to prevent the advance that Ren'Py statements
-        do.
+        Setzt die Position ans Ende der vorherigen Zeile.
+        Wird nach renpy_statement genutzt, um doppeltes advance zu vermeiden.
         """
 
         self.line -= 1
@@ -767,10 +740,8 @@ class Lexer:
 
     def match_regexp(self, regexp):
         """
-        Tries to match the given regexp at the current location on the
-        current line. If it succeeds, it returns the matched text (if
-        any), and updates the current position to be after the
-        match. Otherwise, returns None and the position is unchanged.
+        Prüft den Regex an der aktuellen Position.
+        Bei Treffer wird der Text zurückgegeben und pos verschoben, sonst None.
         """
 
         if self.eob:
@@ -790,7 +761,7 @@ class Lexer:
 
     def skip_whitespace(self):
         """
-        Advances the current position beyond any contiguous whitespace.
+        Überspringt zusammenhängende Leerzeichen und Zeilenumbrüche.
         """
 
         pos = self.pos
@@ -824,9 +795,7 @@ class Lexer:
 
     def match(self, regexp):
         """
-        Matches something at the current position, skipping past
-        whitespace. Even if we can't match, the current position is
-        still skipped past the leading whitespace.
+        Überspringt Leerzeichen und prüft den Regex.
         """
 
         self.skip_whitespace()
@@ -834,8 +803,7 @@ class Lexer:
 
     def match_multiple(self, *regexps):
         """
-        Matches multiple regular expressions. Return a tuple of matches
-        if all match, and if not returns None.
+        Prüft mehrere Regexes hintereinander. Bei Fehlschlag wird pos zurückgesetzt.
         """
 
         oldpos = self.pos
@@ -849,9 +817,7 @@ class Lexer:
 
     def keyword(self, word):
         """
-        Matches a keyword at the current position. A keyword is a word
-        that is surrounded by things that aren't words, like
-        whitespace. (This prevents a keyword from matching a prefix.)
+        Prüft ein Schlüsselwort als ganzes Wort.
         """
 
         oldpos = self.pos
@@ -864,8 +830,7 @@ class Lexer:
     @contextlib.contextmanager
     def catch_error(self):
         """
-        Catches errors, then causes the line to advance if it hasn't been
-        advanced already.
+        Fängt ParseErrors ab und legt sie in renpy.parser.parse_errors ab.
         """
 
         try:
@@ -875,8 +840,7 @@ class Lexer:
 
     def error(self, msg):
         """
-        Convenience function for reporting a parse error at the current
-        location.
+        Meldet einen ParseError an der aktuellen Position.
         """
 
         if (self.line == -1) and self.block:
@@ -886,11 +850,7 @@ class Lexer:
 
     def deferred_error(self, queue, msg):
         """
-        Adds a deferred error to the given queue. This is used for something
-        that might be an error, but could be compat-ed away.
-
-        `queue`
-            A string giving a list of deferred errors to add to.
+        Legt einen verzögerten Fehler in `queue` ab (für Kompatibilitätsfälle).
         """
 
         if (self.line == -1) and self.block:
@@ -906,9 +866,7 @@ class Lexer:
 
     def eol(self):
         """
-        Returns True if, after skipping whitespace, the current
-        position is at the end of the end of the current line, or
-        False otherwise.
+        True, wenn nach Leerzeichen das Zeilenende erreicht ist.
         """
 
         self.skip_whitespace()
@@ -916,7 +874,7 @@ class Lexer:
 
     def expect_eol(self):
         """
-        If we are not at the end of the line, raise an error.
+        Wirft einen Fehler, wenn noch Text in der Zeile steht.
         """
 
         if not self.eol():
@@ -924,8 +882,7 @@ class Lexer:
 
     def expect_noblock(self, stmt):
         """
-        Called to indicate this statement does not expect a block.
-        If a block is found, raises an error.
+        Wirft einen Fehler, falls ein unerwarteter Unterblock vorhanden ist.
         """
 
         if self.subblock:
@@ -938,8 +895,7 @@ class Lexer:
 
     def expect_block(self, stmt):
         """
-        Called to indicate that the statement requires that a non-empty
-        block is present.
+        Wirft einen Fehler, wenn kein Unterblock vorhanden ist.
         """
 
         if not self.subblock:
@@ -947,14 +903,13 @@ class Lexer:
 
     def has_block(self):
         """
-        Called to check if the current line has a non-empty block.
+        True, wenn ein nicht-leerer Unterblock da ist.
         """
         return bool(self.subblock)
 
     def subblock_lexer(self, init=False):
         """
-        Returns a new lexer object, equipped to parse the block
-        associated with this line.
+        Gibt einen neuen Lexer für den Unterblock zurück.
         """
 
         init = self.init or init
@@ -971,12 +926,8 @@ class Lexer:
 
     def string(self):
         """
-        Lexes a non-triple-quoted string, and returns the string to the user, or None if
-        no string could be found. This also takes care of expanding
-        escapes and collapsing whitespace.
-
-        Be a little careful, as this can return an empty string, which is
-        different than None.
+        Liest einen einfachen String (ohne Dreifachanführungszeichen) oder None.
+        Expandiert Escapes und fasst Leerzeichen zusammen.
         """
 
         s = self.match(r'r?"([^\\"]|\\.)*"')
@@ -996,7 +947,7 @@ class Lexer:
         else:
             raw = False
 
-        # Strip off delimiters.
+        # Begrenzer entfernen.
         s = s[1:-1]
 
         def dequote(m):
@@ -1019,7 +970,7 @@ class Lexer:
                 return c
 
         if not raw:
-            # Collapse runs of whitespace into single spaces.
+            # Mehrfache Leerzeichen und Umbrüche zu einem Leerzeichen machen.
             s = re.sub(r"[ \n]+", " ", s)
 
             s = re.sub(r"\\(u([0-9a-fA-F]{1,4})|.)", dequote, s)  # type: ignore
@@ -1028,14 +979,8 @@ class Lexer:
 
     def triple_string(self):
         """
-        Lexes a triple quoted string, intended for use with monologue mode.
-        This is about the same as the double-quoted strings, except that
-        runs of whitespace with multiple newlines are turned into a single
-        newline.
-
-        This returns a list of (offset, string) pairs where offset is the 
-        paragraph's relative line number to the start of the triple_string.
-        In the case of a raw string, this returns a simple string instead.
+        Liest einen Dreifach-String für den Monolog-Modus.
+        Gibt (Offset, Text)-Paare pro Absatz zurück oder bei Raw-Strings den Text.
         """
 
         s = self.match(r'r?"""([^\\"]|\\.|"(?!""))*"""')
@@ -1055,7 +1000,7 @@ class Lexer:
         else:
             raw = False
 
-        # Strip off delimiters.
+        # Begrenzer entfernen.
         s = s[3:-3]
 
         def dequote(m):
@@ -1100,7 +1045,7 @@ class Lexer:
                 if not part:
                     continue
 
-                # Collapse runs of whitespace into single spaces.
+                # Mehrfache Leerzeichen/Umbrüche zu einem Leerzeichen machen.
                 if mondel:
                     part = re.sub(r"[ \n]+", " ", part)
                 else:
@@ -1116,30 +1061,28 @@ class Lexer:
 
     def integer(self):
         """
-        Tries to parse an integer. Returns a string containing the
-        integer, or None.
+        Liest eine Ganzzahl als String oder None.
         """
 
         return self.match(r"(\+|\-)?\d+")
 
     def float(self):
         """
-        Tries to parse a number (float). Returns a string containing the
-        number, or None.
+        Liest eine Gleitkommazahl als String oder None.
         """
 
         return self.match(r"(\+|\-)?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?")
 
     def hash(self):
         """
-        Matches the characters in an md5 hash, and then some.
+        Liest Zeichen aus einem Hash (und mehr).
         """
 
         return self.match(r"\w+")
 
     def word(self):
         """
-        Parses a name, which may be a keyword or not.
+        Liest einen Namen (kann auch ein Schlüsselwort sein).
         """
 
         if self.pos == self.word_cache_pos:
@@ -1169,7 +1112,7 @@ class Lexer:
 
     def name(self):
         """
-        This tries to parse a name. Returns the name or None.
+        Liest einen Namen oder None.
         """
 
         oldpos = self.pos
@@ -1190,20 +1133,17 @@ class Lexer:
 
     def set_global_label(self, label):
         """
-        Set current global_label, which is used for label_name calculations.
-        label can be any valid label or None, but this has only effect if label
-        has global part.
+        Setzt das aktuelle global_label für label_name.
         """
         if label and label[0] != ".":
             self.global_label = label.split(".")[0]
 
     def label_name(self, declare=False):
         """
-        Try to parse label name. Returns name in form of "global.local" if local
-        is present, "global" otherwise; or None if it doesn't parse.
+        Liest einen Label-Namen ("global.local" oder "global") oder None.
 
         `declare`
-            Unused, retained for public api compatibility.
+            Unbenutzt, bleibt wegen API-Kompatibilität.
         """
 
         old_pos = self.pos
@@ -1211,7 +1151,7 @@ class Lexer:
         global_name = self.name()
 
         if not global_name:
-            # .local label
+            # .local-Label.
             if not self.match(r"\.") or not self.global_label:
                 self.pos = old_pos
                 return None
@@ -1234,8 +1174,7 @@ class Lexer:
 
     def image_name_component(self):
         """
-        Matches a word that is a component of an image name. (These are
-        strings of numbers, letters, and underscores.)
+        Liest einen Teil eines Bildnamens.
         """
 
         oldpos = self.pos
@@ -1256,9 +1195,7 @@ class Lexer:
 
     def python_string(self):
         """
-        This tries to match a python string at the current
-        location. If it matches, it returns the string, including
-        delimiters. If not, returns None.
+        Liest einen Python-String inklusive Anführungszeichen oder None.
         """
 
         if self.eol():
@@ -1271,7 +1208,7 @@ class Lexer:
         if (delim_pos or start_pos) >= len(self.text):
             return None
 
-        # match_string would match backtick string otherwise.
+        # Backtick-Strings nicht als Python-String matchen.
         if self.text[delim_pos or start_pos] not in "\"'":
             return None
 
@@ -1285,13 +1222,7 @@ class Lexer:
 
     def dotted_name(self):
         """
-        This tries to match a dotted name, which is one or more names,
-        separated by dots. Returns the dotted name if it can, or None
-        if it cannot.
-
-        Once this sees the first name, it commits to parsing a
-        dotted_name. It will report an error if it then sees a dot
-        without a name behind it.
+        Liest einen Namen mit Punkten (z. B. a.b.c) oder None.
         """
 
         rv = self.name()
@@ -1310,10 +1241,8 @@ class Lexer:
 
     def expr(self, s: str, expr: bool) -> str:
         """
-        Returns `s` unchanged if `expr` is false, or as a non-strict PyExpr otherwise.
-
-        This isn't used by Ren'Py and isn't documented, but is retained for compatibility with creator-defined
-        statements that may call it.
+        Gibt `s` unverändert zurück, sonst als nicht-strikten PyExpr.
+        Bleibt für Kompatibilität mit eigenen Statements.
         """
 
         if not expr:
@@ -1321,7 +1250,7 @@ class Lexer:
 
         rv = PyExpr(s, self.filename, self.number)
 
-        # Empty expression can't be compiled.
+        # Leere Ausdrücke nicht kompilieren.
         if rv:
             renpy.parser.parsed_expressions.append((rv, "unknown"))
 
@@ -1329,8 +1258,7 @@ class Lexer:
 
     def _resolve_strict(self, strict: bool | None) -> bool:
         """
-        Returns whether an expression should be strict, given the `expr` or `strict` argument passed to the method
-        that makes it. None means to use this lexer's strict_expression.
+        Legt fest, ob ein Ausdruck strikt geprüft wird.
         """
 
         if strict is None:
@@ -1346,8 +1274,7 @@ class Lexer:
         strict: bool | None = None,
     ) -> PyExpr:
         """
-        Returns the text from `start` to `end` as a PyExpr, and queues it to be compiled in `context`. `strict` is
-        as for _resolve_strict.
+        Macht aus dem Bereich `start`..`end` einen PyExpr und merkt ihn zum Kompilieren vor.
         """
 
         if context == "eval":
@@ -1365,7 +1292,7 @@ class Lexer:
             self._resolve_strict(strict),
         )
 
-        # Empty expression can't be compiled.
+        # Leere Ausdrücke nicht kompilieren.
         if expr:
             renpy.parser.parsed_expressions.append((expr, context))
 
@@ -1373,15 +1300,13 @@ class Lexer:
 
     def _strip_eval(self, start: int, end: int) -> tuple[int, str]:
         """
-        Strips whitespace from both ends of the eval expression from `start` to `end`. Returns the position of the
-        first character kept, and the stripped text.
+        Entfernt Leerzeichen außen und hängende Backslashes am Zeilenende.
         """
 
         s = self.text[start:end].lstrip()
         start = end - len(s)
 
-        # Stripping claims the newline of a line continuation, and python can't compile the backslash that would
-        # leave behind, so the backslash has to go too.
+        # Nach dem Trimmen darf kein Backslash am Ende bleiben.
         s = s.rstrip()
 
         while s.endswith("\\"):
@@ -1391,10 +1316,7 @@ class Lexer:
 
     def delimited_python(self, delim, expr: bool | None = None):
         """
-        This matches python code up to, but not including, the non-whitespace
-        delimiter characters. Returns a string containing the matched code,
-        which may be empty if the first thing is the delimiter. Raises an
-        error if EOL is reached before the delimiter.
+        Liest Python-Code bis zu einem Zeichen in `delim`.
         """
 
         start = self.pos
@@ -1420,12 +1342,7 @@ class Lexer:
 
     def python_expression(self, expr: bool | None = None):
         """
-        Returns a python expression, which is arbitrary python code
-        extending to a colon.
-
-        If expr is False, the expression is returned as a plain string. If
-        it's True, a strict PyExpr is returned, and if None, a PyExpr that
-        follows strict_expression.
+        Liest einen Python-Ausdruck bis zum Doppelpunkt.
         """
 
         start = self.pos
@@ -1441,9 +1358,7 @@ class Lexer:
 
     def parenthesised_python(self):
         """
-        Tries to match a parenthesised python expression. If it can,
-        returns true and updates the current position to be after the
-        closing parenthesis. Returns False otherwise.
+        Liest einen eingeklammerten Python-Ausdruck und rückt pos dahinter.
         """
 
         c = self.text[self.pos]
@@ -1472,22 +1387,7 @@ class Lexer:
         self, comma=False, operator=True, image=False, expr: bool | None = None
     ) -> PyExpr | str | None:
         """
-        Tries to parse a simple_expression. Returns the text if it can, or
-        None if it cannot.
-
-        If comma is True, then a comma is allowed to appear in the
-        expression.
-
-        If operator is True, then an operator is allowed to appear in
-        the expression.
-
-        If image is True, then the expression is being parsed as part of
-        an image, and so keywords that are special in the show/hide/scene
-        statements are not allowed.
-
-        If expr is False, the expression is returned as a plain string. If
-        it's True, a strict PyExpr is returned, and if None, a PyExpr that
-        follows strict_expression.
+        Liest einen einfachen Ausdruck (optional mit Kommas, Operatoren oder Bild-Regeln).
         """
 
         start = self.pos
@@ -1514,8 +1414,7 @@ class Lexer:
             if self.eol():
                 break
 
-            # We start with either a name, a python_string, or parenthesized
-            # python
+            # Startet mit Name, String, Zahl oder geklammertem Python.
             if not (self.python_string() or lex_name() or self.float() or self.parenthesised_python()):
                 break
 
@@ -1525,7 +1424,7 @@ class Lexer:
                 if self.eol():
                     break
 
-                # If we see a dot, expect a dotted name.
+                # Nach einem Punkt muss ein Name folgen.
                 if self.match(r"\."):
                     n = self.word()
                     if not n:
@@ -1533,7 +1432,7 @@ class Lexer:
 
                     continue
 
-                # Otherwise, try matching parenthesised python.
+                # Sonst geklammertes Python prüfen.
                 if self.parenthesised_python():
                     continue
 
@@ -1554,25 +1453,23 @@ class Lexer:
 
     def comma_expression(self, expr: bool | None = None):
         """
-        One or more simple expressions, separated by commas, including an
-        optional trailing comma.
+        Ein oder mehrere einfache Ausdrücke, durch Kommas getrennt.
         """
 
         return self.simple_expression(comma=True, expr=expr)
 
     def say_expression(self, expr: bool | None = None):
         """
-        Parses the name portion of a say statement.
+        Liest den Namensteil eines say-Statements.
         """
         return self.simple_expression(operator=False, expr=expr)
 
     type LexerCheckpoint = Any
-    "Opaque representation of the lexer state."
+    "Gespeicherter Zustand des Lexers für revert."
 
     def checkpoint(self) -> LexerCheckpoint:
         """
-        Returns an opaque representation of the lexer state. This can be
-        passed to revert to back the lexer up.
+        Gibt einen Zustand zurück, zu dem revert wieder springen kann.
         """
 
         return (
@@ -1588,8 +1485,7 @@ class Lexer:
 
     def revert(self, state: LexerCheckpoint):
         """
-        Reverts the lexer to the given state. State must have been returned
-        by a previous checkpoint operation on this lexer.
+        Setzt den Lexer auf einen früheren Checkpoint zurück.
         """
 
         (
@@ -1613,19 +1509,14 @@ class Lexer:
 
     def get_location(self):
         """
-        Returns a (filename, line number) tuple representing the current
-        physical location of the start of the current logical line.
+        Gibt (Dateiname, Zeilennummer) der aktuellen Zeile zurück.
         """
 
         return self.filename, self.number
 
     def require(self, thing, name=None, **kwargs):
         """
-        Tries to parse thing, and reports an error if it cannot be done.
-
-        If thing is a string, tries to parse it using
-        self.match(thing). Otherwise, thing must be a method on this lexer
-        object, which is called directly.
+        Erwartet `thing` (Regex oder Lexer-Methode) und wirft sonst einen Fehler.
         """
 
         if isinstance(thing, str):
@@ -1645,9 +1536,7 @@ class Lexer:
 
     def rest(self, strict: bool | None = None):
         """
-        Skips whitespace, then returns the rest of the current
-        line, and advances the current position to the end of
-        the current line.
+        Überspringt Leerzeichen und gibt den Rest der Zeile als Ausdruck zurück.
         """
 
         self.skip_whitespace()
@@ -1660,8 +1549,7 @@ class Lexer:
 
     def raw_rest(self) -> str:
         """
-        Like `rest`, but returns the text as a plain string, for use when the text isn't
-        a Python expression that needs to be stored and compiled ahead of time.
+        Wie `rest`, gibt aber den Rohtext ohne PyExpr zurück.
         """
 
         self.skip_whitespace()
@@ -1687,9 +1575,7 @@ class Lexer:
 
     def python_block(self):
         """
-        Returns the subblock of this code, and subblocks of that
-        subblock, as indented python code. This tries to insert
-        whitespace to ensure line numbers match up.
+        Gibt den Unterblock als eingerückten Python-Code mit passenden Zeilennummern zurück.
         """
 
         rv = []
@@ -1702,23 +1588,20 @@ class Lexer:
 
     def arguments(self):
         """
-        Returns an Argument object if there is a list of arguments, or None
-        there is not one.
+        Gibt ein Argument-Objekt oder None zurück.
         """
 
         return renpy.parser.parse_arguments(self)
 
     def renpy_statement(self):
         """
-        Parses the remainder of the current line as a statement in the
-        Ren'Py script language. Returns a SubParse corresponding to the
-        AST node generated by that statement.
+        Parst den Rest der Zeile als Ren'Py-Statement und gibt ein SubParse zurück.
         """
 
         if self.subparses is None:
             raise Exception("A renpy_statement can only be parsed inside a creator-defined statement.")
 
-        # Ren'Py statements are always checked strictly, even inside a lenient creator-defined statement.
+        # Statements immer strikt prüfen.
         old_strict = self.strict_expression
 
         try:
@@ -1746,7 +1629,7 @@ class Lexer:
 
         block = []
 
-        # Ren'Py statements are always checked strictly, even inside a lenient creator-defined statement.
+        # Statements immer strikt prüfen.
         old_strict = self.strict_expression
         self.strict_expression = True
 
@@ -1780,23 +1663,21 @@ class Lexer:
 
 def ren_py_to_rpy_offsets(lines: list[str], filename: str):
     """
-    Takes a list of lines of _ren.py file, and yields a None if line of equivalent .rpy file
-    should be ignored, or an integer of extra indent for that line.
+    Liefert für Zeilen einer _ren.py-Datei None (ignorieren) oder die extra Einrückung.
     """
 
     current_offset = 0
 
-    # Possible states.
+    # Zustände.
     IGNORE = 0
     RENPY = 1
     PYTHON = 2
 
-    # The state the state machine is in.
     state = IGNORE
 
     open_linenumber = 0
 
-    # Remove BOM.
+    # BOM entfernen.
     if lines and lines[0] and lines[0][0] == "\ufeff":
         lines[0] = lines[0][1:]
 
@@ -1814,21 +1695,21 @@ def ren_py_to_rpy_offsets(lines: list[str], filename: str):
                 state = PYTHON
                 continue
 
-            # Ignore empty and comments.
+            # Leerzeilen und Kommentare ignorieren.
             sl = line.strip()
             if not sl or sl[0] == "#":
                 yield 0
                 continue
 
-            # Determine the prefix.
+            # Einrückung ermitteln.
             current_offset = 0
             for i in line:
                 if i != " ":
                     break
                 current_offset += 1
 
-            # If the line ends in ":", add 4 spaces to the prefix.
-            # XXX: This does not work for 'init python: # Comment'...
+            # Nach ":" 4 Leerzeichen addieren.
+            # XXX: Klappt nicht bei 'init python: # Comment'...
             if sl[-1] == ":":
                 current_offset += 4
 
@@ -1837,7 +1718,7 @@ def ren_py_to_rpy_offsets(lines: list[str], filename: str):
 
         if state == PYTHON:
             if line == "\n":
-                # Don't add spaces to empty lines to not interfere with multiline strings.
+                # Leerzeilen nicht einrücken, damit Mehrzeilen-Strings passen.
                 yield 0
             else:
                 yield current_offset
@@ -1864,18 +1745,14 @@ def ren_py_to_rpy_offsets(lines: list[str], filename: str):
 
 def ren_py_to_rpy(text: str, filename: str | None) -> str:
     """
-    Transforms an _ren.py file into the equivalent .rpy file. This should retain line numbers.
-
-    `filename`
-        If not None, and an error occurs, the error is reported with the given filename.
-        Otherwise, errors are ignored and a best effort is used.
+    Wandelt _ren.py-Text in passenden .rpy-Text um und behält Zeilennummern.
     """
 
     lines = text.splitlines()
 
     result = []
 
-    # Consume as much as possible from the input
+    # Möglichst viel verarbeiten.
     try:
         for offset, line in zip(ren_py_to_rpy_offsets(lines, filename or "<string>"), lines):
             if offset is None:
@@ -1896,19 +1773,19 @@ def lex_string(text: str, filename: str = "<string>", linenumber: int = 1, advan
     """
     :doc: lexer
 
-    Returns a Lexer object that can be used to lex the given text.
+    Gibt einen Lexer für `text` zurück.
 
     `text`
-        The text to lex.
+        Der zu lexende Text.
 
     `filename`
-        A filename for which errros will be reported.
+        Dateiname für Fehlermeldungen.
 
     `linenumber`
-        A line number for which errors will be reported.
+        Startzeile für Fehlermeldungen.
 
     `advance`
-        If true, the .advance() method will be called on the lexer.
+        Wenn True, wird `.advance()` direkt aufgerufen.
     """
 
     lines = list_logical_lines(filename, text, linenumber)
