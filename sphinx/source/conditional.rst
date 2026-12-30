@@ -1,31 +1,33 @@
 .. _conditional-statements:
 
-Conditional Statements
-======================
+Bedingte Anweisungen (Conditional Statements)
+=============================================
 
-Ren'Py includes several statements that can alter control flow based on
-expression values. This is in addition to the :ref:`jump <jump-statement>`,
-:ref:`call <call-statement>` and :ref:`return <return-statement>` statements,
-which transfer control unconditionally.
+Ren'Py enthält mehrere Anweisungen, mit denen sich der Kontrollfluss
+anhand von Ausdruckswerten steuern lässt. Diese ergänzen die
+Anweisungen :ref:`jump <jump-statement>`, :ref:`call <call-statement>`
+und :ref:`return <return-statement>`, die den Kontrollfluss
+bedingungslos übertragen.
 
-Note that is pages discusses statements that can be used inside Ren'Py
-script. Python embedded in a Ren'Py game uses the Python while, if,
-and for statements, but can't embed Ren'Py script statements.
+Beachte, dass diese Seite Anweisungen behandelt, die innerhalb von
+Ren'Py-Skripten verwendet werden können. In ein Ren'Py-Spiel
+eingebettetes Python nutzt die Python-Anweisungen ``while``, ``if`` und
+``for``, kann aber keine Ren'Py-Skriptanweisungen einbetten.
 
 .. _if-statement:
 
-If Statement
+If-Anweisung
 ------------
 
-The ``if`` statement conditionally executes a block of statements if a Python
-expression is true. It consists of an ``if`` clause, zero or more ``elif``
-clauses, and an optional ``else`` clause.
+Die ``if``-Anweisung führt einen Block von Anweisungen bedingt aus, wenn
+ein Python-Ausdruck wahr ist. Sie besteht aus einer ``if``-Klausel, null
+oder mehr ``elif``-Klauseln sowie einer optionalen ``else``-Klausel.
 
-Each clause should be on its own logical line, followed by a block of
-statements. The if and elif clauses are followed by an expression,
-while all clauses end with a colon ``:``.
+Jede Klausel sollte in einer eigenen logischen Zeile stehen, gefolgt von
+einem Block aus Anweisungen. Auf ``if`` und ``elif`` folgt ein Ausdruck,
+während alle Klauseln mit einem Doppelpunkt ``:`` enden.
 
-Examples are::
+Beispiele sind::
 
     if flag:
         e "You've set the flag!"
@@ -41,25 +43,24 @@ Examples are::
     else:
         jump worst_ending
 
-The expressions in the if statement are evaluated in order, from
-first to last. When an expression evaluates to true, the block
-corresponding to that statement is executed. When control reaches the
-end of the block, it proceeds to the statement following the if
-statement.
+Die Ausdrücke in der ``if``-Anweisung werden der Reihe nach von vorn
+nach hinten ausgewertet. Sobald ein Ausdruck als wahr ausgewertet wird,
+wird der zugehörige Block ausgeführt. Erreicht der Kontrollfluss das Ende
+des Blocks, geht es mit der Anweisung nach der ``if``-Anweisung weiter.
 
-If all expressions evaluate to false, the block associated with
-the ``else`` clause is executed, if the ``else`` clause is present.
+Werden alle Ausdrücke als falsch ausgewertet, wird – sofern vorhanden –
+der Block der ``else``-Klausel ausgeführt.
 
 
 .. _while-statement:
 
 .. index:: while
 
-While Statement
+While-Anweisung
 ---------------
 
-The ``while`` statement executes a block of statements while an expression
-evaluates True. For example::
+Die ``while``-Anweisung führt einen Block von Anweisungen aus, solange
+ein Ausdruck als ``True`` ausgewertet wird. Zum Beispiel::
 
     $ count = 10
 
@@ -74,8 +75,8 @@ evaluates True. For example::
 ::
 
     $ lines = ["sounds/three.mp3", "sounds/two.mp3", "sounds/one.mp3"]
-    while lines: # evaluates to True as long as the list is not empty
-        play sound lines.pop(0) # removes the first element
+    while lines: # wird als True ausgewertet, solange die Liste nicht leer ist
+        play sound lines.pop(0) # entfernt das erste Element
         pause
 
 ::
@@ -85,27 +86,29 @@ evaluates True. For example::
         "This is the song that never terminates."
         "It goes on and on, my compatriots."
 
-The expression is evaluated when while statement is first reached, and
-then each time control reaches the end of the block. When the expression
-returns a false value, the statement after the while statement is executed.
+Der Ausdruck wird beim erstmaligen Erreichen der ``while``-Anweisung
+ausgewertet und danach jedes Mal, wenn der Kontrollfluss das Ende des
+Blocks erreicht. Liefert der Ausdruck einen falschen Wert, wird die
+Anweisung nach der ``while``-Anweisung ausgeführt.
 
-Ren'Py does not have continue, break, or for statements. Continue and break
-statements can be replaced by jumps to labels placed before or after the
-while loop, respectively. The first example of a while loop, above, shows
-how a while loop can replace a simple for statement. The second shows
-how it can replace a for statement which iterates through a list (also
-known as a foreach statement in other programming languages).
+Ren'Py besitzt keine ``continue``-, ``break``- oder ``for``-Anweisungen.
+``continue`` und ``break`` lassen sich durch ``jump``-Anweisungen auf
+Labels vor bzw. nach der ``while``-Schleife ersetzen. Das erste
+Beispiel oben zeigt, wie eine ``while``-Schleife eine einfache
+``for``-Schleife ersetzen kann. Das zweite zeigt, wie sie eine
+``for``-Schleife über eine Liste ersetzt (in anderen Programmiersprachen
+auch als ``foreach``-Schleife bekannt).
 
 
 .. _pass-statement:
 
-Pass Statement
+Pass-Anweisung
 --------------
 
-The ``pass`` statement can be used when a block is required, but no
-statement is suitable. It does nothing.
+Die ``pass``-Anweisung kann verwendet werden, wenn ein Block
+erforderlich ist, aber keine Anweisung passt. Sie tut nichts.
 
-For example::
+Zum Beispiel::
 
     if points >= 10:
         "You're doing great!"
@@ -116,9 +119,8 @@ For example::
 
 ::
 
-    # event.step() is a function that returns True while there are
-    # still events that need to be executed.
+    # event.step() ist eine Funktion, die True zurückgibt, solange noch
+    # Events ausgeführt werden müssen.
 
     while event.step():
         pass
-
