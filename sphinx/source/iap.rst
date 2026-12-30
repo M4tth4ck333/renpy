@@ -1,34 +1,36 @@
 =================
-In-App Purchasing
+In-App-Käufe
 =================
 
 .. include:: third-party
 
-Ren'Py includes a high-level in-app purchasing framework. This framework
-currently only supports unlock-style purchases from the Apple App Store,
-Google Play, and the Amazon Appstore.
+Ren'Py enthält ein High-Level-Framework für In-App-Käufe. Derzeit
+unterstützt es ausschließlich Freischalt-Käufe (Unlock-Style) über den
+Apple App Store, Google Play und den Amazon Appstore.
 
-Using this framework is fairly simple, and consists of the following
-functions.
+Die Nutzung dieses Frameworks ist recht einfach und besteht aus den
+folgenden Funktionen:
 
-* In the init phase of your game, register available purchases using the
-  :func:`iap.register` function.
-* Once the game has started, check to see if a purchase has been purchased
-  using the :func:`iap.has_purchased` function.
-* Allow the user to purchase an item using the :func:`iap.purchase` function
-  or the :func:`iap.Purchase` action.
-* Allow the user to restore purchases bought on other devices using the
-  :func:`iap.restore` function or the :func:`iap.Restore` action.
+- Registriere in der Init-Phase des Spiels verfügbare Käufe über die
+  Funktion :func:`iap.register`.
+- Prüfe nach dem Spielstart mit :func:`iap.has_purchased`, ob ein Kauf
+  bereits getätigt wurde.
+- Ermögliche dem Nutzer den Kauf eines Artikels über die Funktion
+  :func:`iap.purchase` oder die Aktion :func:`iap.Purchase`.
+- Ermögliche dem Nutzer das Wiederherstellen von Käufen, die auf anderen
+  Geräten getätigt wurden, über :func:`iap.restore` oder die Aktion
+  :func:`iap.Restore`.
 
-To offer in-app purchases, the purchases (including an associated price)
-must be set up on the various marketplaces.
+Um In-App-Käufe anbieten zu können, müssen die Käufe (einschließlich
+eines zugehörigen Preises) in den jeweiligen Stores eingerichtet
+werden.
 
-IAP Functions
--------------
+IAP-Funktionen
+--------------
 
 .. include:: inc/iap
 
-IAP Actions
------------
+IAP-Aktionen
+------------
 
 .. include:: inc/iap_actions
