@@ -1,74 +1,75 @@
 .. _menus:
 
 =============
-In-Game Menus
+In-Game-Menüs
 =============
 
-In many visual novels, the player is asked to make choices that
-control the outcome of the story. The Ren'Py language contains a ``menu``
-statement that makes it easy to present choices to the user.
+In vielen Visual Novels muss der Spieler Entscheidungen treffen, die den
+Ausgang der Geschichte bestimmen. Die Ren'Py-Sprache enthält eine
+``menu``-Anweisung, mit der sich dem Nutzer leicht Auswahlmöglichkeiten
+präsentieren lassen.
 
-Here's an example of a ``menu`` statement::
+Hier ist ein Beispiel für eine ``menu``-Anweisung::
 
     menu:
-         "What should I do?"
+         "Was soll ich tun?"
 
-         "Drink coffee.":
-             "I drink the coffee, and it's good to the last drop."
+         "Kaffee trinken.":
+             "Ich trinke den Kaffee, und er ist bis zum letzten Tropfen gut."
 
-         "Drink tea.":
+         "Tee trinken.":
              $ drank_tea = True
 
-             "I drink the tea, trying not to make a political statement as I do."
+             "Ich trinke den Tee und versuche dabei, kein politisches Statement abzugeben."
 
-         "Genuflect.":
+         "Niederknien.":
              jump genuflect_ending
 
     label after_menu:
 
-         "After having my drink, I got on with my morning."
+         "Nach meinem Getränk habe ich meinen Morgen fortgesetzt."
 
-The ``menu`` statement begins with the keyword ``menu``. This may be followed
-by a label name, in which case it's equivalent to preceding the menu
-with that label. For example::
+Die ``menu``-Anweisung beginnt mit dem Schlüsselwort ``menu``. Darauf kann ein
+Label-Name folgen; in diesem Fall entspricht dies dem Voranstellen dieses
+Labels vor das Menü. Zum Beispiel::
 
     menu drink_menu:
         ...
 
-The menu statement is followed by an indented block. This block may
-contain a :ref:`say statement <say-statement>`, and must contain at
-least one menu choice. If the say statement is present, it is
-displayed on the screen at the same time as the menu.
+Auf die ``menu``-Anweisung folgt ein eingerückter Block. Dieser Block kann
+eine :ref:`say-Anweisung <say-statement>` enthalten und muss mindestens eine
+Menüauswahl enthalten. Falls die ``say``-Anweisung vorhanden ist, wird sie
+gleichzeitig mit dem Menü auf dem Bildschirm angezeigt.
 
-**Menu Choices.**
-A menu choice is an option the user can select from the in-game
-menu. A menu choice begins with a string. The string may be followed
-by an if-clause, which makes the choice conditional. The menu choice
-ends with a colon, and must be followed by a block of Ren'Py
-statements.
+**Menüauswahlen (Menu Choices).**
+Eine Menüauswahl ist eine Option, die der Nutzer aus dem In-Game-Menü wählen
+kann. Eine Menüauswahl beginnt mit einer Zeichenkette. Auf die Zeichenkette
+kann eine ``if``-Klausel folgen, wodurch die Auswahl bedingt wird. Die
+Menüauswahl endet mit einem Doppelpunkt und muss auf einen Block von
+Ren'Py-Anweisungen folgen.
 
-When the choice is selected, the block of statements is run. If execution
-reaches the end of the block, it continues with the statement
-after the end of the menu statement.
+Wenn die Auswahl getroffen wird, wird der Anweisungsblock ausgeführt. Erreicht
+die Ausführung das Ende des Blocks, wird mit der Anweisung nach dem Ende der
+``menu``-Anweisung fortgefahren.
 
-An if-clause consists of the keyword ``if``, followed by a Python
-expression. The menu choice is only displayed if the expression is
-true. In the following menu::
+Eine ``if``-Klausel besteht aus dem Schlüsselwort ``if``, gefolgt von einem
+Python-Ausdruck. Die Menüauswahl wird nur angezeigt, wenn der Ausdruck wahr
+ist. Im folgenden Menü::
 
     menu:
-        "Go left.":
+        "Nach links gehen.":
             ...
-        "Go right.":
+        "Nach rechts gehen.":
             ...
-        "Fly above." if drank_tea:
+        "Nach oben fliegen." if drank_tea:
             ...
 
-The third choice will only be presented if the ``drank_tea`` variable is
-true. (However if, the :var:`config.menu_include_disabled` variable is set
-to True, it will be shown as a disabled button.)
+Die dritte Auswahl wird nur angezeigt, wenn die Variable ``drank_tea`` wahr
+ist. (Falls die Variable :var:`config.menu_include_disabled` jedoch auf
+``True`` gesetzt ist, wird sie als deaktivierte Schaltfläche angezeigt.)
 
-If all menu options have their if conditions unfulfilled, the menu will be
-skipped and control will advance to the statement following it.
+Sind bei allen Menüoptionen die ``if``-Bedingungen nicht erfüllt, wird das
+Menü übersprungen und die Steuerung rückt zur nachfolgenden Anweisung vor.
 
 
 .. _menu-set:
@@ -76,15 +77,16 @@ skipped and control will advance to the statement following it.
 Menu Set
 --------
 
-A menu can take a set clause, on a line by itself. If present, only items
-with captions that are not in the set are displayed as part of the menu.
-When a choice is selected, the caption of that choice can be added to the
-set.
+Ein Menü kann eine ``set``-Klausel in einer eigenen Zeile enthalten. Falls
+vorhanden, werden nur Einträge angezeigt, deren Beschriftungen nicht in der
+Menge (Set) enthalten sind. Wenn eine Auswahl getroffen wird, kann die
+Beschriftung dieser Auswahl zur Menge hinzugefügt werden.
 
-As with if clauses, if no choice is available, control advances to the
-statement after the menu.
+Wie bei ``if``-Klauseln rückt die Steuerung zur Anweisung nach dem Menü vor,
+falls keine Auswahl verfügbar ist.
 
-For historical reasons, the set can be either a set object or a list.
+Aus historischen Gründen kann das Set entweder ein ``set``-Objekt oder eine
+Liste sein.
 
 ::
 
@@ -94,32 +96,33 @@ For historical reasons, the set can be either a set object or a list.
     menu chapter_1_places:
 
         set menuset
-        "Where should I go?"
+        "Wohin soll ich gehen?"
 
-        "Go to class.":
+        "Zum Unterricht gehen.":
             jump go_to_class
 
-        "Go to the bar.":
+        "In die Bar gehen.":
             jump go_to_bar
 
-        "Go to jail.":
+        "Ins Gefängnis gehen.":
             jump go_to_jail
 
     label chapter_1_after_places:
 
-        "Wow, that was one heck of a Tuesday."
+        "Wow, was für ein Dienstag."
 
 
 .. _menu-arguments:
 
-Menu Arguments
---------------
+Menü-Argumente (Menu Arguments)
+-------------------------------
 
-It's possible to pass arguments to the menu itself, and to the individual
-choices in a menu. To pass arguments to the menu, add them to the
-menu line, after the optional name, and immediately before the colon. To
-pass arguments to a menu choice, put them after the menu string and before
-the ``if`` keyword or colon. ::
+Es ist möglich, Argumente sowohl an das Menü selbst als auch an die
+einzelnen Auswahlen in einem Menü zu übergeben. Um Argumente an das Menü zu
+übergeben, füge sie in der ``menu``-Zeile nach dem optionalen Namen und
+unmittelbar vor dem Doppelpunkt hinzu. Um Argumente an eine Menüauswahl zu
+übergeben, setze sie nach der Menü-Zeichenkette und vor das
+``if``-Schlüsselwort oder den Doppelpunkt. ::
 
 
     menu ("jfk", screen="airport"):
@@ -133,9 +136,9 @@ the ``if`` keyword or colon. ::
         "Hot Springs, AR" (300) if secret_unlocked:
             jump hot_springs_trip
 
-Menu arguments passed to the menu itself become arguments to the screen,
-except the `screen` argument which selects the screen, and the `nvl` argument
-that selects the :ref:`NVL-mode menu <nvl-mode-menu>`.
+Menü-Argumente, die an das Menü selbst übergeben werden, werden zu
+Argumenten für den Screen – mit Ausnahme des Arguments `screen`, das den
+Screen auswählt, und des Arguments `nvl`, das das :ref:`NVL-Modus-Menü <nvl-mode-menu>` auswählt.
 
-See the documentation for :ref:`the choice screen <choice-screen>` and
+Siehe dazu die Dokumentation für :ref:`den Auswahl-Screen <choice-screen>` und
 :var:`config.menu_arguments_callback`.
