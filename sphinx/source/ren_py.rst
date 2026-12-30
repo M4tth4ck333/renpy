@@ -1,63 +1,67 @@
-=================================
-\_ren.py Files - Ren'Py in Python
-=================================
+=================================================
+\_ren.py-Dateien – Ren'Py in Python (\_ren.py Files)
+=================================================
 
-In more complicated games, it's possible to have files that consist of mostly
-Python, with a small number of Ren'Py statements, like ``init python:``, to
-introduce the Python code to Ren'Py. Ren'Py has an alternative way to write
-these Python-heavy files. Files with a name ending in ``_ren.py`` can be
-written in Python syntax, which is then transformed to Ren'Py script and
-processed.
+In komplexeren Spielen kann es Dateien geben, die größtenteils aus Python
+bestehen und nur wenige Ren'Py-Anweisungen – wie ``init python:`` –
+enthalten, um den Python-Code in Ren'Py einzubinden. Ren'Py bietet dafür
+eine alternative Schreibweise: Dateien, deren Name auf ``_ren.py`` endet,
+können in Python-Syntax verfasst werden und werden anschließend in
+Ren'Py-Skript transformiert und verarbeitet.
 
-There are two main reasons to take advantage of this:
+Es gibt zwei Hauptgründe, diese Funktion zu nutzen:
 
-* Using the \_ren.py syntax removes an extra layer of indentation that
-  needs to be placed before every line of Python.
-* Editors can open \_ren.py files using tools that are specialized for
-  Python, allowing the editor to perform code analysis and refactoring
-  operations that aren't available for Python-in-Ren'Py.
+- Die ``_ren.py``-Syntax spart eine zusätzliche Einrückungsebene ein, die
+  sonst vor jeder Python-Zeile stehen müsste.
+- Editoren können ``_ren.py``-Dateien mit auf Python spezialisierten
+  Werkzeugen öffnen und so Codeanalysen sowie Refactoring-Operationen
+  ausführen, die für Python-in-Ren'Py nicht verfügbar sind.
 
-Ren'Py in Python files have names that end with \_ren.py, for example,
-``actions_ren.py``. These files are processed in the same unicode order
-that .rpy files are processed, so ``actions_ren.py`` is processed at the
-same place that ``actions.rpy`` would have been. It's an error to have
-both a \_ren.py and a .rpy file with the same root - for example,
-``actions.rpy`` and ``actions_ren.py`` conflict, and will cause an
-error if both exist in the same directory.
+Ren'Py-in-Python-Dateien enden auf ``_ren.py``, zum Beispiel
+``actions_ren.py``. Sie werden in derselben Unicode-Reihenfolge verarbeitet
+wie ``.rpy``-Dateien – ``actions_ren.py`` wird also an derselben Stelle
+verarbeitet wie ``actions.rpy``. Es ist ein Fehler, sowohl eine
+``_ren.py``- als auch eine ``.rpy``-Datei mit demselben Basisnamen zu
+haben: ``actions.rpy`` und ``actions_ren.py`` stehen im Konflikt und
+führen zu einem Fehler, wenn beide im selben Verzeichnis liegen.
 
-Syntax and Transformation
+Syntax und Transformation
 -------------------------
 
-Ren'Py in Python files contain three types of sections.
+Ren'Py-in-Python-Dateien enthalten drei Arten von Abschnitten:
 
-* A single ignored section starts the file. This can be used for Python
-  imports and other constructs that will help the editors and other tools,
-  but aren't part of the game and will not be executed by Ren'Py.
+- Ein einzelner ignorierter Abschnitt steht am Anfang der Datei. Er kann
+  für Python-Imports und andere Konstrukte genutzt werden, die Editoren und
+  anderen Werkzeugen helfen, aber nicht Teil des Spiels sind und von
+  Ren'Py nicht ausgeführt werden.
 
-* One or more Ren'Py sections, which contain Ren'Py script. Ren'Py script
-  is generally used to introduce Python sections, and also sets the indentation
-  of that Python.
+- Ein oder mehrere Ren'Py-Abschnitte, die Ren'Py-Skript enthalten.
+  Ren'Py-Skript dient in der Regel dazu, Python-Abschnitte einzuleiten, und
+  legt zudem die Einrückung dieses Python-Codes fest.
 
-  A Ren'Py section is introduced with ``"""renpy`` on a line by itself,
-  and is terminated with ``"""`` on a line by itself. Both the start and
-  the end need to be placed at the start of a line, without any indentation
-  before it. If either is indented, the file will not be processed correctly.
+  Ein Ren'Py-Abschnitt wird durch ``"""renpy`` in einer eigenen Zeile
+  eingeleitet und durch ``"""`` in einer eigenen Zeile beendet. Sowohl
+  Start als auch Ende müssen am Zeilenanfang stehen – ohne vorherige
+  Einrückung. Ist eine der beiden Zeilen eingerückt, wird die Datei nicht
+  korrekt verarbeitet.
 
-* One or more Python sections. Python sections occur after Ren'Py sections,
-  and are indented to the indentation level of the last non-whitespace, non-comment
-  line in the Ren'Py section. If that line ends with a colon (:), the Python is
-  indented by 4 more spaces.
+- Ein oder mehrere Python-Abschnitte. Python-Abschnitte folgen auf
+  Ren'Py-Abschnitte und sind auf dieselbe Einrückungsebene eingerückt wie
+  die letzte Zeile im Ren'Py-Abschnitt, die weder nur Leerzeichen noch ein
+  Kommentar ist. Endet diese Zeile mit einem Doppelpunkt (``:``), wird der
+  Python-Code um weitere 4 Leerzeichen eingerückt.
 
-This transformation is used to create the equivalent of a .rpy file in memory,
-and this file is compiled in the usual way. Notably, Ren'Py in Python runs in the
-Ren'Py store (rather than in an isolated module), and the Python code is subject
-to the transformations that enable rollback and save/load to work - see
-:doc:`python` and :ref:`rollback`.
+Durch diese Transformation entsteht im Speicher das Äquivalent einer
+``.rpy``-Datei, die auf die übliche Weise kompiliert wird. Bemerkenswert
+ist, dass Ren'Py in Python im Ren'Py-Store läuft (und nicht in einem
+isolierten Modul) und der Python-Code den Transformationen unterliegt, die
+Rollback sowie Speichern/Laden ermöglichen – siehe :doc:`python` und
+:ref:`rollback`.
 
-Example
--------
+Beispiel
+--------
 
-Here's an example of a \_ren.py file::
+Hier ist ein Beispiel für eine ``_ren.py``-Datei::
 
     # This is not included in the game. It's here so that an editor knows
     # the type of strength.
@@ -77,7 +81,8 @@ Here's an example of a \_ren.py file::
             strength += 10
             renpy.restart_interaction()
 
-This file is transformed into (with some blank lines removed)::
+Diese Datei wird (unter Wegfall einiger Leerzeilen) in Folgendes
+transformiert::
 
     init python:
 
