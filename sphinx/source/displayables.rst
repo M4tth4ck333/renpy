@@ -3,194 +3,200 @@
 Displayables
 ============
 
-A displayable is an object that can be shown to the user. Ren'Py
-displayables can be used in many ways.
+Ein Displayable ist ein Objekt, das dem Nutzer angezeigt werden kann.
+Ren'Py-Displayables lassen sich auf vielfältige Weise einsetzen:
 
-* Assignment to an image name using the ``image`` statement.
-* Added to a screen using the screen language ``add`` statement.
-* Assignment to certain config variables.
-* Assignment to certain style properties.
+- Zuweisung an einen Bildnamen über die ``image``-Anweisung.
+- Hinzufügen zu einem Screen über die ``add``-Anweisung der
+  Screen-Sprache.
+- Zuweisung an bestimmte ``config``-Variablen.
+- Zuweisung an bestimmte Style-Eigenschaften.
 
-When a Ren'Py function or variable expects a displayable, there are
-several things that can be provided:
+Erwartet eine Ren'Py-Funktion oder -Variable ein Displayable, können
+verschiedene Werte übergeben werden:
 
-* An object of type Displayable, created by calling one of the
-  functions given below.
-* A string with a colon ``:`` in it. These are rare, but see the section on
-  :ref:`displayable prefixes <displayable-prefix>` below.
-* A string with a dot ``.`` in it. Such a string is interpreted as
-  a filename by :func:`Image`.
-* A color. A color may either be given as a hexadecimal color string in "#rgb",
-  "#rgba", "#rrggbb", or "#rrggbbaa" form, a :class:`Color`, or an (r, g, b, a) tuple,
-  where each component is an integer between 0 and 255. Colors are
-  passed to :func:`Solid`.
-* An image name. Any other string is interpreted as a reference to an
-  image, either defined with the image statement or auto-defined from
-  the :ref:`images directory <images-directory>`.
-* A list. If a list is provided, each item is expanded as described
-  below, and checked to see if it matches a filename or image name.
-  If so, expansion stops and the matched thing is then processed
-  as described above.
+- Ein Objekt vom Typ ``Displayable``, erzeugt durch den Aufruf einer der
+  unten genannten Funktionen.
+- Ein String mit einem Doppelpunkt ``:``. Solche Fälle sind selten;
+  siehe dazu den Abschnitt :ref:`Displayable-Präfixe <displayable-prefix>`
+  weiter unten.
+- Ein String mit einem Punkt ``.``. Ein solcher String wird von
+  :func:`Image` als Dateiname interpretiert.
+- Eine Farbe. Sie kann als hexadezimaler Farbstring in der Form
+  ``"#rgb"``, ``"#rgba"``, ``"#rrggbb"`` oder ``"#rrggbbaa"``, als
+  :class:`Color` oder als Tupel ``(r, g, b, a)`` mit Ganzzahlen von
+  ``0`` bis ``255`` angegeben werden. Farben werden an :func:`Solid`
+  übergeben.
+- Ein Bildname. Jeder andere String wird als Verweis auf ein Bild
+  interpretiert – entweder über die ``image``-Anweisung definiert oder
+  automatisch aus dem :ref:`images-Verzeichnis <images-directory>`
+  übernommen.
+- Eine Liste. Wird eine Liste übergeben, wird jedes Element wie unten
+  beschrieben expandiert und geprüft, ob es mit einem Dateinamen oder
+  Bildnamen übereinstimmt. Bei einem Treffer endet die Expansion und
+  das gefundene Objekt wird wie oben beschrieben verarbeitet.
 
-Strings may have one or more square-bracket substitutions in them,
-such as "eileen [mood]" or "eileen_[outfit]_[mood].png". When such a
-string is given, a dynamic image is created. A dynamic image has
-:ref:`text interpolation <text-interpolation>` performed at the start
-of each interaction (such as say statements and menus). The resulting
-string is processed according to the rules above.
+Strings können eine oder mehrere Ersetzungen in eckigen Klammern
+enthalten, etwa ``"eileen [mood]"`` oder
+``"eileen_[outfit]_[mood].png"``. Wird ein solcher String übergeben,
+entsteht ein dynamisches Bild. Bei einem dynamischen Bild wird zu
+Beginn jeder Interaktion (etwa bei ``say``-Anweisungen und Menüs) eine
+:ref:`Text-Interpolation <text-interpolation>` durchgeführt. Der
+entstehende String wird anschließend nach den obigen Regeln verarbeitet.
 
-When a string has "[prefix\_]" in it, that substitution is replaced with
-each of the style prefixes associated with the current displayable.
+Enthält ein String ``"[prefix_]"``, wird diese Ersetzung durch jedes
+der Style-Präfixe ersetzt, die dem aktuellen Displayable zugeordnet
+sind.
 
 .. _images:
 
-Images
-------
+Bilder (Images)
+---------------
 
-The most commonly used displayable is Image, which loads a file from
-disk and displays it. Since Image is so commonly used, when a string
-giving a filename is used in a context that expects a displayable, an
-Image is automatically created. The only time it's necessary to use
-Image directly is when you want to create an image with style
-properties.
+Das am häufigsten verwendete Displayable ist ``Image``, das eine Datei
+vom Datenträger lädt und anzeigt. Da ``Image`` so häufig genutzt wird,
+wird automatisch ein ``Image`` erzeugt, wenn in einem Kontext, der ein
+Displayable erwartet, ein Dateiname als String steht. ``Image`` muss nur
+dann direkt verwendet werden, wenn ein Bild mit Style-Eigenschaften
+erzeugt werden soll.
 
 .. include:: inc/im_image
 
 ::
 
-    # These two lines are equivalent.
+    # Diese beiden Zeilen sind äquivalent.
     image logo = "logo.png"
     image logo = Image("logo.png")
 
-    # Using Image allows us to specify a default position as part of
-    # an image.
+    # Mit Image lässt sich eine Standardposition als Teil eines Bildes
+    # festlegen.
     image logo right = Image("logo.png", xalign=1.0)
 
-There are four image file formats we recommend you use:
+Wir empfehlen vor allem vier Bilddateiformate:
 
-* AVIF
-* WEBP
-* PNG
-* JPG
+- AVIF
+- WEBP
+- PNG
+- JPG
 
-And one vector image file format we recommend:
+Sowie ein Vektorbildformat:
 
-* SVG
+- SVG
 
-Non-animated GIF and BMP files are also supported, but should not be
-used in modern games.
+Nicht-animierte GIF- und BMP-Dateien werden ebenfalls unterstützt,
+sollten in modernen Spielen aber nicht mehr verwendet werden.
 
-Loading an Image from a file on disk and decoding it so it can be
-drawn to the screen takes a long amount of time. While measured in the
-tenths or hundreds of seconds, the duration of the loading process is
-long enough that it can prevent an acceptable framerate, and become
-annoying to the user.
+Das Laden eines ``Image`` von der Festplatte und dessen Dekodierung für
+die Bildschirmausgabe dauert vergleichsweise lange. Auch wenn es nur
+um Zehntel- oder Hundertstelsekunden geht, kann dies eine flüssige
+Framerate verhindern und den Nutzer stören.
 
-Since an Image is of a fixed size, and doesn't change in response to
-input, game state, or the size of the area available to it, an Image
-can be loaded before it is needed and placed into an area of memory
-known as the image cache. Once an Image is decoded and in the cache,
-it can be quickly drawn to the screen.
+Da ein ``Image`` eine feste Größe hat und nicht auf Eingaben, den
+Spielzustand oder den verfügbaren Platz reagiert, kann es vorab geladen
+und in einem Speicherbereich abgelegt werden, der als Bild-Cache
+(Image Cache) bekannt ist. Sobald ein ``Image`` dekodiert im Cache
+liegt, lässt es sich schnell zeichnen.
 
-Ren'Py attempts to predict the images that will be used in the future,
-and loads them into the image cache before they are used. When space
-in the cache is needed for other images, Ren'Py will remove images
-that are no longer being used.
+Ren'Py versucht, künftig benötigte Bilder vorherzusagen, und lädt sie
+vor ihrer Verwendung in den Bild-Cache. Wird Speicher für andere Bilder
+benötigt, entfernt Ren'Py nicht mehr verwendete Bilder.
 
-By default, Ren'Py will predictively cache up to 8 screens worth of
-image data. (If your screen is 800x600, then a screen's worth of data
-is one 800x600 image, two 400x600 images, and so on.) This can be
-changed with the :var:`config.image_cache_size` configuration
-variable.
+Standardmäßig cached Ren'Py vorausschauend Bilddaten im Umfang von bis
+zu 8 Bildschirmen. (Bei einer Auflösung von 800×600 entspricht ein
+Bildschirm einem 800×600-Bild, zwei 400×600-Bildern usw.) Dies lässt
+sich über die Konfigurationsvariable :var:`config.image_cache_size`
+ändern.
 
-Although the precise amount is dependent on implementation details and
-there is significant overhead, as a rule of thumb, each pixel in the
-image cache consumes 4 bytes of main memory and 4 bytes of video
-memory.
+Auch wenn der genaue Verbrauch von Implementierungsdetails abhängt und
+erheblicher Overhead entsteht, gilt als Faustregel: Jedes Pixel im
+Bild-Cache belegt 4 Bytes Hauptspeicher und 4 Bytes Videospeicher.
 
-SVG Images
+SVG-Bilder
 ----------
 
-Ren'Py supports many SVG 1.0 images, using the NanoSVG library.
-Some unsupported features include:
+Ren'Py unterstützt viele SVG-1.0-Bilder über die Bibliothek NanoSVG.
+Zu den nicht unterstützten Funktionen gehören:
 
-* Text elements are ignored. If the text is converted into a path, it will
-  be rendered.
-* Embedded bitmaps are ignored.
-* Scripts are ignored.
-* Animations are ignored.
+- ``text``-Elemente werden ignoriert. Wird der Text in einen Pfad
+  umgewandelt, wird er gerendert.
+- Eingebettete Bitmaps werden ignoriert.
+- Skripte werden ignoriert.
+- Animationen werden ignoriert.
 
-A list of features NanoSVG supports may be found
-`here <https://core.tcl-lang.org/tips/doc/trunk/tip/507.md>`__.
+Eine Liste der von NanoSVG unterstützten Funktionen findet sich
+`hier <https://core.tcl-lang.org/tips/doc/trunk/tip/507.md>`__.
 
-It's recommended to convert everything in an SVG image that will not
-render properly into paths.
+Es wird empfohlen, alles in einem SVG-Bild, das nicht korrekt gerendert
+wird, in Pfade umzuwandeln.
 
-Ren'Py will render SVG images as if the virtual screen was 96dpi.
-If the window is enlarged or shrunk, the SVG image will be scaled
-up or down, respectively, and :ref:`oversampling <oversampling>` will
-be used to ensure the image is rendered at the correct virtual
-size.
+Ren'Py rendert SVG-Bilder so, als hätte der virtuelle Bildschirm
+96 DPI. Wird das Fenster vergrößert oder verkleinert, wird das
+SVG-Bild entsprechend skaliert und :ref:`Oversampling <oversampling>`
+verwendet, um es in der korrekten virtuellen Größe darzustellen.
 
-This ensures the SVG will be rendered sharp if it is not scaled.
+So bleibt das SVG scharf, solange es nicht skaliert wird.
 
-Image-Like Displayables
------------------------
+Bildähnliche Displayables (Image-Like Displayables)
+---------------------------------------------------
 
-We call these displayables image-like because they take up a
-rectangular area of the screen, and do not react to input.  These
-differ from normal images by varying their size to fill an area
-(Frame, Tile, and Solid), or by allowing the user to specify their
-size (Composite, Crop, Null). They are not image manipulators.
+Wir nennen diese Displayables „bildähnlich“, weil sie einen
+rechteckigen Bereich auf dem Bildschirm einnehmen und nicht auf
+Eingaben reagieren. Sie unterscheiden sich von normalen Bildern dadurch,
+dass sie ihre Größe anpassen, um einen Bereich zu füllen (``Frame``,
+``Tile`` und ``Solid``), oder dass der Nutzer ihre Größe festlegen kann
+(``Composite``, ``Crop``, ``Null``). Es handelt sich nicht um
+Image-Manipulatoren.
 
-Image-like displayables take :ref:`position-style-properties`.
+Bildähnliche Displayables akzeptieren
+:ref:`Positions-Style-Eigenschaften <position-style-properties>`.
 
 .. include:: inc/disp_imagelike
 
-Text Displayables
+Text-Displayables
 -----------------
 
-See :ref:`text-displayables`.
+Siehe :ref:`text-displayables`.
 
 
-Dynamic Displayables
---------------------
+Dynamische Displayables
+-----------------------
 
-Dynamic displayables display a child displayable based on the state of
-the game.
+Dynamische Displayables zeigen anhand des Spielzustands ein
+Kind-Displayable an.
 
-Note that these dynamic displayables always display their current state.
-Because of this, a dynamic displayable will not participate in a
-transition. (Or more precisely, it will display the same thing in both the
-old and new states of the transition.)
+Beachte, dass diese dynamischen Displayables stets ihren aktuellen
+Zustand anzeigen. Daher nimmt ein dynamisches Displayable nicht an
+einem Übergang teil (genauer gesagt zeigt es im alten und neuen Zustand
+des Übergangs dasselbe an).
 
-By design, dynamic displayables are intended to be used for things that
-change rarely and when an image defined this way is off screen (Such as
-a character customization system). It is not designed for things that
-change frequently, such as character emotions.
+Konzeptuell sind dynamische Displayables für Inhalte gedacht, die sich
+selten ändern, wenn ein so definiertes Bild außerhalb des Sichtbereichs
+liegt (etwa ein Charakter-Editor). Für häufig wechselnde Dinge wie
+Gesichtsausdrücke sind sie nicht ausgelegt.
 
 .. include:: inc/disp_dynamic
 
 
-Layer Displayables
+Layer-Displayables
 ------------------
 
-Layer displayables display the contents of a layer based on the state of the
-game. They are intended for use with :var:`config.detached_layers`.
+Layer-Displayables zeigen den Inhalt eines Layers anhand des
+Spielzustands an. Sie sind für die Verwendung mit
+:var:`config.detached_layers` vorgesehen.
 
-Note that similar to dynamic displayables, the layers shown within always
-display their current state. Because of this, the contents of a layer
-displayable will not participate in a transition, unless that transition is
-targeted at the layer being displayed.
+Ähnlich wie dynamische Displayables zeigen die darin dargestellten
+Layer stets ihren aktuellen Zustand. Deshalb nimmt der Inhalt eines
+Layer-Displayables nicht an einem Übergang teil, es sei denn, der
+Übergang zielt direkt auf den angezeigten Layer.
 
 .. include:: inc/disp_layer
 
 ::
 
-    # A new detached layer to hold the contents of a broadcast.
+    # Ein neuer abgetrennter Layer für die Inhalte einer Übertragung.
     define config.detached_layers += [ "broadcast" ]
 
-    # A layer displayable to represent a TV and watch the broadcast layer.
+    # Ein Layer-Displayable, das einen Fernseher darstellt und den Broadcast-Layer zeigt.
     image tv = Window(Layer("broadcast"), background='#000', padding=(10, 10), style="default")
 
     image living_room = Placeholder('bg', text='living_room')
@@ -200,98 +206,103 @@ targeted at the layer being displayed.
     label example:
         pause
 
-        # Set up the broadcast scene.
+        # Broadcast-Szene einrichten.
         scene studio onlayer broadcast
         with None
 
-        # Begin a new scene in the living room.
+        # Neue Szene im Wohnzimmer beginnen.
         scene living_room
 
-        # Show the TV in the lower right corner of ths screen.
+        # Fernseher in der unteren rechten Ecke des Bildschirms anzeigen.
         show tv:
           align (.75, .75) zoom .3
 
-        # Show Eileen in the broadcast.
+        # Eileen in der Übertragung anzeigen.
         show eileen onlayer broadcast
 
-        # Dissolve into the living room, as Eileen enters the TV from the right.
+        # In das Wohnzimmer überblenden, während Eileen von rechts in den Fernseher tritt.
         with {'master': dissolve, 'broadcast': moveinright}
         pause
 
 
-Layout Boxes and Grids
+Layout-Boxen und Grids
 ----------------------
 
-Layout boxes are displayables that lay out their children on the
-screen. They can lay out the children in a horizontal or vertical
-manner, or lay them out using the standard positioning algorithm.
+Layout-Boxen sind Displayables, die ihre Kinder auf dem Bildschirm
+anordnen. Sie können die Kinder horizontal oder vertikal ausrichten
+oder den Standard-Positionierungsalgorithmus verwenden.
 
-The box displayables take any number of positional and keyword
-arguments. Positional arguments should be displayables that are
-added to the box as children. Keyword arguments are style properties
-that are applied to the box.
+Box-Displayables akzeptieren beliebig viele Positions- und
+Schlüsselwortargumente. Positionsargumente sollten Displayables sein,
+die als Kinder zur Box hinzugefügt werden. Schlüsselwortargumente sind
+Style-Eigenschaften, die auf die Box angewendet werden.
 
-Boxes take :ref:`position-style-properties` and :ref:`box-style-properties`.
+Boxen akzeptieren :ref:`Positions-Style-Eigenschaften <position-style-properties>`
+und :ref:`Box-Style-Eigenschaften <box-style-properties>`.
 
 .. include:: inc/disp_box
 
 ::
 
-    # Display two logos, to the left and right of each other.
+    # Zwei Logos nebeneinander anzeigen.
     image logo hbox = HBox("logo.png", "logo.png")
 
-    # Display two logos, one on top of the other.
+    # Zwei Logos übereinander anzeigen.
     image logo vbox = VBox("logo.png", "logo.png")
 
-    # Display two logos. Since both default to the upper-left
-    # corner of the screen, we need to use Image to place
-    # those logos on the screen.
+    # Zwei Logos anzeigen. Da beide standardmäßig in der oberen linken
+    # Ecke liegen, nutzen wir Image, um sie zu platzieren.
     image logo fixed = Fixed(
         Image("logo.png", xalign=0.0, yalign=0.0),
         Image("logo.png", xalign=1.0, yalign=1.0))
 
 
-The Grid layout displays its children in a grid on the screen. It takes
-:ref:`position-style-properties` and the :propref:`spacing` style
-property.
+Das ``Grid``-Layout stellt seine Kinder in einem Raster auf dem
+Bildschirm dar. Es akzeptiert
+:ref:`Positions-Style-Eigenschaften <position-style-properties>` und die
+Style-Eigenschaft :propref:`spacing`.
 
 .. include:: inc/disp_grid
 
-Effects
--------
+Effekte (Effects)
+-----------------
 
-These displayables are used to create certain visual effects.
+Diese Displayables dienen zum Erzeugen bestimmter visueller Effekte.
 
 .. include:: inc/disp_effects
 
-Image Manipulators
-------------------
+Image-Manipulatoren (Image Manipulators)
+----------------------------------------
 
-:doc:`Image manipulators <im>` are an historic kind of displayables that
-apply transformations or operations exclusively to other images or image
-manipulators - to the exclusion of the other kinds of displayables.
+:doc:`Image-Manipulatoren <im>` sind eine historische Art von
+Displayables, die Transformationen oder Operationen ausschließlich auf
+andere Bilder oder Image-Manipulatoren anwenden – nicht jedoch auf
+andere Displayable-Arten.
 
-An image manipulator can be used any place a displayable can, but not
-vice-versa. An :func:`Image` is a kind of image manipulator, so an
-Image can be used whenever an image manipulator is required.
+Ein Image-Manipulator kann überall dort eingesetzt werden, wo ein
+Displayable erwartet wird, aber nicht umgekehrt. Ein :func:`Image` ist
+eine Art Image-Manipulator und kann daher überall dort verwendet werden,
+wo ein Image-Manipulator erforderlich ist.
 
-Their use is historic. A number of image manipulators that had been documented
-in a distant past should no longer be used, as they suffer from inherent
-problems, and in general (except for :func:`im.Data`), the :func:`Transform`
-displayable provides similar functionality while fixing the problems.
+Ihre Verwendung ist historisch. Mehrere in ferner Vergangenheit
+dokumentierte Image-Manipulatoren sollten nicht mehr genutzt werden, da
+sie grundlegende Probleme aufweisen; im Allgemeinen bietet das
+:func:`Transform`-Displayable (außer für :func:`im.Data`) ähnliche
+Funktionen und behebt diese Probleme.
 
-For the list of image manipulators, see the :doc:`image manipulator <im>`
-documentation.
+Eine Liste der Image-Manipulatoren findest du in der Dokumentation zu
+:doc:`Image-Manipulatoren <im>`.
 
-Placeholders
-------------
+Platzhalter (Placeholders)
+--------------------------
 
-The Placeholder displayable is used to display background or character
-images as appropriate. Placeholders are used automatically when an undefined
-image is used in developer mode. Placeholder displayables can also be used
-manually when the defaults are inappropriate. ::
+Das ``Placeholder``-Displayable wird verwendet, um bei Bedarf
+Hintergrund- oder Charakterbilder darzustellen. Platzhalter werden im
+Entwicklermodus automatisch genutzt, wenn ein undefiniertes Bild
+verwendet wird. Sie lassen sich auch manuell einsetzen, wenn die
+Standardwerte unpassend sind::
 
-    # By default, the girl placeholder will be used.
+    # Standardmäßig wird der girl-Platzhalter verwendet.
     image sue = Placeholder("boy")
 
     label start:
@@ -302,18 +313,20 @@ manually when the defaults are inappropriate. ::
 
 .. _displayable-prefix:
 
-Displayable Prefixes
---------------------
+Displayable-Präfixe (Displayable Prefixes)
+------------------------------------------
 
-Displayable prefixes make it possible for a creator to define their own
-displayables, and refer to them anywhere a displayable can be used in
-Ren'Py. A prefixed displayable is a string with a colon in it. The prefix
-is to the left of the colon, and the argument is anything to the right of
-it. The :var:`config.displayable_prefix` variable maps a prefix to a function.
-The function takes the argument, and either returns a displayable or None.
+Displayable-Präfixe ermöglichen es Entwicklern, eigene Displayables zu
+definieren und sie überall dort in Ren'Py zu referenzieren, wo ein
+Displayable verwendet werden kann. Ein Displayable mit Präfix ist ein
+String mit einem Doppelpunkt. Links vom Doppelpunkt steht das Präfix,
+rechts davon das Argument. Die Variable
+:var:`config.displayable_prefix` ordnet ein Präfix einer Funktion zu.
+Diese nimmt das Argument entgegen und gibt entweder ein Displayable
+oder ``None`` zurück.
 
-For example, this makes the big prefix return an image that is twice as
-big as the original. ::
+Beispielsweise lässt dieses Präfix ``big`` ein Bild doppelt so groß wie
+das Original zurückgeben::
 
     init -10 python:
         def embiggen(s):
@@ -321,15 +334,16 @@ big as the original. ::
 
         config.displayable_prefix["big"] = embiggen
 
-The ``init -10`` makes sure the prefix is defined before any images that use it.
-The prefix can then be used to define images::
+``init -10`` stellt sicher, dass das Präfix definiert ist, bevor
+irgendein Bild es verwendet. Danach lässt sich das Präfix bei der
+Bilddefinition nutzen::
 
     image eileen big = "big:eileen happy"
 
-or in any other place where a displayable is required.
+oder an jeder anderen Stelle, an der ein Displayable benötigt wird.
 
-See also
---------
+Siehe auch
+----------
 
-:doc:`displaying_images` : the basics of how to make all these displayables
-appear on the screen.
+:doc:`displaying_images` : Die Grundlagen, wie all diese Displayables
+auf dem Bildschirm erscheinen.
