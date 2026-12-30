@@ -1,70 +1,82 @@
-===============
-Language Basics
-===============
+======================
+Sprachgrundlagen
+======================
 
-Before we can describe the Ren'Py language, we must first describe the
-structure of a Ren'Py script. This includes how files are broken into
-blocks made up of lines, and how those lines are broken into the
-elements that make up statements.
+Bevor wir die Ren'Py-Sprache beschreiben können, müssen wir zunächst
+die Struktur eines Ren'Py-Skripts erläutern. Dazu gehört, wie Dateien
+in Blöcke aus Zeilen zerlegt werden und wie diese Zeilen in die
+Elemente aufgeteilt werden, aus denen Anweisungen bestehen.
 
-Files
-=====
+Dateien
+=======
 
-The script of a Ren'Py game is made up of all the files found under the
-:file:`game/` directory ending with the :file:`.rpy` extension. Ren'Py will
-consider each of these files and will use the contents of the files as the script.
+Das Skript eines Ren'Py-Spiels besteht aus allen Dateien unterhalb
+des Verzeichnisses :file:`game/`, die auf :file:`.rpy` enden.
+Ren'Py berücksichtigt jede dieser Dateien und verwendet deren Inhalt
+als Skript.
 
-Generally, there's no difference between a script written in one big file and a
-script broken into multiple files. Control can be transferred within the script
-(including between files) by jumping to or calling a :doc:`label <label>` in
-another file. This makes the division of a script up into files a matter of
-personal style : some game creators prefer to have small files (like one
-per event, or one per day), while others prefer to have one big script.
+Im Allgemeinen gibt es keinen Unterschied zwischen einem Skript in
+einer einzigen großen Datei und einem Skript, das auf mehrere Dateien
+aufgeteilt ist. Der Kontrollfluss lässt sich innerhalb des Skripts
+(einschließlich zwischen Dateien) übergeben, indem man zu einem
+:doc:`Label <label>` in einer anderen Datei springt oder es aufruft.
+Die Aufteilung eines Skripts auf Dateien ist daher eine Frage des
+persönlichen Stils: Manche Entwickler bevorzugen kleine Dateien
+(etwa eine pro Ereignis oder pro Tag), während andere ein einziges
+großes Skript vorziehen.
 
-To speed up loading time, Ren'Py will compile the :file:`.rpy` files into
-:file:`.rpyc` files when it starts up. When a :file:`.rpy` file is changed, the
-:file:`.rpyc` file will be updated when Ren'Py starts up. However, if a
-:file:`.rpyc` file exists without a corresponding :file:`.rpy` file, the
-:file:`.rpyc` file will be used. This can lead to problems if a :file:`.rpy`
-file is deleted, or renamed, or moved, without deleting the :file:`.rpyc`
-file : the script it contains will still get executed.
+Um die Ladezeit zu verkürzen, kompiliert Ren'Py die
+:file:`.rpy`-Dateien beim Start in :file:`.rpyc`-Dateien. Wird eine
+:file:`.rpy`-Datei geändert, wird die :file:`.rpyc`-Datei beim Start
+von Ren'Py aktualisiert. Existiert jedoch eine :file:`.rpyc`-Datei
+ohne zugehörige :file:`.rpy`-Datei, wird die :file:`.rpyc`-Datei
+verwendet. Das kann zu Problemen führen, wenn eine
+:file:`.rpy`-Datei gelöscht, umbenannt oder verschoben wird, ohne die
+:file:`.rpyc`-Datei zu löschen: Das darin enthaltene Skript wird
+dann trotzdem ausgeführt.
 
-Filenames must begin with a letter or number, but may not begin with
-"00", as Ren'Py uses such files for its own purposes.
+Dateinamen müssen mit einem Buchstaben oder einer Zahl beginnen,
+dürfen aber nicht mit ``"00"`` beginnen, da Ren'Py solche Dateien für
+eigene Zwecke verwendet.
 
-Base Directory
---------------
+Basisverzeichnis (Base Directory)
+---------------------------------
 
-The base directory is the directory that contains all files that are
-distributed with the game (even though not all the files in the base directory
-are usually distributed). See also : :doc:`build`. Things like README files
-should be placed in the base directory.
+Das Basisverzeichnis ist das Verzeichnis, das alle Dateien enthält,
+die mit dem Spiel verteilt werden (auch wenn nicht alle Dateien im
+Basisverzeichnis üblicherweise verteilt werden). Siehe auch:
+:doc:`build`. Dateien wie READMEs sollten im Basisverzeichnis liegen.
 
-The base directory is created within the "Projects Directory", which can be set
-in the Launcher, when you create a new game. For example, if your Projects
-Directory is named :file:`renpygames`, and your game is named "HelloWorld", your
-base directory will be :file:`renpygames/HelloWorld`.
+Das Basisverzeichnis wird innerhalb des „Projects Directory“
+angelegt, das beim Erstellen eines neuen Spiels im Launcher
+festgelegt werden kann. Heißt dein Projects Directory beispielsweise
+:file:`renpygames` und dein Spiel „HelloWorld“, lautet das
+Basisverzeichnis :file:`renpygames/HelloWorld`.
 
-Game Directory
---------------
+Spielverzeichnis (Game Directory)
+---------------------------------
 
-The game directory is a directory named "game" inside the base directory. For
-example, if your base directory is :file:`renpygames/HelloWorld`, your game
-directory will be :file:`renpygames/HelloWorld/game`.
+Das Spielverzeichnis ist ein Verzeichnis namens ``game`` innerhalb
+des Basisverzeichnisses. Lautet das Basisverzeichnis etwa
+:file:`renpygames/HelloWorld`, ist das Spielverzeichnis
+:file:`renpygames/HelloWorld/game`.
 
-The game directory contains all the files used by the game. It, including all
-subdirectories, is scanned for :file:`.rpy` and :file:`.rpyc` files, and those
-are combined to form the game script. It is scanned for :file:`.rpa` archive
-files, and those are automatically used by the game. Finally, when Ren'Py takes
-or considers a path to a file, the path is (with very few exceptions) relative
-to the game directory (but note that :var:`config.searchpath` can change this).
+Das Spielverzeichnis enthält alle vom Spiel genutzten Dateien. Es
+(einschließlich aller Unterverzeichnisse) wird nach
+:file:`.rpy`- und :file:`.rpyc`-Dateien durchsucht, die zusammen das
+Spielskript bilden. Außerdem wird es nach :file:`.rpa`-Archiven
+durchsucht, die automatisch vom Spiel verwendet werden. Wenn Ren'Py
+einen Dateipfad entgegennimmt oder auswertet, ist dieser (mit sehr
+wenigen Ausnahmen) relativ zum Spielverzeichnis (wobei
+:var:`config.searchpath` dies ändern kann).
 
-Comments
-========
+Kommentare
+==========
 
-A Ren'Py script file may contain comments. A comment begins with a
-hash mark (``#``), and ends at the end of the line containing the
-comment. As an exception, a comment may not be part of a string.
+Eine Ren'Py-Skriptdatei kann Kommentare enthalten. Ein Kommentar
+beginnt mit einem Rautenzeichen (``#``) und endet am Ende der
+Zeile, die den Kommentar enthält. Als Ausnahme darf ein Kommentar
+nicht Teil eines Strings sein.
 
 ::
 
@@ -73,30 +85,32 @@ comment. As an exception, a comment may not be part of a string.
 
     "# This isn't a comment, since it's part of a string."
 
-Ren'Py ignores comments, so the script is treated like the comment
-wasn't there.
+Ren'Py ignoriert Kommentare, sodass das Skript so behandelt wird, als
+wäre der Kommentar nicht vorhanden.
 
 
-Logical Lines
-=============
+Logische Zeilen (Logical Lines)
+===============================
 
-A script file is broken up into :dfn:`logical lines`. A logical line
-always begins at the start of a line in the file. A logical line ends
-at the end of a line, unless:
+Eine Skriptdatei wird in :dfn:`logische Zeilen` unterteilt. Eine
+logische Zeile beginnt immer am Anfang einer Zeile in der Datei. Sie
+endet am Ende der Zeile, es sei denn:
 
-* The last character on the line is a backslash (``\``).
+- Das letzte Zeichen der Zeile ist ein Backslash (``\``).
 
-* The line contains an open parenthesis character (``(``, ``{``, or ``[``),
-  that hasn't been matched by the corresponding closing parenthesis
-  character (\ ``)``, ``}``, or ``]``, respectively).
+- Die Zeile enthält ein öffnendes Klammerzeichen (``(``, ``{`` oder
+  ``[``), zu dem noch kein passendes schließendes Klammerzeichen
+  (\ ``)``, ``}`` bzw. ``]``) gehört.
 
-* The end of the line occurs during a string - *any* string, even with single
-  quotes, as opposed to Python rules.
+- Das Zeilenende tritt innerhalb eines Strings auf – *jedes* Strings,
+  selbst mit einfachen Anführungszeichen, im Gegensatz zu den
+  Python-Regeln.
 
-Once a logical line ends, the next logical line begins at the start of
-the next line.
+Sobald eine logische Zeile endet, beginnt die nächste logische Zeile
+am Anfang der nächsten Zeile.
 
-Most statements in the Ren'Py language consist of a single logical line.
+Die meisten Anweisungen in der Ren'Py-Sprache bestehen aus einer
+einzigen logischen Zeile.
 
 ::
 
@@ -108,34 +122,36 @@ Most statements in the Ren'Py language consist of a single logical line.
    $ a = [ "Because of parenthesis, this line also",
            "spans more than one line." ]
 
-Empty lines are ignored and do not count as logical lines.
+Leere Zeilen werden ignoriert und zählen nicht als logische Zeilen.
 
 
-Indentation and Blocks
-======================
+Einrückung und Blöcke
+=====================
 
-:dfn:`Indentation` is the name we give to the space at the start of
-each logical line that's used to line up Ren'Py statements. In
-Ren'Py, indentation must consist only of spaces.
+:dfn:`Einrückung` bezeichnet den Leerraum am Anfang jeder logischen
+Zeile, mit dem Ren'Py-Anweisungen ausgerichtet werden. In Ren'Py
+darf die Einrückung ausschließlich aus Leerzeichen bestehen.
 
-Indentation is used to group statements into :dfn:`blocks`. A block is
-a group of lines, and often a group of statements. The rules for
-dividing a file into blocks are:
+Einrückung dient dazu, Anweisungen zu :dfn:`Blöcken`
+zusammenzufassen. Ein Block ist eine Gruppe von Zeilen und häufig
+eine Gruppe von Anweisungen. Die Regeln für die Aufteilung einer
+Datei in Blöcke lauten:
 
-* A block is open at the start of a file.
+- Am Anfang einer Datei ist ein Block geöffnet.
 
-* A new block is started whenever a logical line is indented past the
-  previous logical line.
+- Ein neuer Block beginnt, sobald eine logische Zeile weiter
+  eingerückt ist als die vorherige logische Zeile.
 
-* All logical lines inside a block must have the same indentation.
+- Alle logischen Zeilen innerhalb eines Blocks müssen dieselbe
+  Einrückung haben.
 
-* A block ends when a non-empty logical line is encountered with less
-  indentation than the lines in the block.
+- Ein Block endet, wenn eine nicht leere logische Zeile mit
+  geringerer Einrückung als die Zeilen im Block auftritt.
 
-Indentation is very important in Ren'Py, as it is in Python, and it can cause
-syntax or logical errors when it's incorrect. At the same time, the use of
-indentation to express the block structure is far simpler than other languages
-using other delimiters.
+Einrückung ist in Ren'Py – genau wie in Python – sehr wichtig und
+kann bei Fehlern zu Syntax- oder Logikfehlern führen. Gleichzeitig
+ist die Verwendung von Einrückung für die Blockstruktur weit
+einfacher als in anderen Sprachen mit anderen Begrenzern.
 
 ::
 
@@ -152,58 +168,65 @@ using other delimiters.
 
 .. _elements-of-statements:
 
-Elements of Statements
-======================
+Bestandteile von Anweisungen
+============================
 
-Ren'Py statements are made of a few basic parts.
+Ren'Py-Anweisungen bestehen aus einigen Grundelementen.
 
-:dfn:`Keyword`
-    A keyword is a word that must literally appear in the script of the game.
-    Keywords are typically used to introduce statements and properties.
+:dfn:`Schlüsselwort (Keyword)`
+    Ein Schlüsselwort ist ein Wort, das wörtlich im Skript des Spiels
+    erscheinen muss. Schlüsselwörter leiten typischerweise
+    Anweisungen und Eigenschaften ein.
 
 :dfn:`Name`
-    A name begins with a letter or underscore, which is followed by
-    zero or more letters, numbers, and underscores. For our purpose,
-    Unicode characters between U+00a0 and U+fffd are considered to be
-    letters.
+    Ein Name beginnt mit einem Buchstaben oder Unterstrich, gefolgt
+    von null oder mehr Buchstaben, Zahlen und Unterstrichen. Für
+    diesen Zweck gelten Unicode-Zeichen zwischen ``U+00a0`` und
+    ``U+fffd`` als Buchstaben.
 
-    When a name is used as a Python variable, Python's identifier rules apply
-    instead, as described under Variable in :ref:`python-basics`.
+    Wird ein Name als Python-Variable verwendet, gelten stattdessen die
+    Bezeichnerregeln von Python, wie unter „Variable“ in
+    :ref:`python-basics` beschrieben.
 
     .. warning::
 
-        Names beginning with a single underscore (_) are reserved for
-        Ren'Py internal use, unless otherwise documented.
+        Namen, die mit einem einzelnen Unterstrich (``_``) beginnen,
+        sind – sofern nicht anders dokumentiert – für die interne
+        Verwendung durch Ren'Py reserviert.
 
-        When a name begins with two underscores (__) but doesn't end with two
-        underscores, it is changed to a file-specific version of that name.
+        Beginnt ein Name mit zwei Unterstrichen (``__``), endet aber
+        nicht mit zwei Unterstrichen, wird er in eine
+        dateispezifische Version dieses Namens umgewandelt.
 
-:dfn:`Image Name`
-    An :dfn:`image name` consists of one or more components, separated by
-    spaces. The first component of the image name is called the
-    :dfn:`image tag`. The second and later components of the name are
-    the :dfn:`image attributes`. An image component consists of a
-    string of letters, numbers, and underscores.
+:dfn:`Bildname (Image Name)`
+    Ein :dfn:`Bildname` besteht aus einer oder mehreren durch
+    Leerzeichen getrennten Komponenten. Die erste Komponente heißt
+    :dfn:`Image-Tag`, die zweite und weitere Komponenten heißen
+    :dfn:`Image-Attribute`. Eine Bildkomponente besteht aus einer
+    Folge von Buchstaben, Zahlen und Unterstrichen.
 
-    For example, take the image name ``mary beach night happy``. The
-    image tag is ``mary``, while the image attributes are,
-    ``beach``, ``night``, and ``happy``.
+    Betrachte zum Beispiel den Bildnamen ``mary beach night happy``.
+    Der Image-Tag ist ``mary``, während die Image-Attribute
+    ``beach``, ``night`` und ``happy`` sind.
 
-    The words ``at``, ``as``, ``behind``, ``onlayer``, ``with``, and ``zorder``, may
-    not be used as parts of an image name.
+    Die Wörter ``at``, ``as``, ``behind``, ``onlayer``, ``with`` und
+    ``zorder`` dürfen nicht als Teil eines Bildnamens verwendet
+    werden.
 
 :dfn:`String`
-    A string begins with a quote character (one of ", ', or \`), contains some
-    sequence of characters, and ends with the same quote character.
+    Ein String beginnt mit einem Anführungszeichen (``"``, ``'`` oder
+    ``\```), enthält eine Zeichenfolge und endet mit demselben
+    Anführungszeichen.
 
-    The backslash character (\\) is used to escape quotes, special
-    characters such as % (written as \\%), [ (written as \\[), and
-    { (written as \\{). It's also used to include newlines, using the \\n
-    sequence.
+    Der Backslash (``\``) dient zum Maskieren von
+    Anführungszeichen sowie Sonderzeichen wie ``%`` (als ``\%``),
+    ``[`` (als ``\[``) und ``{`` (als ``\{``). Außerdem wird er für
+    Zeilenumbrüche über ``\n`` verwendet.
 
-    Inside a Ren'Py string, consecutive sequences of whitespace and line
-    breaks are compressed into a single whitespace character, unless a space is
-    preceded by a backslash. ::
+    Innerhalb eines Ren'Py-Strings werden aufeinanderfolgende Folgen
+    aus Whitespace und Zeilenumbrüchen zu einem einzigen Leerzeichen
+    zusammengefasst, sofern einem Leerzeichen kein Backslash
+    vorangestellt ist::
 
         'Strings can\'t contain their delimiter, unless you escape it.'
 
@@ -214,107 +237,111 @@ Ren'Py statements are made of a few basic parts.
 
         "And there will be three spaces between\ \ \ these."
 
-    The ``r`` prefix is supported, and follow more or less the same rules as in
-    Python. Other prefixes, like ``u``, ``b`` or ``f``, are not supported.
-    Triple-quoted strings are generally not accepted in places where a normal
-    string is expected, and when they are, they usually yield a different
-    result - see :ref:`monologue-mode` for an example.
+    Das Präfix ``r`` wird unterstützt und folgt mehr oder weniger den
+    Python-Regeln. Andere Präfixe wie ``u``, ``b`` oder ``f`` werden
+    nicht unterstützt. Strings in dreifachen Anführungszeichen werden
+    an Stellen, an denen ein normaler String erwartet wird, im
+    Allgemeinen nicht akzeptiert – und wenn doch, liefern sie meist
+    ein anderes Ergebnis (siehe :ref:`monologue-mode` als Beispiel).
 
     .. note::
 
-        This applies to strings found *directly* in Ren'Py script, such as in
-        :ref:`say-statement` or :doc:`menus`. Strings found inside
-        :ref:`python statements <python-statement>`, or in expressions (see
-        below), follow ordinary Python rules.
+        Dies gilt für Strings, die *direkt* im Ren'Py-Skript stehen,
+        etwa in :ref:`say-statement` oder :doc:`menus`. Strings in
+        :ref:`python-Anweisungen <python-statement>` oder in
+        Ausdrücken (siehe unten) folgen den üblichen Python-Regeln.
 
-:dfn:`Simple Expression`
-    A simple expression is a Python expression, used to include Python
-    in some parts of the Ren'Py script. A simple expression begins
-    with:
+:dfn:`Einfacher Ausdruck (Simple Expression)`
+    Ein einfacher Ausdruck ist ein Python-Ausdruck, der dazu dient,
+    Python in bestimmten Teilen des Ren'Py-Skripts einzubetten. Er
+    beginnt mit:
 
-    * A name.
-    * A string.
-    * A number.
-    * Any Python expression, in parenthesis.
+- Einem Namen.
+- Einem String.
+- Einer Zahl.
+- Einem beliebigen Python-Ausdruck in Klammern.
 
-    This can be followed by any number of:
+    Darauf kann eine beliebige Anzahl aus folgenden Elementen folgen:
 
-    * A dot followed by a name.
-    * A parenthesised Python expression.
+- Einem Punkt gefolgt von einem Namen.
+- Einem geklammerten Python-Ausdruck.
 
-    As an example, ``3``, ``(3 + 4)``, ``foo.bar``, and ``foo(42)``
-    are all simple expressions. But ``3 + 4`` is not, as the
-    expression ends at the end of a string.
+    So sind ``3``, ``(3 + 4)``, ``foo.bar`` und ``foo(42)`` allesamt
+    einfache Ausdrücke. ``3 + 4`` hingegen nicht, da der Ausdruck am
+    Ende eines Strings endet.
 
-:dfn:`Python Expression`
-    A Python expression is an arbitrary Python expression, that may not include
-    a colon. These are used to express the conditions in the
-    :ref:`if <if-statement>` and :ref:`while <while-statement>` statements.
+:dfn:`Python-Ausdruck (Python Expression)`
+    Ein Python-Ausdruck ist ein beliebiger Python-Ausdruck, der keinen
+    Doppelpunkt enthalten darf. Solche Ausdrücke werden für die
+    Bedingungen in :ref:`if-Anweisungen <if-statement>` und
+    :ref:`while-Anweisungen <while-statement>` verwendet.
 
 
-Common Statement Syntax
-=======================
+Gemeinsame Anweisungssyntax
+===========================
 
-Most Ren'Py statements share a common syntax. With the exception of the
-:ref:`say-statement`, they begin with a keyword that introduces the statement.
-This keyword is followed by a parameter, if the statement takes one.
+Die meisten Ren'Py-Anweisungen teilen sich eine gemeinsame Syntax.
+Mit Ausnahme der :ref:`say-Anweisung <say-statement>` beginnen sie
+mit einem Schlüsselwort, das die Anweisung einleitet. Auf dieses
+Schlüsselwort folgt gegebenenfalls ein Parameter.
 
-The parameter is then followed by one or more properties. Properties
-may be supplied in any order, provided each property is only supplied
-once. A property starts off with a keyword. For most properties, the
-property name is followed by one of the syntax elements given above.
+Auf den Parameter folgen ein oder mehrere Properties. Properties
+können in beliebiger Reihenfolge angegeben werden, sofern jede
+Property nur einmal vorkommt. Eine Property beginnt mit einem
+Schlüsselwort. Bei den meisten Properties folgt auf den Namen eine
+der oben genannten Syntaxelemente.
 
-If the statement takes a block, the line ends with a colon (:). Otherwise, the
-line just ends.
+Nimmt die Anweisung einen Block entgegen, endet die Zeile mit einem
+Doppelpunkt (``:``). Andernfalls endet die Zeile einfach.
 
 
 .. _python-basics:
 
-Python Expression Syntax
-========================
+Python-Ausdruckssyntax
+======================
 
 .. note::
 
-    It may not be necessary to read this section thoroughly right
-    now. Instead, skip ahead, and if you find yourself unable to figure
-    out an example, or want to figure out how things actually work, you
-    can go back and review this.
+    Es ist möglicherweise nicht nötig, diesen Abschnitt jetzt sofort
+    gründlich zu lesen. Spring stattdessen weiter und komm zurück,
+    falls dir ein Beispiel unklar ist oder du verstehen möchtest, wie
+    etwas im Detail funktioniert.
 
-Many portions of Ren'Py take Python expressions. For example, defining
-a new Character involves a call to the :func:`Character` function. While
-Python expressions are very powerful, only a fraction of that power is
-necessary to write a basic Ren'Py game.
+Viele Teile von Ren'Py akzeptieren Python-Ausdrücke. Das Definieren
+eines neuen Characters beinhaltet beispielsweise einen Aufruf der
+Funktion :func:`Character`. Obwohl Python-Ausdrücke sehr mächtig
+sind, wird für ein einfaches Ren'Py-Spiel nur ein Bruchteil davon
+benötigt.
 
-Here's a synopsis of Python expressions.
+Hier ist ein Überblick über Python-Ausdrücke:
 
 :dfn:`Integer`
-    An integer is a number without a decimal point. ``3`` and ``42``
-    are integers.
+    Eine Ganzzahl ohne Dezimalpunkt. ``3`` und ``42`` sind Integers.
 
 :dfn:`Float`
-    A float (short for floating-point number) is a number with a
-    decimal point. ``.5``, ``7.``, and ``9.0`` are all floats.
+    Eine Gleitkommazahl mit Dezimalpunkt. ``.5``, ``7.`` und ``9.0``
+    sind Floats.
 
 :dfn:`String`
-    Python strings begin with " or ', and end with the same
-    character. \\ is used to escape the end character, and to
-    introduce special characters like newlines (\\n). Unlike Ren'Py
-    strings, Python strings can't span several lines, or be delimited with \`.
+    Python-Strings beginnen mit ``"`` oder ``'`` und enden mit
+    demselben Zeichen. ``\`` maskiert das Endzeichen und leitet
+    Sonderzeichen wie Zeilenumbrüche (``\n``) ein. Im Gegensatz zu
+    Ren'Py-Strings können Python-Strings nicht über mehrere Zeilen
+    gehen oder durch ``\``` begrenzt werden.
 
 :dfn:`True, False, None`
-    There are three special values. ``True`` is a true value, ``False`` is
-    a false value. ``None`` represents the absence of a value.
+    Drei besondere Werte: ``True`` ist ein Wahrheitswert, ``False``
+    ein Falschwert, und ``None`` steht für das Fehlen eines Werts.
 
 :dfn:`Tuple`
-    Tuples are used to represent containers where the number of items
-    is important. For example, one might use a 2-tuple (also called a
-    pair) to represent width and height, or a 4-tuple (x, y, width,
-    height) to represent a rectangle.
+    Tupel stellen Container dar, bei denen die Anzahl der Elemente
+    wichtig ist – etwa ein 2-Tupel (Paar) für Breite und Höhe oder
+    ein 4-Tupel ``(x, y, width, height)`` für ein Rechteck.
 
-    Tuples begin with a left-parenthesis ``(``, consist of zero or
-    more comma-separated Python expressions, and end with a
-    right-parenthesis ``)``. As a special case, the one-item tuple
-    must have a comma following the item. For example::
+    Tupel beginnen mit ``(``, bestehen aus null oder mehr durch Kommas
+    getrennten Python-Ausdrücken und enden mit ``)``. Als Sonderfall
+    muss ein ein-elementiges Tupel ein Komma nach dem Element haben,
+    zum Beispiel::
 
         ()
         (1,)
@@ -322,9 +349,9 @@ Here's a synopsis of Python expressions.
         (32, 24, 200, 100)
 
 :dfn:`List`
-    Lists are used to represent containers where the number of items
-    may vary. A list begins with a ``[``, contains a comma-separated
-    list of expressions, and ends with ``]``. For example::
+    Listen stellen Container dar, deren Elementanzahl variieren kann.
+    Eine Liste beginnt mit ``[``, enthält eine durch Kommas getrennte
+    Liste von Ausdrücken und endet mit ``]``, zum Beispiel::
 
         []
         [1]
@@ -332,84 +359,86 @@ Here's a synopsis of Python expressions.
         [1, 2, 3]
 
 :dfn:`Variable`
-    Python expressions can use variables, that store values defined using the
-    :ref:`define-statement` or the :ref:`default-statement`. A variable name
-    follows Python's rules for `identifiers
+    Python-Ausdrücke können Variablen verwenden, deren Werte über die
+    :ref:`define-Anweisung <define-statement>` oder die
+    :ref:`default-Anweisung <default-statement>` definiert wurden. Ein
+    Variablenname folgt den Python-Regeln für `Bezeichner
     <https://docs.python.org/3/reference/lexical_analysis.html#names-identifiers-and-keywords>`_,
-    which allow:
+    die erlauben:
 
-    * Uppercase and lowercase letters (A-Z and a-z),
-    * The underscore (_),
-    * Digits (0 through 9), which cannot appear as the first character, and
-    * Non-ASCII letter-like and digit-like characters.
+- Groß- und Kleinbuchstaben (``A-Z`` und ``a-z``),
+- den Unterstrich (``_``),
+- Ziffern (``0`` bis ``9``), jedoch nicht als erstes Zeichen, sowie
+- Nicht-ASCII-Zeichen, die als Buchstaben oder Ziffern gelten.
 
-    Examples of valid variable names include::
+    Beispiele für gültige Variablennamen sind::
 
         playername
         love_love_points
         trebuchet2_range
 
-:dfn:`Field Access`
-    Python modules and objects have fields, which can be accessed by following
-    an expression (usually a variable) with a dot and the field name.
-    For example::
+:dfn:`Feldzugriff (Field Access)`
+    Python-Module und -Objekte besitzen Felder, auf die man zugreift,
+    indem auf einen Ausdruck (meist eine Variable) ein Punkt und der
+    Feldname folgen. Zum Beispiel::
 
        config.screen_width
 
-    consists of a variable (config) followed by a field access
-    (screen_width).
+    besteht aus einer Variable (``config``) gefolgt von einem
+    Feldzugriff (``screen_width``).
 
-:dfn:`Call`
-    Python expressions can call a function which returns a value. They
-    begin with an expression (usually a variable), followed by a
-    left-parenthesis, a comma-separated list of arguments, and a
-    right-parenthesis. The argument list begins with the position
-    arguments, which are Python expressions. These are followed by
-    keyword arguments, which consist of the argument name, an equals
-    sign, and an expression. In this example::
+:dfn:`Aufruf (Call)`
+    Python-Ausdrücke können eine Funktion aufrufen, die einen Wert
+    zurückgibt. Sie beginnen mit einem Ausdruck (meist einer
+    Variable), gefolgt von einer öffnenden Klammer, einer durch
+    Kommas getrennten Argumentliste und einer schließenden Klammer.
+    Die Argumentliste beginnt mit Positionsargumenten (Python-Ausdrücke),
+    gefolgt von Schlüsselwortargumenten (Argumentname, ``=`` und
+    Ausdruck). In diesem Beispiel::
 
         Character("Eileen", type=adv, color="#0f0")
 
-    we call the :func:`Character` function. It's given one positional
-    argument, the string "Eileen". It's given two keyword argument:
-    ``type`` with the value of the ``adv`` variable, and ``color``
-    with a string value of ``"#0f0"``.
+    rufen wir die Funktion :func:`Character` auf. Sie erhält ein
+    Positionsargument (den String ``"Eileen"``) sowie zwei
+    Schlüsselwortargumente: ``type`` mit dem Wert der Variable
+    ``adv`` und ``color`` mit dem String ``"#0f0"``.
 
-    Other objects than functions can be called, and are widely known as
-    :dfn:`callables`.
+    Auch andere Objekte als Funktionen lassen sich aufrufen und sind
+    allgemein als :dfn:`Callables` bekannt.
 
-When reading this documentation, you might see a function signature
-like:
+Beim Lesen dieser Dokumentation begegnet dir unter Umständen eine
+Funktionssignatur wie::
 
 .. function:: Sample(name, delay, position=(0, 0), **properties)
 
-    A sample function that doesn't actually exist in Ren'Py, but
-    is used only in documentation.
+    Eine Beispielfunktion, die in Ren'Py gar nicht existiert, sondern
+    nur in der Dokumentation verwendet wird.
 
-This function:
+Diese Funktion:
 
-* Has the name "Sample"
-* Has two positional parameters, a name and a delay. In a real
-  function, the types of these parameters would be made clear
-  from the documentation.
-* Has one keyword argument, position, which has a default value
-  of (0, 0).
+- trägt den Namen ``Sample``,
+- hat zwei Positionsparameter: ``name`` und ``delay``. Bei einer
+  echten Funktion würden die Typen dieser Parameter aus der
+  Dokumentation hervorgehen.
+- hat ein Schlüsselwortargument ``position`` mit dem Standardwert
+  ``(0, 0)``.
 
-Since the functions ends with ``**properties``, it means that it can
-take :doc:`style properties <style_properties>` as additional keyword
-arguments. Other special entries are ``*args``, which means that it takes
-an arbitrary number of positional parameters, and ``**kwargs``, which means
-that it takes a wide range of keyword parameters which are usually explained
-in the function's documentation.
+Endet die Funktion mit ``**properties``, kann sie
+:doc:`Style-Eigenschaften <style_properties>` als zusätzliche
+Schlüsselwortargumente entgegennehmen. Weitere besondere Einträge
+sind ``*args`` (beliebig viele Positionsargumente) und ``**kwargs``
+(eine breite Palette von Schlüsselwortparametern, die meist in der
+Funktionsdokumentation erläutert werden).
 
-When you see a ``/`` symbol on its own in a function signature, it means that
-the parameters before it are positional-only, and should not be passed by
-keyword. When you see a ``*`` symbol on its own, conversely, it means that the
-parameters *after* it are keyword-only, which means that they should only be
-passed using the ``name=value`` syntax.
+Steht in einer Funktionssignatur ein einzelnes ``/``, sind die
+Parameter davor reine Positionsargumente und dürfen nicht als
+Schlüsselwort übergeben werden. Steht umgekehrt ein einzelnes ``*``,
+sind die Parameter *danach* reine Schlüsselwortargumente und müssen
+mit der Syntax ``name=value`` übergeben werden.
 
-Python is a lot more powerful than we have space for in this manual. To learn
-Python in more detail, we recommend starting with the Python tutorial, which is
-available from `python.org <https://docs.python.org/tutorial/index.html>`__.
-While a deep knowledge of Python is not necessary to work with Ren'Py, knowing
-the basics of Python statements and expressions is often helpful.
+Python ist deutlich mächtiger, als in diesem Handbuch Platz hat.
+Für eine vertiefte Einführung empfehlen wir das Python-Tutorial auf
+`python.org <https://docs.python.org/3/tutorial/index.html>`__.
+Tiefes Python-Wissen ist für Ren'Py zwar nicht zwingend nötig,
+Grundkenntnisse zu Python-Anweisungen und -Ausdrücken sind aber oft
+hilfreich.
