@@ -19,12 +19,12 @@
 # OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 # WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-# This file contains the AST for the Ren'Py script language. Each class
-# here corresponds to a statement in the script language.
+# Enthält den AST (Abstract Syntax Tree) für die Ren'Py-Skriptsprache.
+# Jede Klasse entspricht einem Statement in der Skriptsprache.
 
-# NOTE:
-# When updating this file, consider if lint.py or warp.py also need
-# updating.
+# HINWEIS:
+# Bei Änderungen an dieser Datei prüfen, ob lint.py oder warp.py ebenfalls
+# angepasst werden müssen.
 
 from typing import Any, Callable, ClassVar, Literal, Never
 
@@ -47,7 +47,7 @@ from renpy.parameter import (
     EMPTY_PARAMETERS,
 )
 
-# For pickle compatibility.
+# Für Pickle-Kompatibilität.
 if True:
     from renpy.parameter import (
         Parameter,
@@ -56,8 +56,8 @@ if True:
     )
 
 
-# Config variables that are set twice - once when the rpy is first loaded,
-# and then again at init time.
+# Config-Variablen, die zweimal gesetzt werden: einmal beim ersten Laden der .rpy-Datei
+# und erneut zur Init-Zeit.
 EARLY_CONFIG = {
     "save_directory",
     "allow_duplicate_labels",
@@ -143,7 +143,7 @@ class PyCode(Object):
             self.hashcode = hash32(source)
             self.col_offset = 0
 
-        # The source code.
+        # Quellcode.
         if mode != "eval":
             self.source, self.col_offset = PyCode.dedent(source, self.col_offset)
         else:
@@ -152,7 +152,7 @@ class PyCode(Object):
 
         self.mode = mode
 
-        # This will be initialized later on, after we are serialized.
+        # Wird erst nach der Serialisierung initialisiert.
         self.bytecode = None
 
         if renpy.game.script.record_pycode:
@@ -163,32 +163,28 @@ class PyCode(Object):
     @staticmethod
     def dedent(text: str, col_offset: int) -> tuple[str, int]:
         """
-        Removes leading whitespace from a block of text. Entirely blank lines
-        are normalized to a newline character.
+        Entfernt führenden Whitespace aus einem Textblock. Rein leere Zeilen
+        werden auf ein Zeilenumbruchzeichen normalisiert.
 
-        This returns the dedented text, and the amount of whitespace removed,
+        Gibt den dedentierten Text sowie die Menge des entfernten Whitespace zurück.
         """
 
-        # Look for the longest leading string of spaces and tabs common to
-        # all lines.
+        # Gemeinsames längstes Präfix aus Leerzeichen/Tabs über alle Zeilen suchen.
         margin = None
         indents = PyCode._leading_whitespace_re.findall(text)
         for indent in indents:
             if margin is None:
                 margin = indent
 
-            # Current line more deeply indented than previous winner:
-            # no change (previous winner is still on top).
+            # Aktuelle Zeile tiefer eingerückt: keine Änderung.
             elif indent.startswith(margin):
                 pass
 
-            # Current line consistent with and no deeper than previous winner:
-            # it's the new winner.
+            # Aktuelle Zeile konsistent und nicht tiefer: neuer Kandidat.
             elif margin.startswith(indent):
                 margin = indent
 
-            # Find the largest common whitespace between current line and previous
-            # winner.
+            # Größtes gemeinsames Whitespace zwischen bisherigem und aktuellem Einzug bestimmen.
             else:
                 for i, (x, y) in enumerate(zip(margin, indent)):
                     if x != y:
@@ -209,8 +205,8 @@ DoesNotExtend = renpy.object.Sentinel("DoesNotExtend")
 
 class Scry(object):
     """
-    This is used to store information about the future, if we know it. Unlike
-    predict, this tries to only get things we _know_ will happen.
+    Speichert Informationen über den wahrscheinlichen Ablauf in der Zukunft.
+    Im Gegensatz zu predict werden hier nur sicher bekannte Fakten erfasst.
     """
 
     _next: "Node | None" = None
@@ -222,14 +218,13 @@ class Scry(object):
 
     extend_text: str | None | renpy.object.Sentinel = None
     """
-    Text that will be added to the current say statement by a call to
-    extend.
+    Text, der per `extend` zum aktuellen say-Statement hinzugefügt wird.
     """
 
     multiple: int | None = None
-    "When the next say statement has a multiple argument, this is the value of that argument."
+    "Wert des `multiple`-Arguments beim nächsten say-Statement, falls vorhanden."
 
-    # By default, all attributes are None.
+    # Standardmäßig sind alle Attribute None.
     def __getattr__(self, name: str) -> Any:
         return None
 
@@ -248,82 +243,76 @@ class Scry(object):
 
 type NodeName = "str | tuple[Any, ...] | None"
 type RollbackType = Literal["normal", "never", "force"]
-# Workaround that IntegerSlot accept only unsigned int.
-# By using type alias SignedInt slot will fail 'type is int' check.
+# Workaround, da IntegerSlot nur vorzeichenlose Ganzzahlen akzeptiert.
+# Mit dem Alias SignedInt schlägt der `type is int`-Check des Slots fehl.
 type SignedInt = int
 
 
 class Node(Object):
     """
-    A node in the abstract syntax tree of the program.
+    Ein Knoten im abstrakten Syntaxbaum (AST) des Programms.
     """
 
     _cslot_linenumbers = True
 
     filename: str
-    "Elided string file name of this node."
+    "Gekürzter Dateiname (elided) dieses Knotens."
 
     _name: NodeName
     """
-    Unique name of the node of all nodes in the abstract syntax tree.
-
-    This is used when the node name is either a string, or doesn't fit
-    into the usual filename, version, serial format.
+    Eindeutiger Name des Knotens unter allen AST-Knoten, sofern er ein String
+    ist oder nicht ins Standardformat (filename, version, serial) passt.
     """
 
     name_version: int
     """
-    When the name is a three-argument tuple, stores the version number.
+    Versionsnummer, wenn der Name ein 3-Tupel ist.
     """
 
     name_serial: int
     """
-    When the name is a three-argument tuple, stores the serial number.
+    Seriennummer, wenn der Name ein 3-Tupel ist.
     """
 
     next: "Node | None"
     """
-    Node that unconditionally follows this one in the abstract syntax tree,
-    or None if this node is the last one in the block.
+    Knoten, der im AST bedingungslos auf diesen folgt, oder None am Blockende.
     """
 
     translatable: ClassVar[bool] = False
     """
-    True if this node is translatable, False otherwise.
-    (This can be set on the class or the instance.)
+    True, wenn dieser Knoten übersetzbar ist, sonst False.
     """
 
     translation_relevant: ClassVar[bool] = False
     """
-    True if the node is relevant to translation, and has to be processed by
-    take_translations.
+    True, wenn der Knoten für Übersetzungen relevant ist und von
+    `take_translations` verarbeitet werden muss.
     """
 
     rollback: ClassVar[RollbackType] = "normal"
     """
-    How does the node participate in rollback?
+    Rollback-Verhalten des Knotens:
 
-    * "normal" in normal mode.
-    * "never" generally never.
-    * "force" force it to start.
+    * "normal": Normalbetrieb.
+    * "never": Kein Rollback.
+    * "force": Erzwingt einen Rollback-Startpunkt.
     """
 
     warp: ClassVar[bool] = False
     """
-    True if this statement should be run while warping, False otherwise.
+    True, wenn dieses Statement beim Warpen ausgeführt werden soll.
     """
 
     @property
     def name(self) -> NodeName:
         """
-        The name property stores and retreives the name for the node.
-        This is one of:
+        Liefert oder setzt den Namen des Knotens:
 
-        * A string, when the node is a label.
-        * A tuple, in (filename, version, serial) format. This is stored efficently,
-          as it makes up most nodes in Ren'Py.
-        * Longer tuples, like (filename, version, serial, ...) are rare, but used.
-        * None, when the name is not known.
+        * String bei Labels.
+        * Tupel im Format (filename, version, serial) für die meisten Knoten.
+        * Längere Tupel in Ausnahmefällen.
+        * None, falls unbekannt.
         """
 
         if self._name:
@@ -343,7 +332,7 @@ class Node(Object):
             case _:
                 self._name = value
 
-    # An ast node is equal to its name, allowing it to be used as the key in renpy.script.Script.namemap.
+    # AST-Knoten sind über ihren Namen vergleichbar/hashbar (Schlüssel in namemap).
 
     def __hash__(self):
         return hash(self.name)
@@ -351,7 +340,7 @@ class Node(Object):
     def __eq__(self, other):
         return self.name == other
 
-    # Statement_start used to be a property on all nodes.
+    # statement_start war früher ein Property auf allen Knoten.
     @property
     def statement_start(self) -> "Node":
         return self
@@ -362,11 +351,10 @@ class Node(Object):
 
     def __init__(self, loc: tuple[str, int]):
         """
-        Initializes this Node object.
+        Initialisiert den Knoten.
 
         `loc`
-            A (filename, physical line number) tuple giving the
-            logical line on which this Node node starts.
+            Tupel aus (Dateiname, physische Zeilennummer) der Startzeile.
         """
 
         self.filename = loc[0]
@@ -377,50 +365,40 @@ class Node(Object):
 
     def diff_info(self) -> tuple[Any, ...]:
         """
-        Returns a tuple of diff info about ourself. This is used to
-        compare Nodes to see if they should be considered the same node. The
-        tuple returned must be hashable.
+        Liefert ein hashbares Diff-Tupel zum Vergleich von Knoten über Versionen hinweg.
         """
 
         return (id(self),)
 
     def get_children(self, f: Callable[["Node"], Any]) -> None:
         """
-        Calls `f` with this node and its children.
+        Ruft `f` für diesen Knoten und seine Kindknoten auf.
         """
 
         f(self)
 
     def execute_init(self):
         """
-        Called at init time (that is, before the normal start of the script.),
-        at init priority returned by `Node.get_init` to execute init code of
-        this statement.
+        Wird zur Init-Zeit mit der Priorität aus `get_init` ausgeführt.
         """
 
     def get_init(self) -> int | None:
         """
-        Return an integer priority for this node, or None if this node doesn't
-        care to suggest one.
+        Gibt eine Init-Priorität als int zurück oder None.
         """
 
         return None
 
     def chain(self, next: "Node | None") -> None:
         """
-        This is called with the Node node that should be followed after
-        executing this node, and all nodes that this node
-        executes. (For example, if this node is a block label, the
-        next is the node that should be executed after all nodes in
-        the block.)
+        Verkettet diesen Knoten und ggf. seine Unterblöcke mit dem Nachfolger `next`.
         """
 
         self.next = next
 
     def replace_next(self, old: "Node", new: "Node") -> None:
         """
-        Replaces instances of the `old` node with `new` when it is the next
-        node.
+        Ersetzt Referenzen auf `old` als Nachfolger durch `new`.
         """
 
         if self.next is old:
@@ -428,26 +406,20 @@ class Node(Object):
 
     def execute(self) -> None:
         """
-        Causes this node to execute, and any action it entails to be
-        performed. The node should call next_node with the node to
-        be executed after this one.
+        Führt den Knoten aus und setzt per `next_node` den Folgeknoten.
         """
 
         raise Exception("Node subclass forgot to define execute.")
 
     def early_execute(self) -> None:
         """
-        Called when the module is loaded.
+        Wird beim Laden des Moduls ausgeführt.
         """
 
     def predict(self) -> list["Node | None"]:
         """
-        This is called to predictively load images from this node. It
-        should cause renpy.display.predict.displayable and
-        renpy.display.predict.screen to be called as necessary.
-
-        Returns a list of nodes that may follow this one, where more
-        likely to be executed first is earlier in the list.
+        Stößt prädiktives Laden von Displayables/Screens an und gibt mögliche
+        Folgeknoten (wahrscheinlichste zuerst) zurück.
         """
 
         if self.next is not None:
@@ -457,8 +429,7 @@ class Node(Object):
 
     def scry(self) -> Scry:
         """
-        Called to return an object with some general, user-definable
-        information about the future.
+        Gibt ein Scry-Objekt mit Informationen über den weiteren Verlauf zurück.
         """
 
         rv = Scry()
@@ -467,51 +438,35 @@ class Node(Object):
 
     def restructure(self, callback: Callable[[list["Node"]], Any]):
         """
-        Called to restructure the AST.
-
-        When this method is called, callback is called once for each child
-        block of the node. The block, a list, can be updated by the callback
-        using slice assignment to the list.
+        Ermöglicht AST-Umstrukturierungen über Slice-Zuweisungen auf Unterblöcken.
         """
 
-        # Does nothing for nodes that do not contain child blocks.
         return
 
     def get_code(self, dialogue_filter: Callable[[str], str] | None = None) -> str:
         """
-        Returns the canonical form of the code corresponding to this statement.
-        This only needs to be defined if the statement is translatable.
-
-        `dialogue_filter`
-            If present, a filter that should be applied to human-readable
-            text in the statement.
+        Gibt die kanonische Code-Darstellung des Statements zurück.
         """
 
         raise Exception("Not Implemented")
 
     def analyze(self) -> None:
         """
-        Called on all code after the init phase, to analyze it.
+        Statische Analyse nach der Init-Phase.
         """
 
-        # Does nothing by default.
         return
 
     def can_warp(self) -> bool:
         """
-        Returns true if this should be run while warping, False otherwise.
+        Gibt True zurück, wenn der Knoten beim Warpen ausgeführt werden darf.
         """
 
         return self.warp
 
     def get_reachable(self) -> list["Node"]:
         """
-        Return a possibly empty list of nodes that are directly reachable via
-        this node.
-
-        Basically, this should return all nodes that can be set as next node in
-        `execute`, but unlike predict, it should not guess nodes, and return
-        information that is statically defined in the node.
+        Gibt statisch direkt erreichbare Nachfolgeknoten zurück.
         """
 
         if self.next is None:
@@ -521,25 +476,24 @@ class Node(Object):
 
     def get_translation_strings(self) -> list[tuple[int, str]]:
         """
-        Return a possibly empty list of linenumber, string pairs of strings
-        that are additional translation strings for this node.
+        Gibt zusätzliche (Zeile, String)-Paare für Übersetzungen zurück.
         """
 
         return []
 
 
 ################################################################################
-# Utility functions
+# Hilfsfunktionen
 ################################################################################
 
 
-# The name of the current statement.
+# Name des aktuellen Statements.
 current_statement_name: str = "init"
 
 
 def statement_name(name: str):
     """
-    Reports the name of this statement to systems like window auto.
+    Meldet den Namen des aktuellen Statements (z. B. für window auto).
     """
 
     global current_statement_name
@@ -551,9 +505,8 @@ def statement_name(name: str):
 
 def next_node(n: Node | None):
     """
-    Indicates the next node that should be executed. When a statement
-    can crash, this should be set as early as possible, so that ignore
-    can bring us there.
+    Legt den nächsten auszuführenden Knoten fest. Sollte bei potenziell
+    abstürzenden Statements früh gesetzt werden.
     """
 
     renpy.game.context().next_node = n
@@ -561,9 +514,8 @@ def next_node(n: Node | None):
 
 def probably_side_effect_free(expr: str) -> bool:
     """
-    Returns true if an expr probably does not have side effects, and should
-    be predicted. Basically, this just whitelists a set of characters that
-    doesn't allow for a function call.
+    Heuristik, ob ein Ausdruck vermutlich nebenwirkungsfrei ist und predicted
+    werden kann (schließt Funktionsaufrufe über '(' aus).
     """
 
     return not ("(" in expr)
@@ -571,9 +523,7 @@ def probably_side_effect_free(expr: str) -> bool:
 
 def chain_block(block: list[Node], next: Node | None) -> None:
     """
-    This is called to chain together all of the nodes in a block. Node
-    n is chained with node n+1, while the last node is chained with
-    next.
+    Verkettet alle Knoten eines Blocks nacheinander und den letzten mit `next`.
     """
 
     if not block:
@@ -587,7 +537,7 @@ def chain_block(block: list[Node], next: Node | None) -> None:
 
 def say_menu_with(expression: str | None, callback: Callable[[Any], Any]):
     """
-    This handles the with clause of a say or menu statement.
+    Verarbeitet die `with`-Klausel eines say- oder menu-Statements.
     """
 
     if expression is not None:
@@ -606,7 +556,7 @@ def say_menu_with(expression: str | None, callback: Callable[[Any], Any]):
 
 def eval_who(who: str | None, fast: bool | None = None) -> Any | None:
     """
-    Evaluates the `who` parameter to a say statement.
+    Wertet den Sprecher (`who`) eines say-Statements aus.
     """
 
     if who is None:
@@ -638,7 +588,7 @@ tuple[tuple[str, ...], list[str], str | None]
 
 def get_imspec_tag(imspec: ImspecType) -> str | None:
     """
-    Returns the tag of the given imspec, or None if it doesn't have one.
+    Ermittelt den Tag aus einer Image-Spezifikation (`imspec`) oder None.
     """
 
     if len(imspec) == 7:
@@ -661,8 +611,7 @@ def get_imspec_tag(imspec: ImspecType) -> str | None:
 
 def predict_imspec(imspec: ImspecType, scene=False, atl: "renpy.atl.RawBlock | None" = None):
     """
-    Call this to use the given callback to predict the image named
-    in imspec.
+    Prädiziert das in `imspec` angegebene Bild.
     """
 
     if len(imspec) == 7:
@@ -761,7 +710,7 @@ def create_store(name: str):
     if name in renpy.config.special_namespaces:
         return
 
-    # Take first two components of dot-joined name
+    # Erste zwei Namensbestandteile gegen geschützte Spezial-Namespaces prüfen.
     maybe_special = ".".join(name.split(".")[:2])
     if maybe_special in renpy.config.special_namespaces:
         if not renpy.config.special_namespaces[maybe_special].allow_child_namespaces:
@@ -789,8 +738,8 @@ class StoreNamespace:
 
 def get_namespace(store: str) -> tuple[StoreNamespace, bool]:
     """
-    Returns the namespace object for `store`, and a flag that is true if the
-    namespace is special, and false if it is a normal store.
+    Gibt das Namespace-Objekt für `store` sowie ein Flag zurück, ob es sich um
+    einen Spezial-Namespace handelt.
     """
 
     if store in renpy.config.special_namespaces:
@@ -801,7 +750,7 @@ def get_namespace(store: str) -> tuple[StoreNamespace, bool]:
 
 def redefine(stores: list[str]):
     """
-    Re-runs the define statements in the given stores.
+    Führt define-Statements in den angegebenen Stores erneut aus.
     """
 
     for i in define_statements:
@@ -816,30 +765,8 @@ def get_reachable_nodes(
     entry_nodes: list[Node], node_validator: Callable[[Node, Node], bool] = _reach_any, seen: set[Node] | None = None
 ) -> list[Node]:
     """
-    Starting with `entry_nodes`, tries to reach new nodes by calling
-    `node_validator` on each new node that is reachable from the node in set.
-
-    `node_validator`
-        A function that takes two nodes as arguments, the node from which
-        reachability is being checked, and the node that is reachable from
-        that node.
-        If it returns True if the node should be considered
-        reachable for that source node, otherwise it is skipped.
-
-        By default allow any pairs of nodes.
-
-    `seen`
-        If not None, a set of nodes that have already been seen.
-        This can be used to avoid redundant work for multiple calls to this
-        function.
-
-    Ends when no new nodes are found and returns the left of all reached nodes.
-    Order of result nodes is all entry nodes, than nodes reachable from them,
-    and so on.
-
-    If all creator defined statements define their `reachable` function properly,
-    this function should return the same result for all calls with the same
-    arguments.
+    Ermittelt per Breitensuche alle von `entry_nodes` aus erreichbaren Knoten,
+    gefiltert durch `node_validator`.
     """
 
     from collections import deque
@@ -871,7 +798,7 @@ def get_reachable_nodes(
 
 
 ################################################################################
-# Basic statements
+# Basis-Statements
 ################################################################################
 
 
@@ -907,7 +834,7 @@ class Say(Node):
         super(Say, self).__init__(loc)
 
         if who is not None:
-            # True if who is a simple enough expression we can just look it up.
+            # Schneller Lookup möglich, wenn `who` ein einzelnes Wort/Bezeichner ist.
             if re.match(renpy.lexer.word_regexp + r"\s*$", who):
                 self.who_fast = True
                 self.who = sys.intern(who.strip())
@@ -924,14 +851,13 @@ class Say(Node):
         self.interact = interact
         self.arguments = arguments
 
-        # A tuple of attributes that are applied to the character that's
-        # speaking, or None to disable this behavior.
+        # Dauerhaft auf den Sprecher angewendete Attribute.
         self.attributes = attributes
 
-        # Ditto for temporary attributes.
+        # Temporäre Attribute nur für diese Zeile.
         self.temporary_attributes = temporary_attributes
 
-        # If given, write in the identifier.
+        # Explizite Übersetzungs-ID, falls angegeben.
         if identifier is not None:
             self.identifier = identifier
             self.explicit_identifier = True
@@ -965,7 +891,7 @@ class Say(Node):
         if self.arguments:
             rv.append(self.arguments.get_code())
 
-        # This has to be at the end.
+        # `with` muss am Ende stehen.
         if self.with_:
             rv.append("with")
             rv.append(self.with_)
@@ -1090,7 +1016,7 @@ class Say(Node):
         return rv
 
 
-# Copy the descriptor.
+# Deskriptor für `with` auf Say kopieren.
 setattr(Say, "with", Say.with_)
 
 
@@ -1117,9 +1043,7 @@ class Init(Node):
     def get_init(self):
         return self.priority
 
-    # We handle chaining specially. We want to chain together the nodes in
-    # the block, but we want that chain to end in None, and we also want
-    # this node to just continue on to the next node in normal execution.
+    # Block-Kette auf None enden lassen, während der Init-Knoten selbst auf `next` zeigt.
     def chain(self, next):
         self.next = next
 
@@ -1142,14 +1066,6 @@ class Label(Node):
     hide: bool = False
 
     def __init__(self, loc, name, block, parameters, hide=False):
-        """
-        Constructs a new Label node.
-
-        @param name: The name of this label.
-        @param block: A (potentially empty) list of nodes making up the
-        block associated with this label.
-        """
-
         super(Label, self).__init__(loc)
 
         self.name = name  # type: ignore
@@ -1199,13 +1115,6 @@ class Python(Node):
     hide: bool = False
 
     def __init__(self, loc, python_code, hide=False, store="store"):
-        """
-        @param code: A PyCode object.
-
-        @param hide: If True, the code will be executed with its
-        own local dictionary.
-        """
-
         super(Python, self).__init__(loc)
 
         self.hide = hide
@@ -1246,13 +1155,6 @@ class EarlyPython(Node):
     hide: bool = False
 
     def __init__(self, loc, python_code, hide=False, store="store"):
-        """
-        @param code: A PyCode object.
-
-        @param hide: If True, the code will be executed with its
-        own local dictionary.
-        """
-
         super(EarlyPython, self).__init__(loc)
 
         self.hide = hide
@@ -1285,13 +1187,6 @@ class Image(Node):
     atl: "renpy.atl.RawBlock | None"
 
     def __init__(self, loc, name, expr=None, atl=None):
-        """
-        @param name: The name of the image being defined.
-
-        @param expr: An expression yielding a Displayable that is
-        assigned to the image.
-        """
-
         super(Image, self).__init__(loc)
 
         self.imgname = name
@@ -1307,9 +1202,6 @@ class Image(Node):
         return (Image, tuple(self.imgname))
 
     def execute(self):
-        # Note: We should always check that self.code is None before
-        # accessing self.atl, as self.atl may not always exist.
-
         next_node(self.next)
         statement_name("image")
 
@@ -1322,8 +1214,6 @@ class Image(Node):
 
     def analyze(self):
         if getattr(self, "atl", None) is not None:
-            # ATL images must participate with the game defined
-            # constant names. So, we pass empty parameters to enable it.
             self.atl.analyze(EMPTY_PARAMETERS)
 
 
@@ -1382,11 +1272,6 @@ class Show(Node):
     warp = True
 
     def __init__(self, loc, imspec, atl=None):
-        """
-        @param imspec: A triple consisting of an image name (itself a
-        tuple of strings), a list of at expressions, and a layer.
-        """
-
         super(Show, self).__init__(loc)
 
         self.imspec = imspec
@@ -1407,9 +1292,6 @@ class Show(Node):
 
     def analyze(self):
         if getattr(self, "atl", None) is not None:
-            # ATL block defined for show, scene or show layer statements
-            # must participate with the game defined constant names.
-            # So, we pass empty parameters to enable it.
             self.atl.analyze(EMPTY_PARAMETERS)
 
 
@@ -1495,12 +1377,6 @@ class Scene(Node):
     warp = True
 
     def __init__(self, loc, imgspec, layer, atl=None):
-        """
-        @param imspec: A triple consisting of an image name (itself a
-        tuple of strings), a list of at expressions, and a layer, or
-        None to not have this scene statement also display an image.
-        """
-
         super(Scene, self).__init__(loc)
 
         self.imspec = imgspec
@@ -1526,8 +1402,7 @@ class Scene(Node):
 
         scene = renpy.config.scene
 
-        # A config.scene written before the tag parameter was added doesn't accept it, so only pass tag to a
-        # replacement function that does. The default always accepts it.
+        # Ältere Ersatzfunktionen für config.scene akzeptieren ggf. keinen `tag`-Parameter.
         if scene is not renpy.exports.scene and not renpy.object.takes_keyword(scene, "tag"):
             scene(self.layer)
         else:
@@ -1553,12 +1428,6 @@ class Hide(Node):
     imspec: ImspecType
 
     def __init__(self, loc, imgspec):
-        """
-        @param imspec: A triple consisting of an image name (itself a
-        tuple of strings), a list of at expressions, and a list of
-        with expressions.
-        """
-
         super(Hide, self).__init__(loc)
 
         self.imspec = imgspec
@@ -1613,17 +1482,12 @@ class With(Node):
     paired: str | None = None
 
     def __init__(self, loc, expr, paired=None):
-        """
-        @param expr: An expression giving a transition or None.
-        """
-
         super(With, self).__init__(loc)
         self.expr = expr
         self.paired = paired
 
     def diff_info(self):
-        # Older .rpyc files store `with None` as the expression "None", so treat it the same as None to keep
-        # node names stable when merging with them.
+        # Ältere .rpyc-Dateien speichern `with None` als "None"; beibehalten für stabile Knotennamen.
         if self.expr is None:
             return (With, "None")
 
@@ -1727,8 +1591,6 @@ class Call(Node):
     def get_reachable(self):
         rv = super().get_reachable()
 
-        # Add static target label as reachable in case we are looking
-        # for reachable labels from a single label, instead of all labels.
         if not self.expression:
             target = renpy.game.script.lookup_or_none(self.label)
             if target is not None:
@@ -1747,7 +1609,6 @@ class Return(Node):
     def diff_info(self):
         return (Return,)
 
-    # We don't care what the next node is.
     def chain(self, next):
         self.next = None
 
@@ -1813,7 +1674,7 @@ class Menu(Node):
                 for i in block:
                     i.get_children(f)
 
-    # Blocks of statements in a choice continue after the menu.
+    # Blöcke der Auswahlmöglichkeiten setzen die Ausführung nach dem Menü fort.
     def chain(self, next):
         self.next = next
 
@@ -1929,11 +1790,7 @@ class Menu(Node):
 
             rv.append(block[0])
 
-        # Technically, if all choices ends with a jump or return, self.next
-        # is unreachable, but self.set and empty menu with conditions, or
-        # even custom display_menu realizations, will fall through to
-        # self.next, so we need to add it here, to not falsely report that
-        # self.next is unreachable.
+        # Fallthrough auf self.next bleibt sicherheitshalber enthalten (z. B. bei Bedingungen/custom display_menu).
         if self.next is not None:
             rv.append(self.next)
 
@@ -1949,10 +1806,6 @@ class Menu(Node):
             if caption is None:
                 continue
 
-            # Empty lines after the caption will strill make
-            # this caption to be repoprted on wrong line,
-            # but it is still better than line number of the menu itself
-            # which can be hundreds of lines away.
             if block:
                 loc = block[0].linenumber - 1
             else:
@@ -1966,8 +1819,6 @@ class Menu(Node):
 setattr(Menu, "with", Menu.with_)  # type: ignore
 
 
-# Goto is considered harmful. So we decided to name it "jump"
-# instead.
 class Jump(Node):
     target: str
     expression: bool = False
@@ -1983,7 +1834,6 @@ class Jump(Node):
     def diff_info(self):
         return (Jump, self.target, self.expression)
 
-    # We don't care what our next node is.
     def chain(self, next):
         self.next = None
 
@@ -2034,8 +1884,6 @@ class Jump(Node):
     def get_reachable(self):
         rv = super().get_reachable()
 
-        # Add static target label as reachable in case we are looking
-        # for reachable labels from a single label, instead of all labels.
         if not self.expression:
             target = renpy.game.script.lookup_or_none(self.target)
             if target is not None:
@@ -2044,7 +1892,6 @@ class Jump(Node):
         return rv
 
 
-# GNDN
 class Pass(Node):
     def diff_info(self):
         return (Pass,)
@@ -2112,10 +1959,6 @@ class If(Node):
     entries: list[tuple[str, list[Node]]]
 
     def __init__(self, loc, entries):
-        """
-        @param entries: A list of (condition, block) tuples.
-        """
-
         super(If, self).__init__(loc)
 
         self.entries = entries
@@ -2167,9 +2010,6 @@ class If(Node):
     def get_reachable(self):
         rv: list[Node] = []
 
-        # First branch that is always True (like else branch)
-        # can make self.next unreachable unless the block
-        # can reach it.
         for condition, block in self.entries:
             rv.append(block[0])
             if condition == "True":
@@ -2191,16 +2031,12 @@ class UserStatement(Node):
 
     init_priority: SignedInt | None = None
     """
-    Used to store statement init priority before 8.4.
-
-    All new instances should keep this set to None.
+    Alte Init-Priorität vor Ren'Py 8.4; neue Instanzen sollten None behalten.
     """
 
     init_offset: SignedInt | None = None
     """
-    If None, this is a statement that does not need init-time processing.
-
-    Otherwise, this is the init offset value of the statement in a file.
+    None, falls keine Init-Verarbeitung nötig ist; sonst Offset relativ zur Datei.
     """
 
     def __init__(self, loc, line, block, parsed):
@@ -2274,11 +2110,9 @@ class UserStatement(Node):
             default_statements.append(self)
 
     def get_init(self):
-        # Legacy instance from before init_priority has become registry key.
         if self.init_priority is not None:
             return self.init_priority
 
-        # Statement does not need init-time processing.
         if self.init_offset is None:
             return None
 
@@ -2293,7 +2127,6 @@ class UserStatement(Node):
 
             init_priority = init_priority(parsed[1])
 
-        # Statement init priority and init offset from the file.
         return init_priority + self.init_offset
 
     def execute(self):
@@ -2379,8 +2212,7 @@ class UserStatement(Node):
 
     def reachable(self, is_reachable: bool) -> set[NodeName | Literal[True] | "renpy.lexer.SubParse" | None]:
         """
-        This is used by lint to find statements reachable from or through
-        this statement.
+        Wird von `lint` genutzt, um erreichbare Statements über Creator-Defined-Statements zu finden.
         """
 
         rv = self.call(
@@ -2475,7 +2307,7 @@ class PostUserStatement(Node):
         self.parent.call("post_execute")
 
 
-# All the define statements, in the order they were registered.
+# Alle define-Statements in Registrierungsreihenfolge.
 define_statements: list["Define"] = []
 
 
@@ -2573,7 +2405,7 @@ class Define(Node):
             ns.set(self.varname, new)
 
 
-# All the default statements, in the order they were registered.
+# Alle default-Statements in Registrierungsreihenfolge.
 default_statements: list["Default | UserStatement"] = []
 
 
@@ -2618,7 +2450,6 @@ class Default(Node):
             renpy.dump.definitions.append((self.store[6:] + "." + self.varname, self.filename, self.linenumber))
 
     def execute_default(self, start):
-        # Handle special namespaces.
         ns, special = get_namespace(self.store)
 
         if special:
@@ -2626,7 +2457,6 @@ class Default(Node):
             ns.set_default(self.varname, value)
             return
 
-        # Handle normal namespaces.
         d = renpy.python.store_dicts[self.store]
 
         defaults_set = d.get("_defaults_set", None)
@@ -2640,7 +2470,7 @@ class Default(Node):
                 raise Exception("{}.{} is being given a default a second time.".format(self.store, self.varname))
             return
 
-        # do the variable shadowing if not in this case, for compatibility reasons
+        # Kompatibilitätsprüfung gegen Variablen-Shadowing durch gleichnamige Stores.
         if start and (renpy.config.developer is True):
             fullname = ".".join((self.store, self.varname))
             if fullname in renpy.python.store_dicts:
@@ -2663,12 +2493,6 @@ class Screen(Node):
     screen: "renpy.sl2.slast.SLScreen"
 
     def __init__(self, loc, screen):
-        """
-        @param screen: The screen object being defined.
-        In SL1, an instance of screenlang.ScreenLangScreen.
-        In SL2, an instance of sl2.slast.SLScreen.
-        """
-
         super(Screen, self).__init__(loc)
 
         self.screen = screen
@@ -2694,31 +2518,14 @@ class Style(Node):
     variant: str | None
 
     def __init__(self, loc, name):
-        """
-        `name`
-            The name of the style to define.
-        """
-
         super(Style, self).__init__(loc)
 
         self.style_name = name
-
-        # The parent of this style.
         self.parent = None
-
-        # Properties.
         self.properties = {}
-
-        # Should we clear the style?
         self.clear = False
-
-        # Should we take properties from another style?
         self.take = None
-
-        # A list of attributes we should delete from this style.
         self.delattr = []
-
-        # If not none, an expression for the variant.
         self.variant = None
 
     def diff_info(self):
@@ -2800,29 +2607,23 @@ class RPY(Node):
         next_node(self.next)
         statement_name("rpy")
 
-        # rpy python is run in Script.finish_load.
+        # `rpy python` wird in Script.finish_load ausgeführt.
 
     def get_code(self, dialogue_filter=None):
         return "rpy " + " ".join(self.rest)
 
 
 ################################################################################
-# Translations
+# Übersetzungen
 ################################################################################
 
 
 class Translate(Node):
     """
-    A translation block, produced either by explicit translation statements
-    or implicit translation blocks.
+    Übersetzungsblock aus expliziten oder impliziten `translate`-Statements.
 
-    If language is None, when executed this transfers control to the translate
-    statement in the current language, if any, and otherwise runs the block.
-    If language is not None, causes an error to occur if control reaches this
-    statement.
-
-    When control normally leaves a translate statement, in any language, it
-    goes to the end of the translate statement in the None language.
+    Ist `language` None, wird beim Ausführen in den passenden Block der aktiven
+    Sprache verzweigt; sonst führt direktes Ausführen zu einem Fehler.
     """
 
     rollback = "never"
@@ -2903,9 +2704,6 @@ class Translate(Node):
 
     def get_reachable(self):
         rv = super().get_reachable()
-        # Language translates are not really reachable,
-        # so this branch is only for cases we check for
-        # e.g. orpahn translations.
         if self.language is not None:
             return rv
 
@@ -2917,7 +2715,7 @@ class Translate(Node):
 
 class TranslateSay(Say):
     """
-    A node that combines a translate and a say statement.
+    Kombinierter Knoten aus `translate` und `say`.
     """
 
     translatable = True
@@ -2979,7 +2777,6 @@ class TranslateSay(Say):
         ctx.translated = renpy.warp.warping and self.language is not None
 
         if self.language is None:
-            # Potentially, jump to a translation.
             node = self.lookup()
             node, translated = renpy.game.script.translator.lookup_translate(
                 self.identifier, getattr(self, "alternate", None)
@@ -2990,8 +2787,6 @@ class TranslateSay(Say):
             if (node is not None) and (node is not self):
                 next_node(node)
                 return
-
-        # Otherwise, say the text.
 
         try:
             Say.execute(self)
@@ -3010,7 +2805,7 @@ class TranslateSay(Say):
                 renpy.game.seen_translates_count += 1
                 renpy.game.new_translates_count += 1
 
-            # Perform the equivalent of an endtranslate block.
+            # Entspricht dem Abschluss durch einen EndTranslate-Knoten.
             ctx.translate_identifier = None
             ctx.alternate_translate_identifier = None
             if renpy.warp.warping:
@@ -3031,8 +2826,6 @@ class TranslateSay(Say):
             renpy.display.predict.tlids = []
 
     def scry(self):
-        # Like execute, only the default-language node transfers control to a translation, and a translated
-        # node describes itself even if the language has changed since it started.
         if self.language is not None:
             return Say.scry(self)
 
@@ -3041,14 +2834,10 @@ class TranslateSay(Say):
         if node is None or node is self:
             return Say.scry(self)
 
-        # The translation runs instead of this node, so the future is what the translation scries.
         return node.scry()
 
     def get_reachable(self):
         rv = super().get_reachable()
-        # Language translates are not really reachable,
-        # so this branch is only for cases we check for
-        # e.g. orpahn translations.
         if self.language is not None:
             return rv
 
@@ -3061,8 +2850,8 @@ class TranslateSay(Say):
 
 class EndTranslate(Node):
     """
-    A node added implicitly after each translate block. It's responsible for
-    resetting the translation identifier.
+    Impliziter Abschlussknoten nach einem Translate-Block zum Zurücksetzen der
+    Übersetzungs-IDs im Kontext.
     """
 
     rollback = "never"
@@ -3095,7 +2884,7 @@ class EndTranslate(Node):
 
 class TranslateString(Node):
     """
-    A node used for translated strings.
+    Knoten für übersetzte Strings.
     """
 
     translation_relevant = True
@@ -3125,9 +2914,7 @@ class TranslateString(Node):
 
 class TranslatePython(Node):
     """
-    Runs python code when changing the language.
-
-    This is no longer generated, but is still run when encountered.
+    Legacy-Knoten für Python-Code beim Sprachwechsel (wird nicht mehr erzeugt).
     """
 
     translation_relevant = True
@@ -3136,13 +2923,6 @@ class TranslatePython(Node):
     code: PyCode
 
     def __init__(self, loc, language, python_code):
-        """
-        @param code: A PyCode object.
-
-        @param hide: If True, the code will be executed with its
-        own local dictionary.
-        """
-
         super(TranslatePython, self).__init__(loc)
 
         self.language = language
@@ -3154,14 +2934,10 @@ class TranslatePython(Node):
     def execute(self):
         next_node(self.next)
 
-    # def early_execute(self):
-    #    renpy.python.create_store(self.store)
-    #    renpy.python.py_exec_bytecode(self.code.bytecode, self.hide, store=self.store)
-
 
 class TranslateBlock(Node):
     """
-    Runs a block of code when changing the language.
+    Block aus Statements, der bei einem Sprachwechsel zugeordnet ist.
     """
 
     translation_relevant = True
@@ -3181,9 +2957,6 @@ class TranslateBlock(Node):
         for i in self.block:
             i.get_children(f)
 
-    # We handle chaining specially. We want to chain together the nodes in
-    # the block, but we want that chain to end in None, and we also want
-    # this node to just continue on to the next node in normal execution.
     def chain(self, next):
         self.next = next
         chain_block(self.block, None)
@@ -3197,6 +2970,5 @@ class TranslateBlock(Node):
 
 class TranslateEarlyBlock(TranslateBlock):
     """
-    This is similar to the TranslateBlock, except it runs before deferred
-    styles do.
+    Wie TranslateBlock, wird jedoch vor verzögerten Styles (`defer_styles`) ausgeführt.
     """
