@@ -1,12 +1,14 @@
-Clipboard
-=========
+Zwischenablage (Clipboard)
+========================
 
-Ren'Py supports reading from and writing to the system clipboard. This
-allows a game to copy text and data for the player to paste into
-other applications, and to read text and data that the player has copied.
+Ren'Py unterstützt das Lesen aus und Schreiben in die System-Zwischenablage.
+Dadurch kann ein Spiel Text und Daten kopieren, damit der Spieler sie in
+andere Anwendungen einfügen kann, sowie vom Spieler kopierten Text und
+Daten auslesen.
 
-Clipboard support is platform-dependent. On desktop platforms (Windows,
-macOS, Linux), the clipboard is fully supported. On the web and mobile plaforms,
-support may be limited to text and standard mime types.
+Die Unterstützung der Zwischenablage ist plattformabhängig. Auf
+Desktop-Plattformen (Windows, macOS, Linux) wird die Zwischenablage
+vollständig unterstützt. Im Web und auf mobilen Plattformen kann die
+Unterstützung auf Text und Standard-MIME-Typen beschränkt sein.
 
 .. include:: inc/clipboard
